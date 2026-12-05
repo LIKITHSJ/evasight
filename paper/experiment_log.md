@@ -170,3 +170,73 @@ provided run description; artifact modification times are not treated as experim
   attributes, MLP checkpoint metadata, and the relevant official publication/dataset pages.
 - No model training, perturbation experiment or explanation experiment was run in this
   documentation pass.
+
+## 2026-12-05 — Full CIC-IDS2017 MLP explanations and SHAP audits
+
+- **Evidence:** local `artifacts/mlp_full_explanations/` metadata, CSV and NPZ artifacts.
+- **Scope:** complete-test prediction consistency; 472-observation full-model SHAP/LIME
+  cohort; 59-observation controlled SHAP convergence and corrected nested-background
+  sensitivity audits.
+- **Prediction consistency:** the complete test partition reproduced checkpoint raw and
+  calibrated metrics and category recalls. Checkpoint SHA-256
+  `211825A46A924108A982220971FE2419BF42ED1E3F38B32B2F79B5CD04DB5712` and preprocessor
+  SHA-256 `F38749A8142D608A1FB48346657D399E1DB2E14075F2ABDBD4A7DB0F862D9B93`.
+- **Full-model explanations:** SHAP used GradientExplainer, 128 training-background rows
+  and 100 initial integration samples. LIME used LimeTabularExplainer and 1,000
+  perturbation samples per observation. Initial completeness and local-R² findings are
+  recorded in `experimental_results.md`.
+- **Convergence:** mean absolute completeness residuals decreased from 0.18977797 at 100
+  samples to 0.02286324 at 5,000 samples. Feature rankings remained highly stable while
+  relative attribution magnitudes continued to differ.
+- **Background sensitivity:** nested 128/256/512-row backgrounds were rerun with corrected
+  256-row sampling. The `_corrected` artifacts are authoritative; the earlier 256-row
+  result is superseded for experiment history. The 512-row background is provisional.
+- **Limitation:** these are exploratory explanation-quality audits on cohorts of 472 or
+  59 observations, not a demonstration that explanation instability detects evasion.
+
+## 2026-12-05 — CIC-IDS2017 MLP controlled adversarial pilot
+
+- **Evidence:** `artifacts/mlp_full_explanations/cic2017_mlp_attack_pilot/`.
+- **Scope:** 24 correctly detected attack observations across 12 categories, 13 validity
+  rules, cumulative epsilon values 0.1/0.25/0.5/1.0, and the existing grid attack.
+- **Outcome:** 0.00%, 8.33%, 8.33%, and 20.83% pilot evasion at the four budgets. Mean
+  calibrated score reductions were 0.006970, 0.049127, 0.065611 and 0.154244.
+- **Validation:** all pilot flows passed validity and physical checks; recomputed calibrated
+  scores exactly matched attack-search scores.
+- **Provenance:** source commit
+  `c985b8aa1e7fe70fb64762e2122ddd5fb246c081`, branch
+  `sharath-full-mlp-explainability`, and corrected SHAP background SHA-256
+  `C7FAE9558FEF172DC372D7AA9DBA2A9002AB604B4C545B5F66A71E9B01439244`.
+- **Limitation:** this was a 24-observation feature-space perturbation pilot, not a
+  full-test evasion estimate or live-network attack. The paired clean/adversarial SHAP
+  experiment was generated later as a separate reconstructed run; see the Phase 4 entry.
+
+## 2026-12-05 — Phase 4 corrected attack and paired-SHAP validation
+
+- **Correction and safeguards:** added explicit `blocked`, `historical` and
+  `conservative_sensitivity` modes; nonzero searches are blocked by default. Added input,
+  budget, score-output and feature-consistency validation, conservative allowlisting and
+  exact zero-action safeguards. Historical execution remains available for reproducibility.
+- **Regression:** the supplied Phase 4 validation record reports 142 passing tests. A rerun
+  in this checkout could not start: `.venv` points to a missing Python 3.11 base install,
+  and the available standalone Python 3.13 has no pytest or project dependencies. All
+  modified Python files passed `py_compile`; Ruff and `git diff --check` passed. The suite
+  therefore was not independently rerun during this documentation/commit pass.
+- **Original cohort validation:** revalidated all 24 CIC-IDS2017 observations, the 83-column
+  canonical/79-feature MLP alignment, clean predictions, labels, categories, hashes, and
+  all 13 validity rules. Clean raw and calibrated predictions reproduced with maximum
+  difference zero.
+- **Conservative-sensitivity v2:** cumulative epsilon 0.10/0.25/0.50/1.00 produced
+  0/0/2/4 evaded observations and 0/2/3/11 changed observations. These are sensitivity
+  results, not primary attack approval or population estimates. Temporal features were
+  preserved; delay-only evasion and packet-level realism were not established.
+- **Paired-SHAP convergence:** SHAP 0.51.0 GradientExplainer, raw MLP probability output,
+  calibrated probability for evasion, 512-row seed-43 background, 100,000 integration
+  samples and ten seeds (42–51). The five conditions and five output files are documented
+  with checksums in `reproducibility.md`. The computation is newly reconstructed, not an
+  exact historical-generator reproduction.
+- **Independent artifact audit:** verified exactly five files, safe NPZ contents, finite
+  arrays, row identity and shape, source hashes, SHAP means/variance, completeness,
+  across-seed uncertainty and all 96 paired metric records. Audit passed.
+- **Phase boundary:** the paired artifacts are available, but Phase 5 statistical tests,
+  effect sizes, multiplicity correction, predictive usefulness and v2 LIME remain open.

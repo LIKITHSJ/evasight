@@ -1,6 +1,6 @@
 """Grid evasion attack against the calibrated XGBoost baseline on the CIC-IDS2017 Improved test split.
 
-Usage: python -u scripts/run_attack.py --eps 0.1 0.25 0.5 1.0
+Usage: python -u scripts/run_attack.py --execution-mode historical --eps 0.1 0.25 0.5 1.0
 Writes artifacts/v2/adv_eps<eps>.parquet and artifacts/v2/attack_summary.csv.
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ import pandas as pd
 import xgboost as xgb
 
 from evasight.attacks.perturb import CANON, canon
-from evasight.attacks.search import grid_attack
+from evasight.attacks.search import PrimaryExecutionNotApprovedError, grid_attack
 from evasight.data.split import NON_FEATURE
 
 ART = Path("artifacts")
@@ -46,7 +46,36 @@ def summarise(cat: pd.Series, s0: np.ndarray, s: np.ndarray, eps: float) -> pd.D
     return t.assign(eps=eps).reset_index()
 
 
-def main(eps_list, out=ART / "v2", test=TEST, tag="xgb_improved"):
+def main(
+    eps_list,
+    out=ART / "v2",
+    test=TEST,
+    tag="xgb_improved",
+    execution_mode="blocked",
+):
+    if execution_mode not in {"blocked", "historical", "conservative_sensitivity"}:
+        raise ValueError(
+            "execution_mode must be blocked, historical, or conservative_sensitivity"
+        )
+
+    if execution_mode == "blocked":
+        raise PrimaryExecutionNotApprovedError(
+            "Attack execution is blocked by default. "
+            "Explicitly select historical or conservative_sensitivity mode."
+        )
+
+    if execution_mode == "conservative_sensitivity" and tag == "xgb_unsw":
+        raise ValueError(
+            "conservative_sensitivity mode does not support the custom UNSW perturbation."
+        )
+
+    eps_values = [float(value) for value in eps_list]
+    if not eps_values or not np.isfinite(eps_values).all():
+        raise ValueError("eps_list must contain finite values and cannot be empty")
+    if any(value < 0.0 for value in eps_values):
+        raise ValueError("eps_list cannot contain negative values")
+
+    eps_list = eps_values
     out.mkdir(parents=True, exist_ok=True)
     a = pd.read_parquet(test)
     a = a[a["label"] == 1].reset_index(drop=True)
@@ -56,6 +85,7 @@ def main(eps_list, out=ART / "v2", test=TEST, tag="xgb_improved"):
     kw = {}
     if tag == "xgb_unsw":  # Argus features: own perturbation and rules
         import json
+
         from evasight.attacks.unsw import perturb_unsw, rules_unsw
         codes = json.loads((Path(test).parent / "category_codes.json").read_text())
         tcp = (flows["proto"] == codes["proto"]["tcp"]).to_numpy()
@@ -66,7 +96,13 @@ def main(eps_list, out=ART / "v2", test=TEST, tag="xgb_improved"):
     res = []
     best_s, best_adv = s0.copy(), flows.copy()
     for eps in sorted(eps_list):  # budget eps includes every smaller budget, so evasion never drops
-        adv, s, _ = grid_attack(flows, score, eps, **kw)
+        adv, s, _ = grid_attack(
+            flows,
+            score,
+            eps,
+            execution_mode=execution_mode,
+            **kw,
+        )
         better = s < best_s
         best_s = np.where(better, s, best_s)
         best_adv.loc[better] = adv.loc[better]
@@ -83,5 +119,17 @@ if __name__ == "__main__":
     p.add_argument("--out", default="artifacts/v3")
     p.add_argument("--data", default=str(TEST))
     p.add_argument("--tag", default="xgb_improved")
+    p.add_argument(
+        "--execution-mode",
+        choices=["blocked", "historical", "conservative_sensitivity"],
+        required=True,
+        help="Explicitly designate the attack execution mode.",
+    )
     a = p.parse_args()
-    main(a.eps, Path(a.out), Path(a.data), a.tag)
+    main(
+        a.eps,
+        Path(a.out),
+        Path(a.data),
+        a.tag,
+        execution_mode=a.execution_mode,
+    )
