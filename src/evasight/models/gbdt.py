@@ -15,7 +15,8 @@ OUT = Path("artifacts")
 from evasight.data.split import NON_FEATURE  # label, attack_cat and metadata (source, attempted_category)
 EXCLUDE = NON_FEATURE | {"fwd_header_length", "bwd_header_length",  # negative values, see audit
                          "fwd_header_len", "bwd_header_len",  # same fields, CSE-CIC-IDS2018 names
-                         "total_tcp_flow_time"}  # unknown provenance, feature_validation.md sec 10
+                         "total_tcp_flow_time",  # unknown provenance, feature_validation.md sec 10
+                         "stcpb", "dtcpb"}  # UNSW random TCP sequence numbers, no signal
 
 
 def ece(y: np.ndarray, p: np.ndarray, bins: int = 15) -> float:
