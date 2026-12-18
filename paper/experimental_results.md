@@ -435,3 +435,235 @@ Ignored local explanation artifacts:
   0% of attack flows; the status document reports a single-feature AUC of 0.937 and an
   approximately 40% CSE-CIC-IDS2018 gain association. These are potential dataset
   shortcut findings, not causal evidence.
+
+## 5. Full CIC-IDS2017 MLP prediction consistency
+
+The complete 274,132-row test partition was reconstructed and evaluated with the saved
+checkpoint and matching preprocessor. The recomputed raw and calibrated metrics matched
+the checkpoint metrics, including per-attack-category recall. The checkpoint and
+preprocessor hashes are:
+
+- Checkpoint SHA-256: `211825A46A924108A982220971FE2419BF42ED1E3F38B32B2F79B5CD04DB5712`
+- Preprocessor SHA-256: `F38749A8142D608A1FB48346657D399E1DB2E14075F2ABDBD4A7DB0F862D9B93`
+
+The completed 472-observation explanation cohort reproduced model probabilities with a
+maximum difference of approximately `4.55e-13` in the initial experiment. The later
+controlled validation reproduced probabilities exactly (maximum difference 0).
+
+## 6. Full-model CIC-IDS2017 MLP SHAP and LIME
+
+**Classification: exploratory full-model explanations, not completed paired
+clean/adversarial stability analysis.** The 472-observation cohort was stratified by
+attack category with 128 benign observations, at most 32 observations per attack category,
+and seed 42. SHAP used GradientExplainer with 100 integration samples and a 128-row random
+training background. LIME used LimeTabularExplainer with 1,000 perturbation samples per
+observation. Neither method's magnitudes should be compared as though they share a scale.
+
+| Rank | SHAP feature | Mean absolute SHAP |
+|---:|---|---:|
+| 1 | `fwd_seg_size_min` | 0.0935368866 |
+| 2 | `packet_length_variance` | 0.0661609889 |
+| 3 | `syn_flag_count` | 0.0546604680 |
+| 4 | `down_up_ratio` | 0.0417278914 |
+| 5 | `protocol` | 0.0307808645 |
+| 6 | `bwd_packet_length_std` | 0.0266796580 |
+| 7 | `bwd_iat_total` | 0.0265795904 |
+| 8 | `fwd_iat_total` | 0.0260992542 |
+| 9 | `flow_duration` | 0.0248423985 |
+| 10 | `packet_length_std` | 0.0229335899 |
+| 11 | `fwd_psh_flags` | 0.0224682424 |
+| 12 | `dst_port` | 0.0218811284 |
+| 13 | `fin_flag_count` | 0.0204569991 |
+| 14 | `bwd_psh_flags` | 0.0199942830 |
+| 15 | `bwd_packet_length_mean` | 0.0195856437 |
+| 16 | `bwd_segment_size_avg` | 0.0184321209 |
+| 17 | `bwd_packets_s` | 0.0181914406 |
+| 18 | `fwd_act_data_pkts` | 0.0178337192 |
+| 19 | `fwd_packet_length_max` | 0.0178230023 |
+| 20 | `fwd_init_win_bytes` | 0.0177063472 |
+
+| Rank | LIME feature | Mean absolute local weight |
+|---:|---|---:|
+| 1 | `bwd_packet_bulk_avg` | 0.2106370236 |
+| 2 | `subflow_fwd_packets` | 0.1551130496 |
+| 3 | `packet_length_variance` | 0.1257106188 |
+| 4 | `fwd_seg_size_min` | 0.1179611263 |
+| 5 | `bwd_bytes_bulk_avg` | 0.1158405532 |
+| 6 | `bwd_psh_flags` | 0.0981379132 |
+| 7 | `bwd_packet_length_std` | 0.0672085379 |
+| 8 | `psh_flag_count` | 0.0597991610 |
+| 9 | `fwd_bytes_bulk_avg` | 0.0561753206 |
+| 10 | `fwd_bulk_rate_avg` | 0.0553519449 |
+| 11 | `packet_length_std` | 0.0517866553 |
+| 12 | `idle_mean` | 0.0434907574 |
+| 13 | `bwd_packet_length_mean` | 0.0414613494 |
+| 14 | `bwd_segment_size_avg` | 0.0387911990 |
+| 15 | `fwd_packet_bulk_avg` | 0.0349049326 |
+| 16 | `rst_flag_count` | 0.0341942563 |
+| 17 | `fwd_init_win_bytes` | 0.0334690211 |
+| 18 | `fwd_psh_flags` | 0.0326479841 |
+| 19 | `fwd_packet_length_max` | 0.0323690677 |
+| 20 | `active_std` | 0.0300163308 |
+
+Initial SHAP completeness residuals were mean absolute `0.1635896415`, median absolute
+`0.1278022294`, and maximum absolute `0.8280836342`. Initial LIME local fidelity was
+mean R² `0.3515510161`, median R² `0.3369333618`, and minimum R² `0.1846466883`.
+`4.87%` of 472 explanations reached R² at least 0.5 and none reached R² at least 0.7.
+These findings describe explanation-quality limitations, not stable global causal
+feature importance.
+
+## 7. SHAP integration-sample convergence
+
+The fixed audit cohort contained 59 observations across 16 categories and the fixed 128-row
+training background. The controlled run used 500, 1,000, 2,000 and 5,000 integration
+samples; the initial 100-sample values are retained for historical comparison.
+
+| Integration samples | Mean absolute residual | Median residual |
+|---:|---:|---:|
+| 100 | 0.18977797 | 0.16301989 |
+| 500 | 0.07910401 | 0.05938379 |
+| 1,000 | 0.05483221 | 0.04091301 |
+| 2,000 | 0.03769498 | 0.03114158 |
+| 5,000 | 0.02286324 | 0.01989239 |
+
+| Comparison | Spearman | Top-20 Jaccard |
+|---|---:|---:|
+| 500 vs 1,000 | 0.998392 | 1.00 |
+| 1,000 vs 2,000 | 0.998417 | 1.00 |
+| 2,000 vs 5,000 | 0.999172 | 1.00 |
+| 500 vs 5,000 | 0.999026 | 1.00 |
+
+Relative L1 attribution differences were 20.04% for 500 vs 1,000, 12.92% for 1,000 vs
+2,000, and 9.32% for 2,000 vs 5,000. Rankings are therefore highly consistent while
+individual attribution magnitudes continue to change.
+
+Corrected Monte-Carlo standard-error diagnostics at 2,000 samples were mean
+`0.0015464422`, median `0.0007012386`, p90 `0.0039964071`, maximum `0.0235740444`.
+At 5,000 samples they were mean `0.0009685103`, median `0.0004453788`, p90
+`0.0025208902`, maximum `0.0147232201`.
+
+## 8. Corrected SHAP background sensitivity
+
+The corrected sensitivity experiment compared nested uniform training backgrounds of 128,
+256 and 512 observations on the same 59-observation cohort with 5,000 integration samples.
+The earlier 256-row background sorted random indices before taking the first 128 additional
+rows and is superseded. Only artifacts with the `_corrected` suffix are authoritative.
+
+Corrected background mean predicted attack probabilities were 0.2345730513 (128),
+0.2462851256 (256), and 0.2380298078 (512). Mean completeness residuals were 0.0228632372,
+0.0210966527, and 0.0228621656, respectively. Feature ranking correlations and top-20
+overlap were:
+
+| Comparison | Spearman | Top-20 Jaccard |
+|---|---:|---:|
+| 128 vs 256 | 0.99680893 | 1.00 |
+| 256 vs 512 | 0.99922050 | 1.00 |
+| 128 vs 512 | 0.99792946 | 1.00 |
+
+Attribution relative L1 differences were 8.2425521% (128 vs 256), 7.6579246% (256 vs
+512), and 8.8431438% (128 vs 512). The 512-row background is the provisional configuration
+selected for subsequent CIC-IDS2017 experiments. This 59-observation audit does not
+comprehensively validate sensitivity across the full test population.
+
+## 9. Historical CIC-IDS2017 MLP adversarial pilot
+
+This section records the earlier pilot; it is not the corrected Phase 4 sensitivity result.
+Its 5 threshold crossings at epsilon 1.0 and associated score reductions are historical
+only. The corrected experiment is reported separately below.
+
+The most recent completed experiment used 24 final observations selected from initially
+sampled detected candidates across 12 attack categories, with two observations per
+category. All 68 initially sampled candidates and all 24 final observations passed the 13
+clean-flow validity rules. The pilot used isotonic-calibrated MLP probabilities, threshold
+0.5, cumulative budgets, and the existing `grid_attack` search.
+
+| Epsilon | Perturbed observations | New best observations | Evaded observations | Evasion rate |
+|---:|---:|---:|---:|---:|
+| 0.10 | 2 | 2 | 0 | 0.00% |
+| 0.25 | 3 | 3 | 2 | 8.33% |
+| 0.50 | 6 | 3 | 2 | 8.33% |
+| 1.00 | 11 | 10 | 5 | 20.83% |
+
+| Epsilon | Mean clean score | Mean adversarial score | Mean reduction |
+|---:|---:|---:|---:|
+| 0.10 | 0.853712 | 0.846742 | 0.006970 |
+| 0.25 | 0.853712 | 0.804585 | 0.049127 |
+| 0.50 | 0.853712 | 0.788100 | 0.065611 |
+| 1.00 | 0.853712 | 0.699467 | 0.154244 |
+
+Maximum realized padding was 48, 121, 217 and 426 bytes per forward data packet at
+epsilon 0.1, 0.25, 0.5 and 1.0. Maximum additional forward inter-arrival delay was
+32,709, 84,603, 84,603 and 258,274 microseconds, respectively.
+
+All budgets passed all 13 validity rules, MSS, activity-timeout and flow-timeout checks;
+packet counts, victim-direction features and fixed features remained unchanged. Recomputed
+calibrated scores exactly matched the search scores.
+
+This was a small exploratory pilot of 24 correctly detected attack observations across 12
+categories. Its evasion percentages are not estimates of full-test evasion. The pilot does
+not establish that explanation instability detects evasion. These were feature-space flow
+perturbations under the stated threat model, not empirically executed network attacks.
+
+## 10. Phase 4 corrected conservative-sensitivity v2 pilot
+
+The original 24-observation CIC-IDS2017 MLP cohort was independently revalidated against
+its checkpoint, preprocessor, safe prediction archive and clean pilot data. It contains 24
+observations (two in each of 12 attack categories), with 83 canonical flow features and 79
+numerical MLP inputs. The checkpoint reproduced raw and calibrated predictions with
+maximum difference zero. Every clean observation passed all 13 validity rules and was
+detected at the calibrated 0.5 threshold.
+
+The corrected execution modes are `blocked`, `historical` and `conservative_sensitivity`.
+Nonzero searches are blocked by default; the historical path is retained for reproducible
+comparison, while conservative sensitivity requires explicit selection. The latter
+preserves temporal and Category B/C features and packet counts, allows only the documented
+padding-related features and `flow_bytes_s` policy, and validates feature consistency and
+physical constraints. Epsilon budgets are cumulative and retain the best result found up
+to each budget.
+
+| Epsilon | Changed observations | Evaded observations | Evasion proportion in selected cohort |
+|---:|---:|---:|---:|
+| 0.10 | 0 | 0 | 0/24 |
+| 0.25 | 2 | 0 | 0/24 |
+| 0.50 | 3 | 2 | 2/24 |
+| 1.00 | 11 | 4 | 4/24 |
+
+Evasion uses isotonic-calibrated MLP probability and threshold 0.5. Mean calibrated scores
+were 0.853712 clean, then 0.853712, 0.842922, 0.804585 and 0.724782 at epsilon 0.10,
+0.25, 0.50 and 1.00. The maximum padding per data packet was 0, 121, 242 and 435 bytes.
+No temporal feature change was made. Every condition passed the 13 validity rules,
+preserved all non-allowlisted features, and reproduced stored search scores exactly.
+
+These are sensitivity results on 24 selected observations, not primary-approved attacks,
+population evasion estimates or proof of real-world evasion. Delay-only evasion was not
+measured, and aggregate flow-feature changes do not establish packet-level realism.
+
+## 11. Newly reconstructed paired-SHAP experiment
+
+The paired explanation experiment uses the same original 24-observation cohort and the
+five conditions clean, epsilon 0.10, 0.25, 0.50 and 1.00. It is a newly reconstructed and
+documented computation; the historical generator was not recovered. The verified model,
+cohort, feature order and 512-row background were reused. SHAP GradientExplainer (SHAP
+0.51.0) explains raw MLP attack probability before isotonic calibration; calibrated
+probability remains the evasion score. The background contains 512 rows selected with seed
+43 and is byte-for-byte identical to the background in the historical paired-SHAP archive.
+Each of 10 independent explanation seeds (42 through 51) used 100,000 integration samples.
+Because epsilon 0.10 changed no inputs, its explanation values reuse the clean explanation
+for each matching seed.
+
+| Condition | Mean absolute ensemble completeness residual | Maximum absolute residual |
+|---|---:|---:|
+| Clean | 0.002361 | 0.005258 |
+| Epsilon 0.10 | 0.002361 | 0.005258 |
+| Epsilon 0.25 | 0.002321 | 0.005258 |
+| Epsilon 0.50 | 0.002233 | 0.005258 |
+| Epsilon 1.00 | 0.001931 | 0.005258 |
+
+The independent audit confirmed exactly five expected output files, pickle-free NPZ loading,
+no object arrays, finite numeric arrays, correct shapes and row identities, matching source
+hashes, reproduced SHAP means and variance calculations, completeness residuals and
+across-seed uncertainty, and reproduction of all 96 paired-metric Spearman and top-20
+Jaccard records. The audit concluded: `AUDIT PASSED: paired-SHAP artifacts are internally
+consistent.` Completeness and repeatability diagnostics do not show that explanations
+detect evasion. Only four observations evaded at epsilon 1.00; formal tests, effects,
+multiple-testing correction and predictive evaluation remain Phase 5 work.

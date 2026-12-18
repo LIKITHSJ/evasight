@@ -14,14 +14,16 @@ explanations under packet-level, validity-constrained perturbations provide info
 evasion beyond changes in the detector's score. The Evasight project uses improved
 CIC-IDS2017 and CSE-CIC-IDS2018 data and the official UNSW-NB15 train/test release; it
 implements packet padding and timing transformations, XGBoost baselines and an MLP baseline.
-The current evidence includes prior XGBoost and attack reports, a stratified MLP smoke test,
-completed full CIC-IDS2017 and CSE-CIC-IDS2018 MLP baselines, and explanations for six
-CIC-IDS2017 smoke-test observations. Both completed MLPs are detection baselines, not
-robustness experiments, and stronger independent reproducibility remains incomplete. No
-completed experiment establishes that explanation instability is evasion-specific, consistent
-across methods, or informative after controlling for prediction-score changes. Full-model
-explanations, the UNSW-NB15 MLP baseline, controlled stability analysis and statistical
-testing remain necessary.
+The current evidence includes prior XGBoost and attack reports, completed full
+CIC-IDS2017 and CSE-CIC-IDS2018 MLP baselines, full-model CIC-IDS2017 SHAP/LIME
+exploration, controlled SHAP convergence and background-sensitivity audits, a corrected
+conservative-sensitivity pilot, and a newly reconstructed paired-SHAP experiment on its
+24-observation cohort. The corrected pilot crossed the 0.5 threshold for 4 of 24
+observations at epsilon 1.0. Both completed MLP baselines are detection baselines, not
+robustness studies, and stronger independent reproducibility remains incomplete. No
+experiment establishes that explanation instability detects evasion. Inferential
+comparisons, predictive evaluation, LIME comparison, the UNSW-NB15 MLP baseline and larger
+cohorts remain future work.
 
 ## 2. Keywords
 
@@ -42,8 +44,9 @@ editing an arbitrary feature vector. The goal is to test this hypothesis, not to
 explanation instability detects attacks.
 
 This draft records the current project design, available evidence and provenance gaps.
-Results are separated into project-reported historical baselines, smoke-test observations and
-the completed CIC-IDS2017 MLP baseline. The experiment ledger in
+Results are separated into project-reported historical baselines, smoke-test observations,
+the completed CIC-IDS2017 MLP baseline and its full-model explanation/pilot experiments.
+The experiment ledger in
 `experimental_results.md` is the detailed record; the completed MLP baseline does not
 constitute a robustness result or independent reproduction.
 
@@ -122,6 +125,14 @@ parameters or gradients, and it has more information than a label-only attacker.
 only its own forward/source packets and does not poison training data. The assumed
 availability of score queries must be justified for any deployment interpretation.
 
+The corrected Phase 4 sensitivity run applied the explicitly gated
+`conservative_sensitivity` search mode to the CIC-IDS2017 MLP with isotonic-calibrated
+evasion scores. It permits documented padding-related changes (including the stated
+`flow_bytes_s` policy), preserves temporal and Category B/C features, recomputes derived
+features, and requires the 13 applicable CIC-IDS2017 validity rules and physical limits to
+pass. This sensitivity policy is not primary attack approval. The transformations are
+aggregate flow-feature changes, not empirically executed packet traffic.
+
 For an explanation method \(g\), let \(g(x)\) denote that method's explanation of the
 prediction. The study considers the relation between \(E\), score change
 \(\Delta_s=|s(T_\theta(x))-s(x)|\), and method-specific explanation change
@@ -187,7 +198,22 @@ reproducibility. The full UNSW-NB15 MLP baseline remains pending.
 
 ## 11. Explainability Methods
 
-The project uses SHAP and LIME. An exploratory MLP smoke test used GradientExplainer with
+The project uses SHAP and LIME. A full CIC-IDS2017 MLP explanation experiment used a
+472-observation stratified cohort, GradientExplainer with 100 integration samples and a
+128-row training background, and LimeTabularExplainer with 1,000 perturbation samples per
+observation. Initial SHAP completeness residuals were mean absolute 0.1635896415, median
+0.1278022294 and maximum 0.8280836342. Initial LIME fidelity was mean R² 0.3515510161,
+median 0.3369333618 and minimum 0.1846466883; 4.87% of explanations reached R² at least
+0.5 and none reached 0.7. These values are quality diagnostics, not stability results.
+
+A controlled 59-observation SHAP audit found mean completeness residuals decreasing from
+0.18977797 at 100 samples to 0.02286324 at 5,000 samples. Feature rankings remained highly
+stable, while individual attribution magnitudes and residuals retained measurable variation.
+Corrected nested 128/256/512-row background results were feature-rank stable but had
+attribution relative-L1 differences of 8.24%, 7.66% and 8.84% across the three comparisons.
+The 512-row background is provisional.
+
+An exploratory MLP smoke test used GradientExplainer with
 a 100-row training background and 128 samples, and LIME Tabular with 1,000 samples per
 observation. Six smoke-test observations (three benign and three attack) received both
 explanation types using the separate MLP smoke checkpoint, not the completed full MLP
@@ -286,6 +312,11 @@ matching local checkpoint metadata, not an independently reproduced result. The 
 configuration, partition sizes, raw and calibrated metrics, and remaining provenance gaps
 are detailed in `experimental_results.md`.
 
+For CIC-IDS2017, isotonic calibration produced trade-offs rather than a universal
+improvement. It reduced benign FPR at 0.5 from 0.0005705654 to 0.0003834948, with nearly
+unchanged TPR at 1% FPR, but increased Brier score from 0.0028689960 to 0.0031982549 and
+ECE from 0.0024555096 to 0.0077651668. ROC-AUC and PR-AUC also decreased slightly.
+
 The completed full CSE-CIC-IDS2018 Improved MLP baseline selected epoch 34 (best validation
 BCE 0.0017749854158630768) and stopped at epoch 39. Its raw and isotonic-calibrated test
 results are:
@@ -346,6 +377,22 @@ archived, and source commits and dataset hash associations for the full MLP runs
 unknown. Separately, the XGBoost metrics are version-unreconciled and the CIC-2018 data
 audit has unresolved version conflicts.
 
+The corrected 24-observation CIC-IDS2017 MLP sensitivity pilot observed 0, 0, 2 and 4
+threshold crossings at epsilon 0.10, 0.25, 0.50 and 1.00. The mean calibrated scores were
+0.853712, 0.853712, 0.842922, 0.804585 and 0.724782 for clean and the four respective
+budgets. All 24 clean observations were correctly detected; the perturbed flows passed
+validity and physical checks, and recomputed scores exactly matched search scores. These
+cohort counts are not population evasion estimates. The sensitivity run does not establish
+that explanation instability detects evasion.
+
+A separate paired-SHAP computation was reconstructed and documented for the same cohort,
+using raw MLP probability as the explained output and calibrated probability for evasion
+scoring. It used 10 independent seeds and 100,000 integration samples per seed. Mean
+absolute ensemble completeness residuals ranged from 0.001931 to 0.002361 across the five
+conditions. These are completeness diagnostics; no evaded-versus-non-evaded hypothesis test
+or predictive utility evaluation has yet been completed. The run is not claimed to exactly
+reproduce the unavailable historical SHAP generator.
+
 The project status file also reports a development experiment in which SHAP instability
 alone did not separate evaded flows from benign examples (AUC about 0.52); the analysis was
 inconclusive because the development model was overconfident and the comparison groups
@@ -399,17 +446,27 @@ adversarial robustness, and full-model SHAP/LIME explanations have not been run.
 The SHAP compatibility modification was local and is not captured as a tracked patch.
 Adaptive attackers, other capture environments, and generalization to real operational
 traffic remain untested.
+The paired SHAP artifacts now exist for the corrected 24-observation cohort, but statistical
+comparison of evaded and non-evaded cases, effect sizes, multiplicity correction, predictive
+utility and score-matched benign controls remain pending. A conservative-sensitivity v2
+LIME comparison, delay-only evasion, packet-level validation, larger-cohort adversarial
+evaluation, CIC-IDS2018 and UNSW-NB15 explanation studies, and cross-dataset analysis also
+remain pending.
 
 ## 19. Conclusion and Future Work
 
 Whether explanation instability adds evidence of evasion beyond prediction scores remains
-unanswered. Neither completed CIC MLP baseline is a robustness result. The next steps are
-to complete source/data/log provenance, run the UNSW-NB15 MLP baseline, investigate rare
-CIC-IDS2018 category misses, test the CIC-IDS2018 `fwd_init_win_bytes` shortcut through
-ablation and cross-capture analysis, generate SHAP/LIME explanations for both full-dataset
-checkpoints, evaluate perturbations under paired controls, and perform statistical
-comparisons against score-only baselines across all three datasets. No claim that SHAP or
-LIME instability detects evasion is supported at this stage.
+unanswered. The completed evidence establishes full CIC-IDS2017 MLP detection performance,
+full-model exploratory explanations, controlled SHAP quality/convergence and background
+sensitivity, and a small validity-constrained calibrated-score perturbation pilot. It does
+not establish robustness or explanation-instability detection.
+The next steps are to complete source/data/log provenance, run the UNSW-NB15 MLP baseline,
+investigate rare CIC-IDS2018 category misses, test the CIC-IDS2018 `fwd_init_win_bytes`
+shortcut through ablation and cross-capture analysis, analyze the completed paired-SHAP
+artifacts with appropriate statistical and predictive methods, add the v2 LIME comparison,
+run benign-control and larger-cohort evaluations, and assess score-only baselines across
+datasets.
+No claim that SHAP or LIME instability detects evasion is supported at this stage.
 
 ## 20. References
 

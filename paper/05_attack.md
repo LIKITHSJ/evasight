@@ -11,3 +11,16 @@ For UNSW-NB15 we first measured how the Argus features relate to each other. The
 A perturbed flow is accepted only if it breaks no validity rule that the original flow satisfied. The rules cover non-negative counts, consistent minima, means and maxima, totals that equal means times counts, the flow timeouts and the packet size limits. We kept a rule only if clean training traffic satisfies it: rules that held only for TCP were limited to TCP, and a timing rule for UNSW-NB15 was dropped because 0.7% of clean flows broke it.
 
 The search is a grid over the two actions. For each attack flow we try padding and delay levels of 0, 0.25, 0.5, 0.75 and 1 times the budget, 25 combinations in all, and keep the valid candidate with the lowest attack score. A grid is enough because there are only two actions and tree ensembles give no useful gradient. Budgets are run in increasing order and a flow keeps its best result from any smaller budget, so the evasion rate can only rise with ε. We report evasion as the share of attack flows the model detected before the attack (score at least 0.5) whose score falls below 0.5 afterwards. Flows the model already missed are not counted as evasions. The attack is deterministic, and running it again reproduces every number exactly.
+
+The historical CIC-IDS2017 MLP pilot and the corrected Phase 4 revalidation are separate
+experiments. In the corrected `conservative_sensitivity` mode, nonzero searches are
+explicitly opt-in; the default `blocked` mode rejects them, while `historical` preserves
+the legacy path for reproducibility. The conservative policy restricts changes to
+documented padding-related CIC-IDS2017 flow features and the documented `flow_bytes_s`
+policy, preserves temporal, Category B/C, packet-count, victim-direction and fixed
+features, and checks the physical/derived-feature rules. It is a sensitivity policy, not
+approval of a primary attack. Its cumulative 24-observation results were 0, 0, 2 and 4
+threshold crossings at epsilon 0.10, 0.25, 0.50 and 1.00. These aggregate flow-feature
+changes were not executed as packet traffic, so packet-level realism is not established.
+The historical pilot's separate results remain in the experiment ledger and must not be
+combined with this corrected run.

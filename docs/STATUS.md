@@ -1,5 +1,5 @@
 # Project status and handoff
-Last updated: 2026-11-28 (research-paper documentation update; author not recorded).
+Last updated: 2026-12-05 (Phase 4 corrected pilot and paired-SHAP audit).
 Update this file at the end of every work session.
 
 ## Project
@@ -57,6 +57,17 @@ XGBoost baseline). Both are in your area. Please review them, then change or rep
   and test partitions were used. Best epoch 34, stopped at epoch 39. The local checkpoint
   matches the supplied results. Source commit, dataset-hash association and archived
   execution log remain needed for stronger independent reproducibility.
+- [x] Completed CIC-IDS2017 full-test prediction consistency and full-model SHAP/LIME
+  explanation audit. The checkpoint and preprocessor hashes are recorded in
+  `paper/reproducibility.md`.
+- [x] Completed controlled SHAP integration-sample convergence and corrected 128/256/512
+  training-background sensitivity audits. `_corrected` artifacts are authoritative.
+- [x] Completed 24-observation CIC-IDS2017 MLP calibrated-score adversarial pilot at
+  epsilon 0.1, 0.25, 0.5 and 1.0. Results and validity checks are in
+  `paper/experimental_results.md`.
+- [x] Phase 4 corrected attack gates, revalidated the original cohort, ran the
+  conservative-sensitivity v2 pilot, and independently audited the reconstructed paired-
+  SHAP artifacts. See `paper/experiment_log.md` and `paper/reproducibility.md`.
 
 ## Dev findings so far (dev XGBoost, not paper results)
 - Web attacks evade despite high model confidence (H1 refuted on dev model).
@@ -82,16 +93,20 @@ Notes for the ML side:
 - Tiny classes (2017 web attacks, 2018 web attacks and two Infiltration classes, UNSW Worms) are too small to report per class.
 
 ## Next
-- Likhith: done with attacks on all three datasets (UNSW perturbation in src/evasight/attacks/unsw.py, configs/unsw_controllability.csv).
-- Both: adversarial explanation-stability and instability-detector evaluation remain
-  pending. 2017 has 93 evasions, 2018 has 197; add a near-evasion analysis (does
-  instability grow with the score drop).
+- Likhith: continue attack analysis across all three datasets.
+- Phase 5: perform statistical comparisons, effect-size analysis and multiplicity correction
+  for paired SHAP results; evaluate predictive usefulness beyond score/score change; add
+  conservative-sensitivity v2 LIME, benign controls and larger cohorts. Only four of 24
+  observations evaded at epsilon 1.00, limiting current precision and generalizability.
+- Both: investigate delay-only evasion and packet-level validation; extend explanation
+  stability to CIC-IDS2018 and UNSW-NB15.
 - Sharath: review split.py and gbdt.py; identify the source commit and dataset hashes for
   both completed CIC MLP runs and archive their full execution logs; train/validate the
   UNSW MLP baseline; run SHAP/LIME on both full-dataset MLP checkpoints; continue LIME and
   the incremental test (does instability add information beyond the raw model score).
 - Both: agree authorship order in docs/authorship.md.
-- In progress: paper drafting; evaluation statistics are not started.
+- Phase 4: complete.
+- Phase 5: next; formal statistical analysis and predictive evaluation have not started.
 
 ## Proposed data contract (Sharath to review via PR)
 data/processed/<dataset>/{train,val,test}.parquet with float32 feature columns plus
