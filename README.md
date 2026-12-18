@@ -20,8 +20,10 @@ Test split, calibrated XGBoost, evasion = share of detected attacks whose score 
 | Dataset | Features | AUC | Evasion at ε = 0.1 | Evasion at ε = 1.0 |
 |---|---|---|---|---|
 | CIC-IDS2017 (improved) | 79 | 0.9988 | 0.06% | 0.15% |
-| UNSW-NB15 | 42 | 0.9661 | 2.08% | 5.46% |
+| UNSW-NB15 (mean of 3 seeds) | 40 | 0.9647 | 3.11% | 8.21% |
 | CSE-CIC-IDS2018 (improved) | 79 | 1.0000 | 0.00% | 0.04% |
+
+UNSW-NB15 leaves out `stcpb` and `dtcpb`, which are random TCP sequence numbers. Across the three seeds, evasion at ε = 1.0 ranges from 7.06% to 9.10%. The two CIC datasets use one seed each.
 
 The weaker the baseline, the easier the evasion. On CIC-IDS2017, most evasions are slow DoS attacks. On CSE-CIC-IDS2018 the near-perfect score partly comes from the TCP initial window size, which fingerprints the attackers' operating system: a shortcut that padding and delay cannot touch, and one we report rather than hide.
 
@@ -35,11 +37,16 @@ We use the improved releases of CIC-IDS2017 and CSE-CIC-IDS2018 by Liu et al. (I
 python3.12 -m venv .venv && source .venv/bin/activate
 python -m pip install -e ".[dev]"
 
-# UNSW-NB15: load, split, train, attack
+# UNSW-NB15: load, split, train three seeds, attack each one
 python -m evasight.data.loaders unsw
 python -m evasight.data.split unsw
 python -m evasight.models.gbdt unsw
-python -u scripts/run_attack.py --data data/processed/unsw_nb15/test.parquet --tag xgb_unsw --out artifacts/unsw_v2
+for s in 1 2; do
+  python -c "from pathlib import Path; from evasight.models.gbdt import main; main(seed=$s, data=Path('data/processed/unsw_nb15'), tag='xgb_unsw40_s$s')"
+done
+for t in xgb_unsw xgb_unsw40_s1 xgb_unsw40_s2; do
+  python -u scripts/run_attack.py --data data/processed/unsw_nb15/test.parquet --tag $t --out artifacts/unsw40_attack/$t
+done
 
 # CIC-IDS2017 (improved): split, train, attack
 python -m evasight.data.split
