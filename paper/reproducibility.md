@@ -255,3 +255,43 @@ are intentionally not committed; metadata and checksums below preserve traceabil
   row identities, completeness, uncertainty calculations and all 96 paired metric records.
   This is not an exact reproduction of the unavailable historical generator. Do not rerun
   the expensive SHAP computation to validate these existing outputs.
+
+## 9. Phase 5 exploratory analysis
+
+The analysis script is [analyze_paired_shap_conservative_v2.py](../scripts/analyze_paired_shap_conservative_v2.py).
+The [versioned protocol](../docs/phase5_exploratory_protocol_v1.md) records the exact command,
+input identities, metric definitions, and retrospective scope. The [observation dataset](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/observations.csv)
+has 96 unique budget–flow pairs. The [output manifest](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/manifest.json) records script,
+inputs, tolerances, package versions, and outputs.
+
+The recorded environment was Python 3.11.6, NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1,
+Matplotlib 3.11.2, and PyArrow 26.0.1 for the capture audit. Stored-metric
+verification used `atol=1e-12` and `rtol=1e-9`. Nine new analytical regression
+cases passed. The original revision 1 checkpoint recorded 164 passing tests. The current
+revision 2 suite passed 171 tests with zero failures or skips, including 16 focused cases.
+
+Six analytical CSVs and six figures in both PNG and PDF constitute 18 manifest-verified
+outputs. All 16 trusted Phase 4 artifact hashes matched. Six ancillary artifacts matched
+prospective baselines recorded in Phase 4R. Those prospective hashes document continuity
+from the audit and do not independently establish earlier provenance. Independent review
+accepted the supplied Phase 5 analytical evidence for retrospective exploratory use. The
+full local test suite, original SHAP computation, and source-data capture audit are separate
+records.
+
+### Analysis revision 2 and capture-provenance audit
+
+[Revision 2 source](../scripts/analyze_paired_shap_conservative_v2_revision2.py) retains the
+original source and [revision 1 manifest](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/manifest.json).
+Its [own manifest](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v2/manifest.json) records environment, input hashes, source hashes,
+and its six CSV and two vector PDF hashes. The CSVs match revision 1 byte for byte.
+Unavailable effect sizes are recorded as undefined. [Revision 2 protocol](../docs/phase5_exploratory_protocol_v2.md)
+
+The [read-only capture utility](../scripts/audit_phase5_capture_mapping_v1.py) verifies input
+hashes, hashes candidate rows, checks exact agreement across all 83 features plus label and
+category, and requires one interim match per pilot flow. Capture day uses the matched
+interim source field. The utility checks source-sequence alignment over the entire sidecar.
+That check cannot establish individual timestamp order within a source.
+
+The analytical outputs and figures are stored in Git-ignored versioned artifact directories.
+The review package contains the actual CSVs, figures, and manifests. See the revision 2
+protocol for commands and input requirements.

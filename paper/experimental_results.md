@@ -665,5 +665,44 @@ hashes, reproduced SHAP means and variance calculations, completeness residuals 
 across-seed uncertainty, and reproduction of all 96 paired-metric Spearman and top-20
 Jaccard records. The audit concluded: `AUDIT PASSED: paired-SHAP artifacts are internally
 consistent.` Completeness and repeatability diagnostics do not show that explanations
-detect evasion. Only four observations evaded at epsilon 1.00; formal tests, effects,
-multiple-testing correction and predictive evaluation remain Phase 5 work.
+detect evasion. Four observations crossed at epsilon 1.00. The subsequent descriptive
+comparison appears in Section 12.
+
+## 12. Phase 5 exploratory statistical analysis
+
+Phase 5 analyzed the saved corrected paired-SHAP inputs retrospectively. It is a separate
+analysis of the corrected Phase 4 pilot. Independent review accepted the supplied evidence,
+including all five saved numerical contrasts. The revision 2 tables match revision 1 byte
+for byte. Prospective validation remains pending.
+
+| Epsilon | Unchanged | Changed but detected | Crossed |
+|---|---:|---:|---:|
+| 0.10 | 24 | 0 | 0 |
+| 0.25 | 22 | 2 | 0 |
+| 0.50 | 21 | 1 | 2 |
+| 1.00 | 13 | 7 | 4 |
+
+At epsilon 1.00 the four crossing flows had median MAAD 0.0192066099995689 compared
+with 0.0029865734281723597 for the seven changed-but-detected flows. The
+crossed-minus-detected difference was +0.01622003657139654, with Cliff's delta +1.000
+(28 greater, zero smaller, zero tied comparisons among the 11 flows).
+The observed MAAD ranges were 0.014599–0.022893 and 0.002469–0.011459, respectively.
+All ten matched-seed and all eleven leave-one-out comparisons retained delta +1.000.
+The crossing group had larger absolute and relative L1 differences and lower Spearman
+similarity, with higher top-20 overlap. [Full contrasts](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/effects.csv)
+
+All four crossing flows came from Thursday Web captures and had clean calibrated margin
+0.162806. The changed-but-detected flows came from Tuesday, Wednesday, and Friday, with
+different categories and margins of 0.369185–0.486256. Capture day is taken from the
+uniquely matched interim record. The sidecar shares the interim source sequence, and exact
+within-source timestamp alignment remains unverified. This separation prevents assigning
+the observed attribution difference specifically to evasion. No formal tests or predictive
+evaluation were performed. [Protocol](../docs/phase5_exploratory_protocol_v1.md)
+
+### Supplementary figure candidates
+
+- [Fig. S1. Counts for the 24 selected flows across budgets](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/01_group_counts.pdf).
+- [Fig. S2. Individual MAAD trajectories colored by group at epsilon 1.00](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/03_maad_trajectories.pdf).
+- [Fig. S3. Secondary differences and similarity metrics at epsilon 1.00](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/04_secondary_metrics.pdf).
+- [Fig. S4. Observed matched-seed MAAD ranges and seed-averaged-vector MAAD points](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v2/05_matched_seed_variability.pdf). This vector revision shows 11 changed flows.
+  The 13 unchanged controls had zero MAAD and zero matched-seed ranges.

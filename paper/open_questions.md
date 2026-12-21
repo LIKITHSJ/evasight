@@ -62,10 +62,12 @@
 18. Are findings consistent across multiple independently selected cohorts and model seeds?
 19. Pre-register split, operating threshold, calibration, metric definitions, confidence
     intervals, multiple-comparison handling and statistical tests.
-20. The corrected-cohort paired-SHAP artifacts are complete and independently audited.
-    Still needed: statistical comparison of evaded and non-evaded observations, score-matched
-    benign/attack controls, and testing whether explanation measurements add information
-    beyond score and score change. Complete the conservative-sensitivity v2 LIME comparison.
+20. Phase 5 completed a retrospective descriptive comparison on the corrected cohort.
+    Independent review accepted the supplied exploratory evidence. Prospective metric selection,
+    capture-aware sampling, category and clean-margin comparisons, benign controls, and
+    independent evaluation of score-only, explanation-only, and combined approaches remain
+    open. The corrected-cohort LIME comparison and exact within-source timestamp linkage
+    also remain open.
 21. Complete the planned model, dataset, explainer, calibration, perturbation-budget and
     validity-rule ablations. Document unsuccessful or null results.
 22. Verify the literature candidates previously named in `paper/02_related_work.md`
