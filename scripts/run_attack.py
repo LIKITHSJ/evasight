@@ -83,7 +83,7 @@ def main(
     flows = canon(a.drop(columns=[c for c in NON_FEATURE if c in a])).astype("float64")
     score = load_scorer(ART / f"{tag}.json", ART / f"{tag}_cal.joblib")
     kw = {}
-    if tag == "xgb_unsw":  # Argus features: own perturbation and rules
+    if tag.startswith("xgb_unsw"):  # Argus features (any UNSW model tag, e.g. xgb_unsw_nottl_s0): own perturbation and rules
         import json
 
         from evasight.attacks.unsw import perturb_unsw, rules_unsw
