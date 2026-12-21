@@ -1,21 +1,21 @@
 # Evasight
 
-**Do explanations of a network intrusion detector stay stable under realistic evasion?**
+**Do explanations of a network intrusion detector stay stable under constrained flow-feature evasion?**
 
-Evasight attacks flow-based intrusion detectors the way a real attacker could: by padding the payload of its own packets and delaying them, never by editing feature values directly. Every feature that depends on those packets is recomputed, and every perturbed flow must still be one the flow meter could have produced. We then ask whether SHAP and LIME explanations stay stable under such attacks, and whether their instability can reveal an evasion.
+Evasight investigates whether SHAP and LIME explanations of flow-based intrusion detectors stay stable under aggregate flow-feature transformations motivated by packet padding and delay. Aggregate flow-feature consistency does not establish packet-level realism. Explanation instability is not yet a validated evasion detector.
 
 ![Threat model](paper/figures/threat_model.png)
 
 ## What is in this repository
 
-- **Problem-space attacks** for CICFlowMeter features (CIC-IDS2017, CSE-CIC-IDS2018) and Argus/Zeek features (UNSW-NB15): padding and delay with budgets relative to each flow, flow-meter timeouts measured from the data (120 s and 5 s for CICFlowMeter, 60 s for Argus), validity rules that clean traffic satisfies, and feature controllability tables (`configs/`).
+- **Constrained flow-feature transformations** for CICFlowMeter features (CIC-IDS2017, CSE-CIC-IDS2018) and Argus/Zeek features (UNSW-NB15). The historical padding- and delay-inspired transformations use budgets relative to each flow, flow-meter timeouts measured from the data (120 s and 5 s for CICFlowMeter, 60 s for Argus), validity rules that clean traffic satisfies, and feature controllability tables (`configs/`).
 - **Leak-aware splits**: conflicting labels dropped, duplicate feature vectors removed, no feature vector in two partitions, per-class time blocks for the CIC datasets, and metadata such as the capture day kept out of the model.
-- **Calibrated XGBoost baselines** and a reproducible attack runner.
-- **Explanation stability** (SHAP, LIME) and an instability-based evasion detector: in progress.
+- **Calibrated XGBoost baselines** and a gated attack runner.
+- **Explanation stability analysis** with SHAP and LIME is in progress.
 
-## Results so far
+## Previously reported historical XGBoost results
 
-Test split, calibrated XGBoost, evasion = share of detected attacks whose score falls below 0.5 after the attack.
+These calibrated XGBoost results were previously reported on the test splits. Evasion is the share of initially detected malicious flows whose score fell below 0.5 after transformation. The historical experiments and the corrected Phase 4 CIC-IDS2017 MLP sensitivity experiment are separate.
 
 | Dataset | Features | AUC | Evasion at ε = 0.1 | Evasion at ε = 1.0 |
 |---|---|---|---|---|
@@ -25,13 +25,23 @@ Test split, calibrated XGBoost, evasion = share of detected attacks whose score 
 
 UNSW-NB15 leaves out `stcpb` and `dtcpb`, which are random TCP sequence numbers. Across the three seeds, evasion at ε = 1.0 ranges from 7.06% to 9.10%. The two CIC datasets use one seed each.
 
-The weaker the baseline, the easier the evasion. On CIC-IDS2017, most evasions are slow DoS attacks. On CSE-CIC-IDS2018 the near-perfect score partly comes from the TCP initial window size, which fingerprints the attackers' operating system: a shortcut that padding and delay cannot touch, and one we report rather than hide.
+In these reported experiments, UNSW-NB15 had the lowest test AUC and the highest observed evasion rates at both tabulated budgets. On CIC-IDS2017, most evasions are slow DoS attacks. On CSE-CIC-IDS2018 the near-perfect score partly comes from the TCP initial window size, which fingerprints the attackers' operating system: a shortcut that padding and delay cannot touch, and one we report rather than hide.
 
 ## Data
 
 We use the improved releases of CIC-IDS2017 and CSE-CIC-IDS2018 by Liu et al. (IEEE CNS 2022), available from the [project page](https://intrusion-detection.distrinet-research.be/CNS2022/), and the official training and testing sets of UNSW-NB15. The data is not redistributed here. SHA-256 checksums of the files we used are in `docs/`.
 
 ## Reproduce
+
+Use an isolated workspace and separate output locations when reproducing experiments to protect existing datasets, models, and result artifacts.
+
+### Execution modes
+
+- `blocked` rejects execution through the attack runner. The underlying search defaults to blocking nonzero searches.
+- `historical` preserves the legacy execution path for reproducing historical experiments.
+- `conservative_sensitivity` supports exploratory analysis using the documented built-in conservative CIC-IDS2017 flow-feature policy. It limits changes to the documented padding-related allowlist and `flow_bytes_s` policy and preserves temporal features, Category B/C features, packet counts, victim-direction features, and fixed features. Custom UNSW transformations are unsupported.
+
+No primary attack operator has been approved. The runner CLI requires an explicit `--execution-mode`. The examples below select `historical` to reproduce the previously reported XGBoost experiments.
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -45,25 +55,25 @@ for s in 1 2; do
   python -c "from pathlib import Path; from evasight.models.gbdt import main; main(seed=$s, data=Path('data/processed/unsw_nb15'), tag='xgb_unsw40_s$s')"
 done
 for t in xgb_unsw xgb_unsw40_s1 xgb_unsw40_s2; do
-  python -u scripts/run_attack.py --data data/processed/unsw_nb15/test.parquet --tag $t --out artifacts/unsw40_attack/$t
+  python -u scripts/run_attack.py --execution-mode historical --data data/processed/unsw_nb15/test.parquet --tag $t --out artifacts/unsw40_attack/$t
 done
 
 # CIC-IDS2017 (improved): split, train, attack
 python -m evasight.data.split
 python -m evasight.models.gbdt
-python -u scripts/run_attack.py --out artifacts/v5
+python -u scripts/run_attack.py --execution-mode historical --out artifacts/v5
 
 # CSE-CIC-IDS2018 (improved): load, split, train, attack
 python -m evasight.data.loader_cic2018_improved load 0.1
 python -m evasight.data.split cic2018
 python -m evasight.models.gbdt cic2018
-python -u scripts/run_attack.py --data data/processed/cic_ids2018_improved/test.parquet --tag xgb_cic2018_improved --out artifacts/cic2018_improved
+python -u scripts/run_attack.py --execution-mode historical --data data/processed/cic_ids2018_improved/test.parquet --tag xgb_cic2018_improved --out artifacts/cic2018_improved
 
 # Check that every processed dataset is ready for modelling
 python scripts/check_ready.py
 ```
 
-Results are deterministic: the same commands reproduce the same numbers. Progress and decisions are logged in `docs/STATUS.md`.
+Reproducing the reported results depends on matching the dataset versions, splits, configurations, random seeds, and software environment, including dependency versions. Progress and decisions are logged in `docs/STATUS.md`.
 
 ## Authors
 
