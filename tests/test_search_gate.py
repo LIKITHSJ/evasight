@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -61,18 +63,40 @@ def test_historical_mode_remains_explicit():
 
 
 def test_original_pilot_zero_action_preserves_all_79_mlp_inputs():
-    pilot = pd.read_parquet(
-        "artifacts/mlp_full_explanations/cic2017_mlp_attack_pilot/"
-        "cic2017_mlp_attack_pilot_clean.parquet"
+    root = Path(__file__).resolve().parents[1]
+
+    pilot_path = (
+        root
+        / "artifacts/mlp_full_explanations/cic2017_mlp_attack_pilot"
+        / "cic2017_mlp_attack_pilot_clean.parquet"
     )
-    test = pd.read_parquet(
-        "data/processed/cic_ids2017_improved/test.parquet"
+    test_path = root / "data/processed/cic_ids2017_improved/test.parquet"
+    checkpoint_path = (
+        root / "artifacts/mlp_full_models/mlp_cic2017_improved.pt"
     )
+
+    required = (pilot_path, test_path, checkpoint_path)
+    missing = [
+        str(path.relative_to(root))
+        for path in required
+        if not path.exists()
+    ]
+
+    if missing:
+        pytest.skip(
+            "Required local pilot artifacts not available: "
+            + ", ".join(missing)
+        )
+
+    pilot = pd.read_parquet(pilot_path)
+    test = pd.read_parquet(test_path)
+
     clean = canon(
         test.iloc[pilot["test_row_index"].to_numpy()]
         .drop(columns=["label", "attack_cat"], errors="ignore")
     ).astype("float64")
     original = clean.copy(deep=True)
+
     transformed = recompute_derived(
         clean,
         perturb(clean, 0.0, 0.0, 1.0),
@@ -86,11 +110,14 @@ def test_original_pilot_zero_action_preserves_all_79_mlp_inputs():
     pd.testing.assert_frame_equal(transformed_conservative, original)
 
     checkpoint = torch.load(
-        "artifacts/mlp_full_models/mlp_cic2017_improved.pt",
+        checkpoint_path,
         map_location="cpu",
         weights_only=False,
     )
-    canonical_mlp = [CANON.get(name, name) for name in checkpoint["numeric_features"]]
+    canonical_mlp = [
+        CANON.get(name, name)
+        for name in checkpoint["numeric_features"]
+    ]
     assert len(canonical_mlp) == 79
     assert len(set(canonical_mlp)) == 79
     assert all(name in clean.columns for name in canonical_mlp)
