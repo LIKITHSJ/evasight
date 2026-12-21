@@ -2,7 +2,7 @@
 """Exploratory evaded-vs-non-evaded SHAP instability analysis.
 
 Run from the Evasight repository root:
-    python analyze_evasion_instability.py
+    python scripts/analyze_evasion_instability.py
 
 The script reads the already-generated paired observation CSV. It does not
 recompute SHAP values or modify source experiment artifacts.
