@@ -1,0 +1,64 @@
+{
+  "validation_positions": [
+    121099,
+    189411,
+    223618,
+    221722
+  ],
+  "shap": {
+    "128": {
+      "calls": 8,
+      "distinct_calls": 8,
+      "passes": 6,
+      "numeric_failures": 0,
+      "median_quality_metric": 0.005488030857973695,
+      "median_rank": 0.9930210464776383,
+      "median_top10_overlap": 1.0,
+      "max_replay_error": null,
+      "compute_seconds": 6.317414300001474,
+      "maximum_absolute_residual": 0.026026446532304792
+    },
+    "256": {
+      "calls": 8,
+      "distinct_calls": 8,
+      "passes": 7,
+      "numeric_failures": 0,
+      "median_quality_metric": 0.0023706685030975075,
+      "median_rank": 0.984336938517003,
+      "median_top10_overlap": 1.0,
+      "max_replay_error": null,
+      "compute_seconds": 6.124853300001632,
+      "maximum_absolute_residual": 0.022522158004144144
+    }
+  },
+  "empirical_surrogate": {
+    "0.5": {
+      "calls": 8,
+      "distinct_calls": 8,
+      "passes": 1,
+      "numeric_failures": 0,
+      "median_quality_metric": 0.2534610629081726,
+      "median_rank": 0.849475686975762,
+      "median_top10_overlap": 0.6666666666666666,
+      "max_replay_error": null,
+      "compute_seconds": 0.031156500001088716,
+      "median_anchor_error": 0.0320714428962674,
+      "median_fitted_r2": 0.7262216210365295
+    },
+    "1.0": {
+      "calls": 8,
+      "distinct_calls": 8,
+      "passes": 2,
+      "numeric_failures": 0,
+      "median_quality_metric": 0.3345527648925781,
+      "median_rank": 0.7992301931227075,
+      "median_top10_overlap": 0.5340909090909092,
+      "max_replay_error": null,
+      "compute_seconds": 0.02346880000004603,
+      "median_anchor_error": 0.033785840176278725,
+      "median_fitted_r2": 0.7440591156482697
+    }
+  },
+  "wall_seconds": 15.20299999999952,
+  "peak_working_set_bytes": 1326161920
+}
