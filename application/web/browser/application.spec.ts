@@ -1,0 +1,67 @@
+import { expect, test } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+
+const screens = [
+  ["/", "Intrusion detection", "overview"],
+  ["/datasets", "Dataset explorer", "datasets"],
+  ["/performance", "Model performance", "performance"],
+  ["/shap", "SHAP explorer", "shap"],
+  ["/lime", "LIME explorer", "lime"],
+  ["/stability", "Explanation stability", "stability"],
+  ["/diagnostics", "Phase 6 diagnostics", "diagnostics"],
+  ["/reports", "Research reports", "reports"],
+  ["/methodology", "About & methodology", "methodology"],
+];
+
+test("render and capture all research pages without browser errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(`${message.location().url} ${message.text()}`);
+  });
+  await mkdir("test-results/screenshots", { recursive: true });
+  for (const [path, title, name] of screens) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: new RegExp(title), level: 1 })).toBeVisible();
+    await expect(page.getByText("Loading local evidence…")).toHaveCount(0);
+    await page.screenshot({ path: `test-results/screenshots/${name}.png`, fullPage: true });
+  }
+  expect(errors).toEqual([]);
+});
+
+test("values, filters, pagination and CSV export agree with the API", async ({ page, request }) => {
+  await page.goto("/datasets");
+  await page.getByLabel("Dataset", { exact: true }).selectOption("unsw");
+  await expect(page.getByText("52,640", { exact: true })).toBeVisible();
+  await page.goto("/performance");
+  const result = await (await request.get("/api/results/performance")).json();
+  const auc = Number(result.data.recomputed_metrics.isotonic_calibrated.roc_auc).toFixed(5);
+  await expect(page.getByText(auc, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText("11–20 of 274,132")).toBeVisible();
+  await page.goto("/lime");
+  await expect(page.getByText(/Neither tested LIME setting passed/)).toBeVisible();
+  await page.getByLabel("Representation").selectOption("discretized");
+  await expect(page.getByRole("heading", { name: "Signed local surrogate weights" })).toBeVisible();
+  await page.goto("/stability");
+  await page.getByLabel("Archived sensitivity condition").selectOption("0.1");
+  await expect(page.getByRole("heading", { name: "Group counts" })).toBeVisible();
+  await page.goto("/reports");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download CSV" }).first().click();
+  expect((await downloadPromise).suggestedFilename()).toBe("evasight-datasets.csv");
+});
+
+test("mobile navigation and missing evidence state", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/results/diagnostics", (route) => route.fulfill({
+    status: 404, contentType: "application/json", body: '{"detail":"missing"}',
+  }));
+  await page.goto("/");
+  await expect(page.getByText("The required local evidence file is missing.")).toBeVisible();
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("link", { name: "Dataset explorer" }).click();
+  await expect(page.getByRole("heading", { name: "Dataset explorer", level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "test-results/screenshots/mobile-datasets.png", fullPage: true });
+});
