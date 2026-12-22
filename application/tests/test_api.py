@@ -55,6 +55,88 @@ def test_filter_pagination_and_null(fixture):
     assert client.get("/api/tables/observations?limit=101").status_code == 422
 
 
+def test_readiness_evaluates_capabilities_separately(fixture, monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from application.evidence import Registry
+    from application.phase8_api import Execution
+
+    client, _, _ = fixture
+    dist = tmp_path / "dist"
+    for name in ("index.html", "assets/main.js", "assets/main.css"):
+        path = dist / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture", encoding="utf-8")
+    monkeypatch.setattr(Registry, "status", lambda self, key: SimpleNamespace(state="verified"))
+    monkeypatch.setattr(Execution, "model_state", lambda self: ("disabled", "fixture"))
+    assert client.get("/api/readiness").status_code == 503
+    assert client.get("/api/readiness/viewer").status_code == 200
+    assert client.get("/api/readiness/inference").status_code == 503
+    assert client.get("/api/readiness/shared").status_code == 503
+
+    monkeypatch.setattr(Execution, "model_state", lambda self: ("qualified", "fixture"))
+    assert client.get("/api/readiness/inference").status_code == 503
+    (tmp_path / "application/phase8_qualification.json").write_text(
+        '{"observations":[{"position":0,"label":0,"category":"BENIGN"}]}', encoding="utf-8",
+    )
+    client = TestClient(create_app(tmp_path, dist))
+    checks = []
+
+    def verify(key, root):
+        assert root == tmp_path
+        checks.append(key)
+
+    monkeypatch.setattr("application.server.trusted", verify)
+    assert client.get("/api/readiness/inference").status_code == 200
+    assert checks == ["model", "scaler", "test"]
+    assert client.get("/api/readiness").status_code == 200
+    assert client.get("/api/readiness/shared").status_code == 503
+
+    def corrupt(key, root):
+        raise ValueError("digest mismatch")
+
+    monkeypatch.setattr("application.server.trusted", corrupt)
+    inference = client.get("/api/readiness/inference")
+    assert inference.status_code == 503
+    assert inference.json()["prediction"] == "integrity-failed"
+    assert client.get("/api/readiness/viewer").status_code == 200
+
+
+@pytest.mark.parametrize("observations", [
+    "0",
+    [{}],
+    [{"position": 274132, "label": 0, "category": "BENIGN"}],
+    [{"position": 0, "label": 2, "category": "BENIGN"}],
+    [{"position": 0, "label": 0, "category": "  "}],
+    [{"position": 0, "label": 0, "category": "BENIGN"}] * 2,
+    [{"position": True, "label": 0, "category": "BENIGN"}],
+    [{"position": 0, "label": True, "category": "BENIGN"}],
+], ids=["not-list", "missing-fields", "position", "label", "category", "duplicate", "bool-position", "bool-label"])
+def test_malformed_observation_registry_keeps_only_viewer_ready(fixture, monkeypatch, tmp_path, observations):
+    from types import SimpleNamespace
+
+    from application.evidence import Registry
+    from application.phase8_api import Execution
+
+    dist = tmp_path / "dist"
+    for name in ("index.html", "assets/main.js", "assets/main.css"):
+        path = dist / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("fixture", encoding="utf-8")
+    (tmp_path / "application/phase8_qualification.json").write_text(
+        json.dumps({"observations": observations}), encoding="utf-8",
+    )
+    monkeypatch.setattr(Registry, "status", lambda self, key: SimpleNamespace(state="verified"))
+    monkeypatch.setattr(Execution, "model_state", lambda self: ("qualified", "fixture"))
+    monkeypatch.setattr("application.server.trusted", lambda key, root: None)
+    client = TestClient(create_app(tmp_path, dist))
+    inference = client.get("/api/readiness/inference")
+    assert inference.status_code == 503
+    assert inference.json()["prediction"] == "integrity-failed"
+    assert client.get("/api/readiness").status_code == 503
+    assert client.get("/api/readiness/viewer").status_code == 200
+
+
 def test_integrity_failure_and_read_only(fixture):
     client, artifact, observed = fixture
     assert client.get("/api/tables/observations").status_code == 200

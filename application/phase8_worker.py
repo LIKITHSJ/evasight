@@ -3,8 +3,10 @@
 import ctypes
 import importlib.metadata
 import json
+import math
 import os
 import sys
+from numbers import Real
 from time import perf_counter
 
 from .phase8_model import INPUTS, PARITY_ATOL, ROOT, THRESHOLD, Bundle, rows, trusted
@@ -97,42 +99,126 @@ def explanation(method, setting, seed, bundle, reference, observation):
     return result
 
 
+def finite_number(value):
+    if isinstance(value, bool) or not isinstance(value, Real):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def valid_measurement(entry, method):
+    if not isinstance(entry, dict) or type(entry.get("quality_pass")) is not bool:
+        return False
+    values = entry.get("weights")
+    if not isinstance(values, list) or len(values) < 2 or not all(map(finite_number, values)):
+        return False
+    required = ("residual",) if method == "shap" else ("heldout_r2", "fitted_r2", "anchor_error")
+    optional = ("base_value", "explained_probability", "compute_seconds")
+    measurements = [entry.get(key) for key in required]
+    measurements.extend(entry[key] for key in optional if key in entry)
+    return all(map(finite_number, measurements))
+
+
+def passes_quality(entry, method):
+    if entry.get("quality_pass") is not True:
+        return False
+    if method == "shap":
+        return abs(entry["residual"]) <= 0.02
+    return entry["heldout_r2"] >= 0.5 and 0 <= entry["anchor_error"] <= 0.05
+
+
 def summarize(attempts, method):
     import numpy as np
     from scipy.stats import spearmanr
 
-    unique = [entry for case in attempts for entry in case[:2]]
+    distinct = [entry for case in attempts for entry in case[:2]]
+    valid = [entry for entry in distinct if valid_measurement(entry, method)]
     replay, rank, overlaps = [], [], []
     for case in attempts:
-        if any(entry["weights"] is None for entry in case):
+        if len(case) not in (2, 3):
             continue
-        a, b, *rest = [np.abs(entry["weights"]) for entry in case]
-        if rest:
-            replay.append(float(np.max(np.abs(
-                np.asarray(case[0]["weights"]) - np.asarray(case[2]["weights"]),
-            ))))
-        if np.ptp(a) and np.ptp(b):
-            rank.append(float(spearmanr(a, b).statistic))
-        x, y = (set(np.argsort(-v, kind="stable")[:10]) for v in (a, b))
-        overlaps.append(len(x & y) / len(x | y))
+        if all(valid_measurement(entry, method) for entry in case[:2]):
+            a, b = (np.abs(np.asarray(entry["weights"], dtype=float)) for entry in case[:2])
+            if a.shape == b.shape:
+                if np.ptp(a) and np.ptp(b):
+                    coefficient = float(spearmanr(a, b).statistic)
+                    if np.isfinite(coefficient):
+                        rank.append(coefficient)
+                x, y = (set(np.argsort(-v, kind="stable")[:10]) for v in (a, b))
+                overlaps.append(len(x & y) / len(x | y))
+        if len(case) == 3 and all(valid_measurement(case[i], method) for i in (0, 2)):
+            first, repeated = (np.asarray(case[i]["weights"], dtype=float) for i in (0, 2))
+            if first.shape == repeated.shape:
+                with np.errstate(over="ignore"):
+                    error = float(np.max(np.abs(first - repeated)))
+                if np.isfinite(error):
+                    replay.append(error)
     key = "residual" if method == "shap" else "heldout_r2"
-    quality_values = [abs(e[key]) if method == "shap" else e[key] for e in unique if e[key] is not None]
+    quality_values = [abs(e[key]) if method == "shap" else e[key] for e in valid]
     summary = {
-        "calls": sum(map(len, attempts)), "distinct_calls": len(unique),
-        "passes": sum(e["quality_pass"] for e in unique),
-        "numeric_failures": sum(e["weights"] is None or e[key] is None for e in unique),
+        "calls": sum(map(len, attempts)), "distinct_calls": len(distinct),
+        "passes": sum(passes_quality(e, method) for e in valid),
+        "numeric_failures": sum(not valid_measurement(e, method) for case in attempts for e in case),
+        "replay_comparisons": len(replay),
+        "rank_comparisons": len(rank),
+        "undefined_rank_comparisons": len(attempts) - len(rank),
         "median_quality_metric": float(np.median(quality_values)) if quality_values else None,
         "median_rank": float(np.median(rank)) if rank else None,
         "median_top10_overlap": float(np.median(overlaps)) if overlaps else None,
         "max_replay_error": max(replay, default=None),
-        "compute_seconds": sum(e["compute_seconds"] for case in attempts for e in case),
+        "compute_seconds": sum(e.get("compute_seconds", 0) for case in attempts for e in case
+                               if valid_measurement(e, method)),
     }
     if method == "lime":
         for key in ("anchor_error", "fitted_r2"):
-            summary[f"median_{key}"] = float(np.median([e[key] for e in unique]))
+            summary[f"median_{key}"] = float(np.median([e[key] for e in valid])) if valid else None
     else:
         summary["maximum_absolute_residual"] = max(quality_values, default=None)
     return summary
+
+
+def qualification_record(entry, method, observation, seed, feature_count, setting):
+    required = {"compute_seconds", "explained_probability"}
+    if method == "shap":
+        required.add("base_value")
+    return (
+        valid_measurement(entry, method)
+        and required <= entry.keys()
+        and len(entry["weights"]) == feature_count
+        and type(entry.get("observation")) is int and entry["observation"] == observation
+        and type(entry.get("seed")) is int and entry["seed"] == seed
+        and type(entry.get("setting")) is type(setting) and entry["setting"] == setting
+    )
+
+
+def qualification_summary(attempts, method, observation_ids, feature_count, setting):
+    """Apply frozen gates only to a complete, correctly identified cohort."""
+    final = summarize(attempts, method)
+    count = len(observation_ids)
+    complete = (
+        finite_number(setting) and setting in SETTINGS[method]
+        and count == len(set(observation_ids)) == len(attempts) == 6
+        and all(
+            len(case) == len(SEEDS)
+            and all(qualification_record(entry, method, observation, seed, feature_count, setting)
+                    for entry, seed in zip(case, SEEDS, strict=True))
+            for observation, case in zip(observation_ids, attempts, strict=True)
+        )
+    )
+    accounted = (
+        complete and final["numeric_failures"] == 0
+        and final["replay_comparisons"] == final["rank_comparisons"] == count
+    )
+    accepted = (
+        accounted and final["passes"] == 12
+        and all(passes_quality(case[2], method) for case in attempts)
+        and final["max_replay_error"] <= 1e-7 and final["median_rank"] >= 0.8
+    )
+    final["expected_observations"] = count
+    final["complete_records"] = complete
+    return final, "qualified" if accepted else "experimental" if accounted else "disabled"
 
 
 def qualify(bundle):
@@ -190,17 +276,14 @@ def qualify(bundle):
             return item["passes"], oriented, -settings.index(item["setting"])
 
         setting = max(development, key=rank)["setting"]
-        attempts = [[explanation(method, setting, seed, bundle, training, row) for seed in SEEDS]
-                    for row in hold]
-        final = summarize(attempts, method)
-        accepted = (
-            final["passes"] == 12 and final["max_replay_error"] is not None
-            and final["max_replay_error"] <= 1e-7 and final["median_rank"] is not None
-            and final["median_rank"] >= 0.8
-        )
+        attempts = [
+            [{"observation": observation, **explanation(method, setting, seed, bundle, training, row)}
+             for seed in SEEDS]
+            for observation, row in zip(qualification_ids, hold, strict=True)
+        ]
+        final, state = qualification_summary(attempts, method, qualification_ids, len(bundle.features), setting)
         methods[method] = {
-            "setting": setting, "development": development, "qualification": final,
-            "state": "qualified" if accepted else ("experimental" if final["numeric_failures"] == 0 else "disabled"),
+            "setting": setting, "development": development, "qualification": final, "state": state,
         }
     return {
         "parity": parity, "threshold": THRESHOLD, "tolerance": PARITY_ATOL,

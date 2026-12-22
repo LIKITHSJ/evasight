@@ -187,3 +187,12 @@ The Phase 8 closure audit confirmed local acceptance and exact parity on the
 32 registered originals. Full historical regression and archive integrity
 remain open. PR #54 is pending collaborator review. The manuscript remains
 a working draft.
+
+## Phase 10A closure
+
+Step 10A received final independent approval. Local verification passed
+41 application tests and four Edge tests. The independent reviewer passed
+31 synthetic checks and verified all 17 review payload hashes and all six
+changed files against the Phase 9 patch. SHAP and LIME remain experimental.
+Step 10B remains pending explicit authorization.
+See the [Phase 10 acceptance register](phase10_acceptance.md).

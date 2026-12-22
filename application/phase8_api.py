@@ -13,7 +13,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+    field_validator,
+)
 
 from .phase8_guard import Cancelled, run_worker
 from .phase8_model import INPUTS, MODEL_ID, ROOT
@@ -22,12 +29,21 @@ logger = logging.getLogger("evasight.execution")
 Operation = Literal["predict", "shap", "lime"]
 State = Literal["qualified", "partially qualified", "incompatible", "missing evidence", "disabled", "experimental"]
 JobState = Literal["running", "cancelling", "cancelled", "failed", "timed-out", "complete"]
+TestPosition = Annotated[int, Field(strict=True, ge=0, lt=274132)]
 
 
 class Original(BaseModel):
-    position: int
-    category: str
+    model_config = ConfigDict(strict=True)
+    position: TestPosition
+    category: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     label: Literal[0, 1]
+
+    @field_validator("label", mode="before")
+    @classmethod
+    def validate_label(cls, value):
+        if type(value) is not int:
+            raise ValueError("Label must be an integer")
+        return value
 
 
 class ModelCapability(BaseModel):
@@ -53,7 +69,7 @@ class Browse(BaseModel):
 class Submission(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     model: Literal["cic2017-full-mlp"]
-    position: int = Field(ge=0, lt=274132)
+    position: TestPosition
     operation: Operation
 
 
