@@ -6,6 +6,8 @@ zero eligible paired observations, and neither tested LIME setting met the devel
 quality gate. Any held-out evaluation is pending independent review and explicit approval.
 The [application readiness report](phase6_application_readiness.md) scopes Phase 7
 to verified artifact viewing and gated offline classification integration.
+The [Phase 7 local research viewer](phase7_completion_report.md) is implemented
+and browser-tested. Classification and explainer execution remain gated.
 Last updated: 2026-12-05 (Phase 4 corrected pilot and paired-SHAP audit).
 Update this file at the end of every work session.
 
