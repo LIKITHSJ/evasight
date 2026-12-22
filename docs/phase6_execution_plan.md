@@ -1,0 +1,17 @@
+# Phase 6 execution plan
+
+Every phase below is proposed and requires independent methodology review and explicit approval before execution. Use only saved approved offline observations. Publish new artifacts to a versioned output directory with immutable inputs and a checksum manifest.
+
+| Phase | Work and dependencies | Acceptance gate and deliverable |
+| --- | --- | --- |
+| 6B | Verify dataset and archive identities, Phase 4/5 exclusions, prior exposure, source mapping, approved pair supply and dependence units. Count support without explanation outcomes. | Independent review signs the provenance ledger, outcome-blind cohort registry and attrition counts. Stop the paired arm if archived supply, common support or credible provenance fails. Record where inference is unavailable. |
+| 6C | Check the frozen MLP, calibration, feature order and training-only references. On up to 10 disjoint development units, benchmark SHAP and LIME and validate numerical and fidelity diagnostics. | Record wall time, peak working set, repeatability, missingness and quality rates. Freeze the full settings and practical effect/precision thresholds before evaluation. Amendments require review. |
+| 6D | Run the approved paired SHAP analysis on the locked registry. | Release observation-level metrics, seed diagnostics, support-aware estimates and limitations. Gate confirmatory language on the protocol. |
+| 6E | Apply frozen LIME settings on eligible pairs and compare shared rank metrics. | Release fidelity and coverage reports and matched stability summaries, or an inconclusive feasibility report. |
+| 6F | Assess independent, capture-held-out single-flow triage feasibility and complete scientific reconciliation. Evaluate only with an approved external cohort, independent labels and a frozen task. | Release leakage audit, held-out comparator report if eligible, and claim-by-claim review. Record an unavailable result when dependencies fail. |
+
+## Resource envelope
+
+For 200 primary paired units and 50 controls, budget conservatively for 500 endpoint calls per seed. Ten repeats with 100,000 SHAP integration draws give up to 500 million gradient examples. Ten repeats at 5,000 LIME draws give up to 25 million forward examples plus surrogate fits and held-out fidelity predictions. The 83-component vectors for 5,000 endpoint/seed combinations use about 3.3 MB per method at float64, excluding diagnostics and manifests. A single 100,000 by 83 float32 buffer takes about 33 MB. Real memory use includes concurrent sample buffers, libraries and model state, so bulk memory cannot be derived from that buffer alone. Do not retain neighborhood matrices.
+
+Use one worker initially and cap library threads at four. Set provisional ceilings of 12 GiB peak working set and 2 GiB new storage, 30 minutes per method for initial development benchmarking and 24 hours combined for an approved evaluation. At an illustrative 10,000–50,000 gradient examples/s the SHAP work alone would take about 2.8–13.9 hours. At 10,000–50,000 predictions/s, LIME predictions alone would take about 8–42 minutes before fitting, fidelity overhead and I/O. These are workload projections at assumed throughput, with no measured runtime. Benchmark a small shard, extrapolate including explainer and I/O overhead, and stop for review if the ceilings would be exceeded. Release only complete, validated shards and log any interruption. Resource-driven cohort or method changes must be agreed before confirmatory outcome access.

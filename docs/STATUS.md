@@ -1,4 +1,11 @@
 # Project status and handoff
+
+Phase 6 cohort qualification and guarded SHAP/LIME development diagnostics are documented in the
+[decision register](phase6_research_decision_register.md). The verified archive supplied
+zero eligible paired observations, and neither tested LIME setting met the development
+quality gate. Any held-out evaluation is pending independent review and explicit approval.
+The [application readiness report](phase6_application_readiness.md) scopes Phase 7
+to verified artifact viewing and gated offline classification integration.
 Last updated: 2026-12-05 (Phase 4 corrected pilot and paired-SHAP audit).
 Update this file at the end of every work session.
 
