@@ -3,6 +3,7 @@
 import csv
 import io
 import logging
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -15,11 +16,12 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .evidence import ROOT, ArtifactStatus, Catalog, EvidenceUnavailable, Registry
+from .phase8_api import Execution
 
-VERSION = "0.1.0"
+VERSION = "0.2.0-rc.1"
 DIST = ROOT / "application/web/dist"
 PAGES = frozenset({
-    "datasets", "performance", "shap", "lime", "stability", "diagnostics", "reports", "methodology",
+    "datasets", "performance", "shap", "lime", "stability", "diagnostics", "reports", "methodology", "predict",
 })
 DOCS = {
     "manuscript": "paper/manuscript.md",
@@ -45,7 +47,7 @@ class Rows(BaseModel):
 class Health(BaseModel):
     status: Literal["ok"] = "ok"
     version: str = VERSION
-    mode: Literal["read-only"] = "read-only"
+    mode: Literal["read-only", "local-research"] = "read-only"
 
 
 class Document(BaseModel):
@@ -64,15 +66,34 @@ def cell(value):
 
 def create_app(root: Path = ROOT, dist: Path = DIST):
     registry = Registry(root)
+    execution = Execution(root)
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        try:
+            yield
+        finally:
+            execution.close()
+
     app = FastAPI(
         title="Evasight Research API", version=VERSION, docs_url=None, redoc_url=None,
-        openapi_url="/api/openapi.json",
+        openapi_url="/api/openapi.json", lifespan=lifespan,
     )
+    app.include_router(execution.router())
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
     app.add_middleware(
         CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
         allow_methods=["GET"], allow_headers=["Accept"],
     )
+
+    @app.middleware("http")
+    async def local_response_headers(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/local/"):
+            response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
 
     @app.exception_handler(EvidenceUnavailable)
     async def unavailable(request: Request, exc: EvidenceUnavailable):
@@ -81,7 +102,7 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
 
     @app.get("/api/health", response_model=Health)
     def health():
-        return Health()
+        return Health(mode="local-research" if execution.model_state()[0] == "qualified" else "read-only")
 
     @app.get("/api/catalog", response_model=Catalog)
     def catalog():
