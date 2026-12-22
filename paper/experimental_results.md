@@ -706,3 +706,23 @@ evaluation were performed. [Protocol](../docs/phase5_exploratory_protocol_v1.md)
 - [Fig. S3. Secondary differences and similarity metrics at epsilon 1.00](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/04_secondary_metrics.pdf).
 - [Fig. S4. Observed matched-seed MAAD ranges and seed-averaged-vector MAAD points](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v2/05_matched_seed_variability.pdf). This vector revision shows 11 changed flows.
   The 13 unchanged controls had zero MAAD and zero matched-seed ranges.
+
+
+## Phase 6 original-flow development results
+
+The test partition contains 274,132 observations. The conservative ledger excludes 491,
+leaving at most 273,641 before further qualification. Across the full test partition,
+265,313 observations had a unique interim match and 8,819 had multiple matches.
+Zero archived pairs qualified for independent evaluation.
+
+| Diagnostic | Completed development result |
+| --- | --- |
+| SHAP | Median absolute completeness residual 0.0161. Six of twelve distinct runs exceeded 0.02. Median between-seed rank correlation 0.866. Worker wall time 4.43 s and peak working set 660 MiB. |
+| Continuous LIME | Median held-out weighted R² 0.291 and median anchor error 0.054. Zero of twelve distinct runs passed both thresholds. |
+| Discretized LIME | Median held-out weighted R² 0.147 and median anchor error 0.396. Zero of twelve distinct runs passed both thresholds. |
+| Combined LIME benchmark | 5.82 s wall time, 668 MiB peak working set and 36 calls including replay. |
+
+Six model-development originals support exploratory quality diagnostics and
+resource measurements at the tested workload. See the
+[quality results](../docs/phase6_explanation_quality_results.md) and
+[guarded benchmark](../docs/phase6_shap_lime_benchmark.md).
