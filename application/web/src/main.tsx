@@ -483,8 +483,10 @@ function Prediction({ catalog }: { catalog: Catalog }) {
       {explanation.state === "experimental" && <Notice>Experimental configuration. This setting did not qualify across the diagnostic cohort.</Notice>}
       <p>Raw explained output {number(explanation.explained_probability, 6)} · seed {explanation.seed} ·
         computation {number(explanation.compute_seconds, 3)} s</p>
-      {explanation.method === "shap" ? <p>Expected output {number(explanation.base_value, 6)} · completeness residual
-        {" "}{number(explanation.residual, 6)} · {explanation.setting} integration draws</p>
+      {explanation.method === "shap" ? <p>{explanation.algorithm === "permutation" ? "Permutation SHAP · " : ""}
+        Expected raw output {number(explanation.base_value, 6)} · completeness residual
+        {" "}{number(explanation.residual, 6)} · {explanation.setting}
+        {explanation.algorithm === "permutation" ? " antithetic permutation budget" : " integration draws"}</p>
         : <p>Fitted R² {number(explanation.fitted_r2)} · held-out R² {number(explanation.heldout_r2)} · anchor error
           {" "}{number(explanation.anchor_error, 5)} · kernel multiplier {explanation.setting}</p>}
       <Bars signed items={items} />

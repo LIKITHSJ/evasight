@@ -196,3 +196,18 @@ Step 10A received final independent approval. Local verification passed
 changed files against the Phase 9 patch. SHAP and LIME remain experimental.
 Step 10B remains pending explicit authorization.
 See the [Phase 10 acceptance register](phase10_acceptance.md).
+
+## Phase 10B SHAP
+
+Permutation SHAP passed the frozen numerical qualification gate on six fresh
+originals and the Windows localhost integration tests. The historical
+expected-gradients records remain as originally reported. Phase 10B received final independent approval. See the [qualification report](phase10b_shap_qualification.md).
+
+Phase 10B closure records 46 local application tests, four local Edge
+integration tests, three local frontend unit tests, and 16 independent
+qualification-gate and release-verification checks. The qualified
+32-row PermutationExplainer configuration explains raw positive-class
+probability with a nominal budget of 16. Its approval covers the fixed
+model, empirical reference and tested originals in the localhost
+application. Step 10C awaits explicit authorization.
+See the [Phase 10 acceptance register](phase10_acceptance.md).

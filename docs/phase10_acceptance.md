@@ -3,7 +3,7 @@
 | Step | Disposition | Scope |
 | --- | --- | --- |
 | 10A | PASS. Final independent approval received. | Strict explanation qualification record validation and separate viewer, inference and shared readiness checks. |
-| 10B | Pending explicit authorization | No work started. |
+| 10B SHAP numerical qualification | PASS. Final independent approval received. | Qualified fixed-reference PermutationExplainer raw-probability configuration. Twelve distinct checks, six replays and six defined rank comparisons passed. |
 
 ## Step 10A closure evidence
 
@@ -27,3 +27,40 @@
 
 See the [Phase 9 acceptance register](phase9_acceptance.md) for the
 prerequisite release evidence.
+
+
+
+Phase 10B ran 46 application tests and four Edge tests with zero failures or
+skips, plus three frontend unit tests. The 41 prior application cases were
+retained. The historical attack workflow suites were outside this
+application regression scope. The [SHAP qualification report](phase10b_shap_qualification.md)
+records the candidate comparison, resource checks and scientific limitations.
+
+## Step 10B closure
+
+Final independent approval was reported after the reviewer verified all 34
+payload hashes, the 19-file patch round-trip, frozen evidence bindings,
+prior-use exclusions, full-training-partition background sampling, and
+qualification arithmetic. All 16 independent qualification-gate and
+release-verification checks passed. Separately, local execution passed
+46 application tests, four Edge integration tests and three frontend unit
+tests.
+
+The qualified configuration is SHAP 0.51.0 PermutationExplainer with a
+nominal budget of 16, a 32-row empirical training reference sampled from
+the full eligible partition, and raw positive-class probability as the
+target. Completeness passed 12/12, replay comparisons passed 6/6 and rank
+comparisons were defined for 6/6. Median between-seed absolute-attribution
+Spearman was 0.932757. The maximum absolute residual was approximately
+1.2849e-12. Maximum replay error and numerical failures were both zero.
+
+Approval covers numerical and localhost application qualification for the
+fixed model, empirical reference and tested originals. Capture-held-out
+generalization and operational detector validity remain unestablished.
+Historical datasets, checkpoints, prior qualification records and results
+were preserved. Step 10C has not started.
+
+The archive EVASIGHT_Phase10B_Independent_Review.zip was verified at closure
+with SHA-256 d2bb8dea75e7ebe52ea65bf5d1125bb59c60d656ba18b86a6cb57697a213fc7c.
+The 19 reviewed working-tree files matched the archive byte for byte
+before the two closure records were updated.

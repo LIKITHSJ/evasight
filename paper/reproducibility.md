@@ -322,3 +322,12 @@ execution inputs still verify. Historical reproducibility remains open while
 local release acceptance stands. The original closure run remains on record.
 Eleven additional rejection-only checks passed during reconciliation.
 See the [artifact reconciliation](../docs/phase8_historical_artifact_reconciliation.md) and [regression coverage](../docs/phase8_historical_regression_coverage.md).
+
+## Phase 10B original-flow SHAP
+
+The [frozen numerical protocol](../docs/phase10b_protocol.md) and
+[qualification report](../docs/phase10b_shap_qualification.md) link immutable
+input hashes, ordered features, full-frame training sample positions, prior-use
+exclusions, software versions and the frozen qualification evidence. The
+development comparison and selected setting were recorded before qualification.
+The published historical Phase 8 and 9 records remain available for comparison.

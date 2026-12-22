@@ -12,6 +12,7 @@ type Explanation = {
   method: "shap" | "lime"; state: string; features: string[]; values: number[];
   weights: number[] | null; quality_pass: boolean; explained_probability: number;
   seed: number; setting: number; base_value?: number; residual?: number;
+  algorithm?: string; output?: string; qualification_sha256?: string;
   fitted_r2?: number; heldout_r2?: number | null; anchor_error?: number;
   background: { count: number; train_sha256: string }; compute_seconds: number;
 };

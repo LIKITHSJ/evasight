@@ -193,16 +193,23 @@ def qualification_record(entry, method, observation, seed, feature_count, settin
     )
 
 
-def qualification_summary(attempts, method, observation_ids, feature_count, setting):
+def qualification_summary(attempts, method, observation_ids, feature_count, setting, *, algorithm=None):
     """Apply frozen gates only to a complete, correctly identified cohort."""
     final = summarize(attempts, method)
     count = len(observation_ids)
+    if method == "shap" and algorithm == "permutation":
+        from .phase10b_shap import PERMUTATIONS
+
+        allowed_settings = PERMUTATIONS
+    else:
+        allowed_settings = SETTINGS[method] if algorithm is None or (method, algorithm) == ("shap", "gradient") else ()
     complete = (
-        finite_number(setting) and setting in SETTINGS[method]
+        finite_number(setting) and setting in allowed_settings
         and count == len(set(observation_ids)) == len(attempts) == 6
         and all(
             len(case) == len(SEEDS)
             and all(qualification_record(entry, method, observation, seed, feature_count, setting)
+                    and entry.get("algorithm") == algorithm
                     for entry, seed in zip(case, SEEDS, strict=True))
             for observation, case in zip(observation_ids, attempts, strict=True)
         )
@@ -313,7 +320,31 @@ def interactive(operation, position, bundle):
         "threshold": THRESHOLD, "prediction": int(calibrated[0] >= THRESHOLD),
         "provenance": {key: INPUTS[key][1] for key in ("model", "scaler", "test")},
     }
-    if operation != "predict":
+    if operation == "shap":
+        from .phase10b_release import QUALIFICATION_DIGEST, qualified_shap
+        from .phase10b_shap import explain
+
+        config = qualified_shap(ROOT)
+        if bundle.features != config["features"]:
+            raise ValueError("Model feature order differs from Phase 10B qualification")
+        ids = config["background"]
+        reference = bundle.scale(rows("train", ids, bundle.features))
+        description = explain(
+            config["algorithm"], config["setting"], config["seeds"][0], bundle, reference, bundle.scale(frame)[0],
+        )
+        if (
+            abs(description["base_value"] - config["reference_mean"]) > 1e-7
+            or abs(description["explained_probability"] - result["raw"]) > 1e-7
+        ):
+            raise ValueError("SHAP output or reference differs from the bound raw probability")
+        description.update(
+            method=operation, state="qualified" if description["quality_pass"] else "unreliable",
+            output="raw_probability", qualification_sha256=QUALIFICATION_DIGEST, features=bundle.features,
+            values=[float(frame.iloc[0][key]) for key in bundle.features],
+            background={"count": len(ids), "train_sha256": INPUTS["train"][1]},
+        )
+        result["explanation"] = description
+    elif operation != "predict":
         method = release["methods"][operation]
         if method["state"] not in {"qualified", "experimental"}:
             raise ValueError("Explanation is not enabled")
@@ -335,7 +366,10 @@ def main():
         os.environ[key] = "2"
     request = json.loads(sys.stdin.readline(4096))
     operation = request["operation"]
-    if operation not in {"qualification", "phase9-replay", "phase9-screen", "predict", "shap", "lime"}:
+    if operation not in {
+        "qualification", "phase9-replay", "phase9-screen", "phase10b-development",
+        "phase10b-qualification", "phase10b-profile", "predict", "shap", "lime",
+    }:
         raise ValueError("Unexpected operation")
     bundle = Bundle()
     if operation == "qualification":
@@ -348,6 +382,15 @@ def main():
         from .phase9_explanation_screen import screen
 
         result = screen(bundle)
+    elif operation in {"phase10b-development", "phase10b-qualification"}:
+        from .phase10b_shap import develop
+        from .phase10b_shap import qualify as qualify_shap
+
+        result = develop(bundle) if operation == "phase10b-development" else qualify_shap(bundle)
+    elif operation == "phase10b-profile":
+        from .phase10b_profile import profile
+
+        result = profile(bundle, request["candidate"])
     else:
         result = interactive(operation, request["position"], bundle)
     from ctypes import wintypes

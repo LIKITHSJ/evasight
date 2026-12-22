@@ -690,3 +690,26 @@ peaked at 1,326,161,920 bytes. No independent detector result or shared
 deployment qualification was obtained. The acceptance criteria, numerical
 records and dependency handoff are documented in the
 [Phase 9 acceptance register](../docs/phase9_acceptance.md).
+
+## Phase 10B SHAP remediation
+
+The original-flow full MLP's raw probability wrapper reproduced its saved
+scores. A controlled development comparison separated reference draws and
+path integration contributions to the expected-gradients residual. The
+finite-sampling effects were substantially larger than the float32 versus
+float64 predictive difference. DeepExplainer required an explicit sigmoid
+module to pass its built-in additivity check, and its fixed-reference output
+was deterministic.
+
+A frozen SHAP permutation configuration used 32 training originals sampled
+from the full eligible training partition. Six separate test originals
+passed all twelve distinct completeness evaluations, all six same-seed
+replay comparisons and all six rank comparisons. Median between-seed
+absolute-attribution Spearman was 0.933 and maximum absolute completeness
+residual was 1.28e-12. The qualified application explains raw probability.
+The isotonic calibrated score is displayed separately. The result is
+conditional on an empirical reference and is restricted to numerical
+qualification. It does not establish causal attributions, capture
+independence or operational detection performance. LIME remains experimental.
+
+See the [protocol and candidate results](../docs/phase10b_shap_qualification.md).

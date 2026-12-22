@@ -24,6 +24,7 @@ from pydantic import (
 
 from .phase8_guard import Cancelled, run_worker
 from .phase8_model import INPUTS, MODEL_ID, ROOT
+from .phase10b_release import qualified_shap
 
 logger = logging.getLogger("evasight.execution")
 Operation = Literal["predict", "shap", "lime"]
@@ -109,6 +110,14 @@ class Execution:
                 return "incompatible", "Installed ML packages differ from the qualification environment"
         except importlib.metadata.PackageNotFoundError:
             return "missing evidence", "Required ML package is missing"
+        if operation == "shap":
+            try:
+                qualified_shap(self.root)
+            except FileNotFoundError:
+                return "missing evidence", "Phase 10B SHAP qualification evidence is unavailable"
+            except (OSError, ValueError):
+                return "disabled", "Phase 10B SHAP qualification evidence failed verification"
+            return "qualified", "Phase 10B permutation SHAP on raw probability passed all frozen gates"
         if operation != "predict":
             state = self.release["methods"][operation]["state"]
             return state, "Original-flow explanation assessed under the frozen development protocol"

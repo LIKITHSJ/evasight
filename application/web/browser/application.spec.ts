@@ -30,7 +30,7 @@ test("render and capture all research pages without browser errors", async ({ pa
   expect(errors).toEqual([]);
 });
 
-test("guarded prediction, experimental explanation and cancellation", async ({ page, request }) => {
+test("guarded prediction, qualified SHAP, experimental LIME and cancellation", async ({ page, request }) => {
   test.setTimeout(60000);
   await page.goto("/predict");
   await page.getByLabel("Dataset", { exact: true }).selectOption("unsw");
@@ -62,9 +62,30 @@ test("guarded prediction, experimental explanation and cancellation", async ({ p
   await expect(page.getByRole("heading", { name: "LIME explanation" })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText("Unreliable · quality gate failed")).toBeVisible();
   await page.screenshot({ path: "test-results/screenshots/prediction-lime.png", fullPage: true });
+  const shapAccepted = responses("shap");
   await page.getByRole("button", { name: "Request SHAP" }).click();
+  const shapJob = await (await shapAccepted).json();
   await expect(page.getByRole("heading", { name: "SHAP explanation" })).toBeVisible({ timeout: 30000 });
-  await page.screenshot({ path: "test-results/screenshots/prediction-shap.png", fullPage: true });
+  await expect(page.getByText(/Permutation SHAP/)).toBeVisible();
+  await expect(page.getByText("Within per-result thresholds")).toBeVisible();
+  const shapResponse = await request.get("/api/local/jobs/" + shapJob.id + "/report");
+  expect(shapResponse.ok()).toBeTruthy();
+  const shapReport = await shapResponse.json();
+  expect(shapReport.result.explanation).toMatchObject({
+    algorithm: "permutation", output: "raw_probability", quality_pass: true, state: "qualified", setting: 16,
+  });
+  expect(shapReport.result.explanation.explained_probability).toBe(shapReport.result.raw);
+  expect(shapReport.result.explanation.weights).toHaveLength(79);
+  expect(shapReport.result.wall_seconds).toBeLessThan(30);
+  expect(shapReport.result.peak_working_set_bytes).toBeLessThan(2 * 1024 ** 3);
+  console.log(JSON.stringify({
+    shapWallSeconds: shapReport.result.wall_seconds,
+    shapPeakWorkingSetBytes: shapReport.result.peak_working_set_bytes,
+  }));
+  await page.screenshot({
+    path: "test-results/screenshots/prediction-shap.png", fullPage: true,
+    mask: [page.locator("table")],
+  });
   await page.getByRole("button", { name: "Request SHAP" }).click();
   await page.getByRole("button", { name: "Cancel job" }).click();
   await expect(page.getByText("Job cancelled.")).toBeVisible({ timeout: 30000 });
