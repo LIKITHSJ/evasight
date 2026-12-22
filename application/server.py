@@ -93,6 +93,12 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
             response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
+            "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+            "form-action 'self'"
+        )
         return response
 
     @app.exception_handler(EvidenceUnavailable)
@@ -103,6 +109,18 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
     @app.get("/api/health", response_model=Health)
     def health():
         return Health(mode="local-research" if execution.model_state()[0] == "qualified" else "read-only")
+
+    @app.get("/api/readiness")
+    def readiness():
+        evidence = {key: registry.status(key).state for key in registry.artifacts}
+        frontend = all((dist / path).is_file() for path in ("index.html", "assets/main.js", "assets/main.css"))
+        ready = frontend and bool(evidence) and all(state == "verified" for state in evidence.values())
+        return JSONResponse(
+            {"ready": ready, "frontend": frontend, "evidence": evidence,
+             "prediction": execution.model_state()[0]},
+            status_code=200 if ready else 503,
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/api/catalog", response_model=Catalog)
     def catalog():

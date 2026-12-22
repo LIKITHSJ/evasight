@@ -39,6 +39,11 @@ def test_catalog_status_and_missing_evidence(fixture):
     assert catalog["artifacts"]["ledger"]["state"] == "missing"
     assert client.get("/api/results/ledger").json() == {"detail": "missing"}
     assert client.get("/").status_code == 503
+    readiness = client.get("/api/readiness")
+    assert readiness.status_code == 503
+    assert readiness.json()["frontend"] is False
+    assert readiness.json()["evidence"]["ledger"] == "missing"
+    assert readiness.headers["cache-control"] == "no-store"
 
 
 def test_filter_pagination_and_null(fixture):
@@ -67,6 +72,8 @@ def test_unknown_paths_hosts_and_exports(fixture):
     assert client.get("/api/health", headers={"Host": "external.example"}).status_code == 400
     response = client.get("/api/reports/datasets.csv")
     assert response.headers["content-type"].startswith("text/csv")
+    assert response.headers["x-frame-options"] == "DENY"
+    assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert "attachment" in response.headers["content-disposition"]
     assert "split_sha256" in response.text
     assert client.get("/api/reports/unknown.csv").status_code == 422
