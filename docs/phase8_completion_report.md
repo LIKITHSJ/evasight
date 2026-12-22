@@ -17,3 +17,23 @@ See [model qualification](phase8_model_qualification.md), [SHAP](phase8_shap_qua
 [LIME](phase8_lime_qualification.md), [security](phase8_security_review.md) and
 [release readiness](phase8_release_readiness.md) for the limits of the results.
 Software parity and application readiness do not establish scientific validity.
+
+## Release closure audit
+
+The current checkout collected 180 Python tests. The audit ran 73 successfully
+including two fail-closed search checks. It left 107 collected historical
+perturbation and evasion-search cases unexecuted. Four Edge tests passed on the
+default port. The 32-position parity rerun reproduced both saved score arrays
+and every threshold decision. See the [test record](application_testing.md).
+
+All seven application evidence items and nine bound execution inputs verified.
+Across the five historical checksum manifests, 9 of 54 entries verified,
+40 were absent, and 5 differed from their archived digests. Differences were
+the CIC-IDS2017 improved split metadata, CIC-IDS2017 XGBoost checkpoint and
+calibrator, and UNSW XGBoost checkpoint and calibrator. The historical files and
+their expected digests were preserved. The original Phase 8 review ZIP matched
+its recorded SHA-256.
+
+Keep 0.2.0-rc.1 eligible for localhost collaborator review. Full historical
+regression and historical archive integrity remain open. Collaborator approval
+and manuscript submission are pending.

@@ -25,3 +25,11 @@ the application in viewer mode. Investigate a digest mismatch before using
 the bundle, and preserve the historical files. See the
 [reproduction protocol](phase8_execution_protocol.md) and
 [security review](phase8_security_review.md). This RC has no public tag or deployment.
+
+## Closure decision
+
+Local application acceptance passed at the default port. Retain 0.2.0-rc.1
+for collaborator review. Full historical regression and archive integrity
+remain open. See the [closure audit](phase8_completion_report.md) and
+[execution record](application_testing.md). Independent paired validation,
+shared deployment qualification and manuscript submission remain pending.

@@ -42,3 +42,15 @@ tests are outside this release because no execution surface is exposed.
 The Python run covered application/tests and the existing MLP, split, loader
 and improved CIC-IDS2017 loader tests. Other research suites are outside this
 Phase 8 validation run. Browser screenshots are in the independent review ZIP.
+
+## Release closure audit
+
+| Check | Result |
+| --- | --- |
+| Python collection | 180 collected in 3.22 s, five more than the Phase 7 baseline of 175 passing tests. |
+| Python execution | 73 passed, zero failed and zero skipped among executed tests. The main run took 12.30 s and emitted one Starlette httpx transport deprecation warning. Two search fail-closed checks took 1.61 s. |
+| Exclusions | 107 collected cases were not executed. The main run excluded historical perturbation, UNSW perturbation and evasion-search suites. The separate search run exercised only the two tests that verify nonzero searches are blocked. No tests or assertions changed. |
+| Frontend | TypeScript and the production esbuild-wasm build passed through the PowerShell launcher. ESLint passed and all three unit tests passed. |
+| Edge | Four passed in 16.3 s at the default localhost port 8765. Coverage included all ten pages, prediction, both experimental methods, warnings, cancellation, JSON and CSV downloads, missing evidence and mobile navigation. |
+| Windows launch | PowerShell and CMD both reached healthy local-research mode on 8765. The harness stopped the process tree and verified port release after CMD. Interactive Ctrl+C shutdown was not independently verified. |
+| Parity rerun | Both raw and calibrated scores matched exactly on all 32 originals. Max and median absolute difference were 0.0 and threshold agreement was 32/32 for both. |

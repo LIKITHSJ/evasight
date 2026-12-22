@@ -182,3 +182,8 @@ The local release candidate adds parity-qualified classification for the 32
 registered CIC-IDS2017 original records. SHAP and LIME are experimental.
 Independent operational stability detection remains unvalidated.
 See the [Phase 8 decision register](phase8_completion_report.md).
+
+The Phase 8 closure audit confirmed local acceptance and exact parity on the
+32 registered originals. Full historical regression and archive integrity
+remain open. PR #54 is pending collaborator review. The manuscript remains
+a working draft.
