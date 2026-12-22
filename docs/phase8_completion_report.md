@@ -37,3 +37,13 @@ its recorded SHA-256.
 Keep 0.2.0-rc.1 eligible for localhost collaborator review. Full historical
 regression and historical archive integrity remain open. Collaborator approval
 and manuscript submission are pending.
+
+## Historical reconciliation follow-up
+
+The audit located digest-exact copies for 19 of 40 historical entries absent
+from the release worktree. The other 21 and all five historical mismatch
+versions still require original backups. All seven viewer artifacts and nine
+execution inputs still verify. Historical reproducibility remains open while
+local release acceptance stands. The original closure run remains on record.
+Eleven additional rejection-only checks passed during reconciliation.
+See the [artifact reconciliation](phase8_historical_artifact_reconciliation.md) and [regression coverage](phase8_historical_regression_coverage.md).

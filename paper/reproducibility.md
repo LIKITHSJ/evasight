@@ -312,3 +312,13 @@ development results. Timing and memory can vary across reruns.
 See the [frozen Phase 8 protocol](../docs/phase8_execution_protocol.md) and the
 [local release guide](../docs/phase8_release_readiness.md) for artifact handoff,
 software versions and the original-flow execution workflow.
+
+## Historical reconciliation follow-up
+
+The audit located digest-exact copies for 19 of 40 historical entries absent
+from the release worktree. The other 21 and all five historical mismatch
+versions still require original backups. All seven viewer artifacts and nine
+execution inputs still verify. Historical reproducibility remains open while
+local release acceptance stands. The original closure run remains on record.
+Eleven additional rejection-only checks passed during reconciliation.
+See the [artifact reconciliation](../docs/phase8_historical_artifact_reconciliation.md) and [regression coverage](../docs/phase8_historical_regression_coverage.md).
