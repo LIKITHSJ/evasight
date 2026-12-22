@@ -17,6 +17,8 @@ try {
     }
     & npm.cmd --prefix application/web run build
     if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+    & $python -B -m application.phase8_preflight
+    if ($LASTEXITCODE -ne 0) { throw 'Application preflight failed.' }
     Write-Host "Evasight is starting at http://127.0.0.1:$Port. Press Ctrl+C to stop."
     & $python -B -m uvicorn application.server:app --host 127.0.0.1 --port $Port --limit-concurrency 16
     if ($LASTEXITCODE -ne 0) { throw "Backend exited with code $LASTEXITCODE." }

@@ -175,3 +175,10 @@ original SHAP run, and the source-data capture audit are separate evidence recor
 Phase 5 collaborator review is separate from Phase 4R PR #50.
 See the [analysis protocol](phase5_exploratory_protocol_v1.md) and
 [results ledger](../paper/experimental_results.md#12-phase-5-exploratory-statistical-analysis).
+
+## Phase 8
+
+The local release candidate adds parity-qualified classification for the 32
+registered CIC-IDS2017 original records. SHAP and LIME are experimental.
+Independent operational stability detection remains unvalidated.
+See the [Phase 8 decision register](phase8_completion_report.md).

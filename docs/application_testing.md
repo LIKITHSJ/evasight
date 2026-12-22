@@ -27,3 +27,18 @@ Normal-render screenshots and a mobile dataset screenshot are in the Phase 7
 review package. The API test client emitted one dependency deprecation warning
 about its httpx transport. No test failed. Classifier parity and live explanation
 tests are outside this release because no execution surface is exposed.
+
+## Phase 8 validation
+
+| Check | Result |
+| --- | --- |
+| Evidence preflight | All seven registered artifacts verified. CIC-IDS2017 prediction capability reported qualified. |
+| Backend, API and selected ML regression suites | 45 passed with one Starlette test-client transport deprecation warning. |
+| Frontend | TypeScript and esbuild-wasm build passed. ESLint passed. Three unit tests passed. |
+| Edge integration | Four passed against the real localhost backend at port 8766. |
+| Browser coverage | Nine research pages and the execution workspace rendered. Prediction matched the archived API score. LIME displayed its failed-quality warning. SHAP, cancellation, JSON export, CSV export and mobile navigation worked. |
+| Guard coverage | Real Windows worker deadline and pre-cancellation verified in backend tests. API concurrency, timeout mapping, malformed requests and experimental failure exports covered by fixtures. |
+
+The Python run covered application/tests and the existing MLP, split, loader
+and improved CIC-IDS2017 loader tests. Other research suites are outside this
+Phase 8 validation run. Browser screenshots are in the independent review ZIP.

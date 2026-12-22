@@ -648,3 +648,26 @@ including recommended publications](https://research.unsw.edu.au/projects/unsw-n
 the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*,
 pp. 785–794, 2016. DOI:
 [10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785).
+
+## Phase 8 local research application
+
+The working prototype combines a TypeScript client with a localhost FastAPI
+service and bounded Windows execution workers. On 32 allowlisted CIC-IDS2017
+original test positions, the frozen full MLP exactly reproduced both archived
+raw and calibrated scores and all threshold decisions. This measured software
+parity on selected records. CIC-IDS2018 and UNSW-NB15 require separately bound
+preprocessing and score references before inference is enabled.
+
+Expected-gradients SHAP with 4,096 draws met the 0.02 absolute completeness
+criterion in seven of twelve distinct attempts. Continuous LIME met both
+fidelity criteria in zero of twelve attempts. Median held-out weighted R-squared
+was 0.1239 and median absolute anchor error was 0.0391. Same-seed replays matched
+exactly. The shared qualification worker took 8.625 seconds and peaked at
+1,241.5 MiB working set. Both methods are experimental in the application.
+Historical score exposure, incomplete case-level provenance and the small
+selected cohort limit generalization. Independent capture-held-out evaluation
+of incremental stability evidence remains open.
+
+The [Phase 8 protocol](../docs/phase8_execution_protocol.md) records input
+binding, thresholds, selection and resource limits. This manuscript remains a
+working research draft pending author approval and venue formatting.

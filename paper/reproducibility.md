@@ -306,3 +306,9 @@ specifies selection, thresholds, seed replay, and resource ceilings. The
 [Phase 6B qualification report](../docs/phase6b_cohort_qualification.md) binds
 the exclusion ledger to the test snapshot. The registered diagnostics are
 development results. Timing and memory can vary across reruns.
+
+## Phase 8 application and diagnostics
+
+See the [frozen Phase 8 protocol](../docs/phase8_execution_protocol.md) and the
+[local release guide](../docs/phase8_release_readiness.md) for artifact handoff,
+software versions and the original-flow execution workflow.

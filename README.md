@@ -117,3 +117,10 @@ value beyond model scores, and the corrected-cohort paired LIME comparison remai
 The [working manuscript](paper/manuscript.md) and [revision 2 protocol](docs/phase5_exploratory_protocol_v2.md)
 record the findings and reproducibility steps. Generated analysis outputs and figures are kept
 in local versioned artifact directories and are available in the review package.
+
+## Phase 8 local release candidate
+
+Evasight 0.2.0-rc.1 adds offline classification for 32 verified CIC-IDS2017
+original records and experimental SHAP and LIME. See the
+[release guide](docs/phase8_release_readiness.md) for setup and artifact handoff
+and the [user guide](docs/application_user_guide.md) for the workflow.

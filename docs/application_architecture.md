@@ -30,3 +30,13 @@ the static client. API data endpoints are read-only. No inference runtime,
 file upload, arbitrary deserialization, packet capture, or operator interface
 is included. See the [application readiness assessment](phase6_application_readiness.md)
 for future model-parity and explanation-quality gates.
+
+## Phase 8 execution
+
+The Prediction and explainability workspace shares the FastAPI origin. Its client
+reads model and method capability states, browses the 32 registered original
+positions, and polls jobs for progress and results. Archived evidence stays
+read-only. Prediction and explanation jobs run in a separate Windows process
+under a job object with a 30-second deadline, a 2 GiB worker memory limit and one
+active job. The execution worker verifies the bound local input files before use.
+See the [security review](phase8_security_review.md).

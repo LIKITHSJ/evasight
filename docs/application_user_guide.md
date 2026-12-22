@@ -34,3 +34,17 @@ or follow the [Phase 6 reproducibility record](phase6_reproducibility.md) and th
 produce different timing data and therefore a different hash. A new published
 run should receive a reviewed registry entry. The compact aggregate catalog can
 render without the large datasets and models.
+
+## Predict and explain an original flow
+
+Open **Prediction and explainability**, select CIC-IDS2017 and its qualified
+Improved MLP, and search or page through the registered original records.
+Generate a prediction to see the raw and calibrated scores, threshold, predicted
+class and separate dataset label. Request SHAP or LIME to inspect signed
+contributions and quality measurements. You can cancel an active job or export
+a completed result as JSON. Both explanation methods are experimental. A failed
+quality gate marks the explanation unreliable.
+
+When the execution bundle is unavailable, consult the capability message and use
+the archived research pages. The retrospective stability page retains Phase 5
+group comparisons and their limitations.
