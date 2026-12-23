@@ -2,7 +2,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from evasight.eval.stability import SCORE, SHAP, incremental, instability, match, matched_auc
+from evasight.eval.stability import (
+    SCORE,
+    SHAP,
+    incremental,
+    instability,
+    match,
+    matched_auc,
+    threshold_at_fpr,
+)
 
 W = np.array([1.0, -2.0, 0.5, 0.0])
 NONE = np.zeros(4, bool)  # no whole-number columns
@@ -54,3 +62,11 @@ def test_incremental_finds_a_real_gain_and_no_false_one():
     assert real["gain_over_score_jitter_ci"][0] > 0.1
     assert none["gain_over_score_jitter_ci"][0] < 0.03
     assert matched_auc(np.arange(50.0) + 100, np.arange(50.0), boot=50)["auc"] == 1.0
+
+
+def test_threshold_keeps_fpr_below_target_with_ties():
+    s = np.r_[np.zeros(900), np.full(50, 0.2), np.full(40, 0.6), np.full(10, 0.9)]
+    t = threshold_at_fpr(s, 0.01)
+    assert t == 0.9 and (s >= t).mean() <= 0.01
+    assert threshold_at_fpr(s, 0.05) == 0.6
+    assert (s >= threshold_at_fpr(s, 0.001)).mean() == 0

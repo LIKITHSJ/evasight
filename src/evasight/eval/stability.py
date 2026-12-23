@@ -41,6 +41,14 @@ def sampled_shapley(X: np.ndarray, B: np.ndarray, f, perms: int = 10, seed: int 
     return phi / (2 * perms)
 
 
+def threshold_at_fpr(benign_scores: np.ndarray, fpr: float) -> float:
+    """Lowest score threshold (alert if score >= threshold) that keeps the false-positive rate at or below fpr."""
+    u, n = np.unique(benign_scores, return_counts=True)
+    rate = n[::-1].cumsum()[::-1] / n.sum()  # share of benign flows at or above each value
+    ok = np.flatnonzero(rate <= fpr)
+    return float(u[ok[0]]) if len(ok) else float(np.nextafter(u[-1], np.inf))
+
+
 def _ranks(phi: np.ndarray) -> np.ndarray:
     r = rankdata(np.abs(phi), axis=1)
     r -= r.mean(1, keepdims=True)

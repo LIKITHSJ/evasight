@@ -5,10 +5,10 @@ Reads the flows written by scripts/run_attack.py. Example:
       --adv artifacts/unsw40_attack/xgb_unsw/adv_eps1.0.parquet --out artifacts/stability/xgb_unsw
 
 Groups, all from the test split:
-  evaded  attacks the model caught (score >= 0.5) that fall below 0.5 after the attack
+  evaded  attacks the model caught (score at or above the threshold) that fall below it after the attack
   clean   the same flows before the attack
-  benign  benign flows the model lets through (score < 0.5)
-  missed  unmodified attacks the model lets through (score < 0.5)
+  benign  benign flows the model lets through
+  missed  unmodified attacks the model lets through
 
 Fixed before running. Primary: gain in cross-fitted AUC, evaded against benign, from adding SHAP
 instability to the score and the score's own jitter. Secondary: AUC on pairs matched on the margin
@@ -32,11 +32,12 @@ from evasight.eval.stability import (
     match,
     matched_auc,
     sampled_shapley,
+    threshold_at_fpr,
 )
 from evasight.models.load import load_model
 
 
-def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boot=1000, seed=0):
+def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boot=1000, seed=0, fpr=None):
     feats, matrix, score, contribs = load_model(tag)
     te = pd.read_parquet(data)
     att = te[te["label"] == 1].reset_index(drop=True)
@@ -46,12 +47,16 @@ def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boo
     if len(att) != len(adv) or not np.allclose(s0, adv["score_orig"], atol=1e-5) or not np.allclose(s1, adv["score_adv"], atol=1e-5):
         raise SystemExit("The attack file does not match this model and test split; rerun scripts/run_attack.py.")
 
-    det = s0 >= 0.5
-    ev = np.flatnonzero(det & (s1 < 0.5))
+    thr = 0.5
+    if fpr is not None:  # operating point chosen on the validation split
+        va = pd.read_parquet(Path(data).parent / "val.parquet")
+        thr = threshold_at_fpr(score(matrix(va[va["label"] == 0])), fpr)
+    det = s0 >= thr
+    ev = np.flatnonzero(det & (s1 < thr))
     rng = np.random.default_rng(seed)
     if len(ev) > cap:
         ev = np.sort(rng.choice(ev, cap, replace=False))
-    passed, missed = np.flatnonzero(sb < 0.5), np.flatnonzero(~det)
+    passed, missed = np.flatnonzero(sb < thr), np.flatnonzero(~det)
     margin = lambda X: contribs(X).sum(1)
     me, mb, mm = margin(Xa[ev]), margin(Xb[passed]), margin(Xc[missed])
     cal = 0.1 * np.std(np.r_[me, mb])
@@ -72,17 +77,18 @@ def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boo
     # Drift against the clean version: SHAP values sum to the margin, so drift is at least |margin change|.
     ch = np.flatnonzero(det & (np.abs(Xa - Xc) > 1e-9 * (1 + np.abs(Xc))).any(1))
     if len(ch) > 4 * cap:  # thin out only the flows that stay detected
-        keep, rest = ch[s1[ch] < 0.5], ch[s1[ch] >= 0.5]
+        keep, rest = ch[s1[ch] < thr], ch[s1[ch] >= thr]
         ch = np.sort(np.r_[keep, rng.choice(rest, 4 * cap, replace=False)])
     pa, pc = contribs(Xa[ch]), contribs(Xc[ch])
     dm, dr = np.abs(pa.sum(1) - pc.sum(1)), np.abs(pa - pc)[:, :-1].sum(1)
-    evd = s1[ch] < 0.5
+    evd = s1[ch] < thr
     ie, io = match(dm[evd], dm[~evd], 0.1 * dm.std())
 
     res = {
         "tag": tag, "attack_file": str(adv_path), "features": len(feats), "jittered_features": [c for c, k in zip(feats, cols) if k],
         "sigma": sigma, "copies": copies, "seed": seed,
-        "counts": {"detected": int(det.sum()), "evaded_used": len(ev), "benign_passed": len(passed), "missed": len(missed)},
+        "threshold": thr, "test_fpr": float((sb >= thr).mean()), "test_recall": float(det.mean()),
+        "counts": {"detected": int(det.sum()), "evaded": int((det & (s1 < thr)).sum()), "evaded_used": len(ev), "benign_passed": len(passed), "missed": len(missed)},
         "primary_evaded_vs_benign": incremental(E, R, boot, seed),
         "evaded_vs_missed": incremental(E, U, boot, seed),
         "matched_vs_benign": on(E, eb, B), "matched_vs_missed": on(E, em, M),
@@ -105,8 +111,21 @@ def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boo
     pd.concat([E.assign(group="evaded"), C.assign(group="clean"), R.assign(group="benign"),
                B.assign(group="benign_matched"), U.assign(group="missed"), M.assign(group="missed_matched")]).to_parquet(out / "instability.parquet")
     (out / "summary.json").write_text(json.dumps(res, indent=1))
-    print(json.dumps(res, indent=1))
+    report(res)
     return res
+
+
+def report(r):
+    c, g = r["counts"], r["primary_evaded_vs_benign"]
+    print(f"\n===== {r['tag']}: threshold {r['threshold']:.4f}, benign FPR {r['test_fpr']:.2%}, recall {r['test_recall']:.2%}")
+    print(f"detected {c['detected']}, evaded {c['evaded']} ({c['evaded'] / max(c['detected'], 1):.2%}), missed {c['missed']}")
+    if "auc" in g:
+        print("evaded vs benign, AUC:", {k: round(v, 4) for k, v in g["auc"].items()},
+              "gain over score and jitter {:+.4f} [{:+.4f}, {:+.4f}]".format(g["gain_over_score_jitter"], *g["gain_over_score_jitter_ci"]))
+    for k in ("matched_vs_benign", "matched_vs_missed"):
+        print(k, {m: None if v["auc"] is None else round(v["auc"], 3) for m, v in r[k].items()}, "pairs", r[k]["margin"]["n_pairs"])
+    d = r["drift"]
+    print("drift: correlation with margin change", round(d["spearman_drift_margin_change"], 3), "| same margin change", d["matched_on_margin_change"])
 
 
 def auc(a, b):
@@ -123,5 +142,6 @@ if __name__ == "__main__":
     p.add_argument("--sigma", type=float, default=0.05)
     p.add_argument("--copies", type=int, default=20)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--fpr", type=float, help="set the threshold at this false-positive rate on validation instead of 0.5")
     a = p.parse_args()
-    main(a.tag, a.data, a.adv, a.out, a.sigma, a.copies, seed=a.seed)
+    main(a.tag, a.data, a.adv, a.out, a.sigma, a.copies, seed=a.seed, fpr=a.fpr)

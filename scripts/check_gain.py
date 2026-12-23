@@ -1,5 +1,5 @@
-"""Post hoc checks on the results of run_stability.py. Usage: python scripts/check_gain.py TAG [TAG ...]"""
-import sys
+"""Post hoc checks on the results of run_stability.py. Usage: python scripts/check_gain.py [--fpr 0.01] TAG [TAG ...]"""
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +9,14 @@ from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict
 
 from evasight.attacks.perturb import CANON
-from evasight.eval.stability import SCORE, instability, jitter_columns, match, matched_auc
+from evasight.eval.stability import (
+    SCORE,
+    instability,
+    jitter_columns,
+    match,
+    matched_auc,
+    threshold_at_fpr,
+)
 from evasight.models.load import load_model
 
 P = Path("data/processed")
@@ -56,7 +63,7 @@ def compare(P, N, raw, key, title, boot=300):
         print(s)
 
 
-def main(tag):
+def main(tag, fpr=None):
     feats, matrix, score, contribs = load_model(tag)
     data, attack, key = files(tag)
     names = [CANON.get(c, c) for c in feats]
@@ -67,10 +74,17 @@ def main(tag):
     adv = pd.read_parquet(attack)
     Xc, Xa, Xb = matrix(att), matrix(adv), matrix(ben)
     s0, s1, sb = score(Xc), score(Xa), score(Xb)
-    ev, mi, bp = np.flatnonzero((s0 >= .5) & (s1 < .5)), np.flatnonzero(s0 < .5), np.flatnonzero(sb < .5)
+    thr = .5
+    if fpr is not None:
+        va = pd.read_parquet(data.parent / "val.parquet")
+        thr = threshold_at_fpr(score(matrix(va[va.label == 0])), fpr)
+    print(f"threshold {thr:.4f}, benign FPR {(sb >= thr).mean():.2%}")
+    ev, mi, bp = np.flatnonzero((s0 >= thr) & (s1 < thr)), np.flatnonzero(s0 < thr), np.flatnonzero(sb < thr)
     ref = Xb[bp]
     cols, whole = jitter_columns(pd.DataFrame(ref, columns=feats)), (ref == np.round(ref)).all(0)
-    bp = np.random.default_rng(0).choice(bp, min(len(bp), 5 * len(ev)), replace=False)
+    rng = np.random.default_rng(0)
+    bp = rng.choice(bp, min(len(bp), 5 * len(ev)), replace=False)
+    mi = rng.choice(mi, min(len(mi), 5 * len(ev)), replace=False)
 
     def table(X, cat):
         d = instability(X, contribs, cols, whole)
@@ -98,5 +112,10 @@ def main(tag):
     print("  distinct groups:", E.iloc[a][key].drop_duplicates().shape[0], "and", M.iloc[b][key].drop_duplicates().shape[0])
 
 
-for t in sys.argv[1:]:
-    main(t)
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--fpr", type=float)
+    p.add_argument("tags", nargs="+")
+    a = p.parse_args()
+    for t in a.tags:
+        main(t, a.fpr)
