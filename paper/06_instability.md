@@ -60,10 +60,29 @@ The attack rarely succeeds: 50, 106 and 59 flows evade at ε = 1.0 (0.27, 0.58 a
 
 Here evaded flows are less stable than benign flows, the opposite of XGBoost on the same data. They also look slightly less stable than missed attacks of the same class and score in all three seeds. The intervals in the last row treat pairs as independent and are too narrow given the number of groups. We regard the MLP result at this threshold as inconclusive.
 
-## Planned: a realistic threshold
+## A realistic threshold
 
-At a threshold of 0.5 both detectors flag 21 to 31% of benign flows, which no operator would accept. We therefore repeat the analysis with the threshold set to a false-positive rate of 1% on the validation split. The attacked flows are the same, because the attack minimises the score and does not depend on the threshold. The measures are unchanged. This section was written before that run.
+At a threshold of 0.5 both detectors flag 21 to 31% of benign flows, which no operator would accept. We therefore repeated the analysis with the threshold set to a false-positive rate of 1% on the validation split. We wrote down this plan before the run. The attacked flows are the same, because the attack minimises the score and does not depend on the threshold. On the test split the false-positive rate is higher than intended, 4.1 to 5.5%, because the official test set differs from the training set.
+
+| Model | Recall | Detected attacks that evade | Gain from instability, evaded vs benign | Gain from instability, evaded vs missed |
+|---|---|---|---|---|
+| XGBoost, seed 0 | 81.7% | 3,256 (21.0%) | +0.013 (-0.024 to 0.053) | +0.039 (-0.101 to 0.136) |
+| XGBoost, seed 1 | 81.2% | 2,940 (19.1%) | -0.001 (-0.040 to 0.031) | +0.037 (-0.090 to 0.112) |
+| XGBoost, seed 2 | 80.6% | 3,514 (23.0%) | +0.014 (-0.034 to 0.057) | +0.054 (-0.088 to 0.164) |
+| MLP, seed 0 | 73.6% | 1,073 (7.7%) | 0.000 (-0.001 to 0.000) | -0.001 (-0.004 to 0.002) |
+| MLP, seed 1 | 71.3% | 1,237 (9.1%) | 0.000 (-0.001 to 0.002) | 0.000 (-0.004 to 0.003) |
+| MLP, seed 2 | 73.3% | 890 (6.4%) | 0.000 (-0.001 to 0.001) | -0.001 (-0.004 to 0.001) |
+
+Groups of near-copies are kept together, as in the checks above. No model shows a clear gain in either comparison. The two model types tell us different things. For the MLP the intervals are tight, but the score and its jitter already separate evaded from benign flows (AUC 0.987 to 0.989), so little could be added. For XGBoost there is room (AUC 0.90 to 0.91), but the intervals are wide and a gain of up to about 0.05 cannot be ruled out.
+
+The planned test without groups would again have reported a clear gain for XGBoost (+0.038, +0.030 and +0.039, all intervals above zero). This shows how much the conclusion depends on treating near-copies as independent.
+
+At the same class and score, evaded XGBoost flows are slightly more stable than missed attacks (AUC of relative instability 0.45, 0.45 and 0.42) and evaded MLP flows are slightly less stable or no different (0.55, 0.60 and 0.52). The effects are small and point in opposite directions. The scores of the MLP pairs are not perfectly matched (0.51 to 0.54). We do not use the simpler score matching for the MLP here, because it left clear differences in score (0.68 to 0.74).
+
+A classifier on the 40 input features again does best. At a false-positive rate of 1% it finds 62 to 71% of the flows that evade XGBoost (8 to 13% with the score and its jitter) and 81 to 83% of those that evade the MLP (60 to 73%).
+
+The MLP remains harder to evade than XGBoost, but the gap depends on the threshold: 0.3 to 0.6% against 7 to 9% at a threshold of 0.5, and 6 to 9% against 19 to 23% here. The MLP also detects fewer attacks at this operating point.
 
 ## Limits
 
-The second classifiers, including the one on input features, are trained on flows from the same attack and the same testbed, whose features carry known shortcuts, so their results are not an estimate of field performance. There are about 210 to 270 distinct groups of evaded flows per seed. About 70% of evaded flows are Fuzzers. The noise level was not varied.
+The second classifiers, including the one on input features, are trained on flows from the same attack and the same testbed, whose features carry known shortcuts, so their results are not an estimate of field performance. At a threshold of 0.5 there are about 210 to 270 distinct groups of evaded XGBoost flows per seed, and about 70% of these flows are Fuzzers. At the 1% threshold there are 290 to 650 groups per model. All seeds share one test set, so they are not independent samples of traffic. The noise level was not varied.

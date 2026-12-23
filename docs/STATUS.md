@@ -119,7 +119,8 @@ gain, and a classifier on the input features does far better. Written up in pape
 in scripts/check_gain.py. CIC datasets (93 and 197 evasions): no gain against benign flows, because the
 score alone already separates them (AUC 0.999 and 1.000). At the same score, evaded flows differ from
 missed attacks there, but in 2017 the difference disappears once the attack class is matched (34 pairs);
-2018 has too few matched pairs (8) to tell. MLP and LIME still to do.
+2018 has too few matched pairs (8) to tell. UNSW-NB15 with the threshold at 1% validation FPR, XGBoost and
+MLP, 3 seeds each: no clear gain from instability in any of the six models. LIME not done.
 
 ## Proposed data contract (Sharath to review via PR)
 data/processed/<dataset>/{train,val,test}.parquet with float32 feature columns plus
