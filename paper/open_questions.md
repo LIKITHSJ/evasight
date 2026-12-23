@@ -48,34 +48,36 @@
 
 ## Scientific evaluation
 
-11. Implement and define method-specific SHAP and LIME stability metrics. Separate
-    explanation change from prediction-score change and explainer randomness.
-12. Evaluate paired clean/perturbed flows, score-matched benign/attack controls, ordinary
-    prediction instability, and clean versions of the same flows. Test whether explanation
-    measurements add information beyond score and score change.
-13. Pre-register split, operating threshold, calibration, metric definitions, confidence
+11. Does SHAP explanation instability correlate with adversarial evasion?
+12. Does attribution instability differ between successful evasion and unsuccessful score
+    reduction?
+13. How much explanation instability comes from Monte Carlo approximation versus actual
+    model-response changes?
+14. How sensitive are explanations to training-background selection? The corrected 128,
+    256 and 512-row audit is limited to 59 observations.
+15. Can LIME's local fidelity be improved for correlated network-flow features?
+16. Do the completed CIC-IDS2017 findings generalize across CIC-IDS2018 and UNSW-NB15?
+17. Does the initial capture-related feature shortcut, especially
+    `fwd_init_win_bytes`, affect explanation rankings and evasion behaviour?
+18. Are findings consistent across multiple independently selected cohorts and model seeds?
+19. Pre-register split, operating threshold, calibration, metric definitions, confidence
     intervals, multiple-comparison handling and statistical tests.
-14. Run full-model SHAP/LIME on both completed CIC-IDS2017 and CIC-IDS2018 MLP checkpoints.
-    The six-observation CIC-IDS2017 smoke test used a separate smoke checkpoint and is not
-    a full-model explanation result. Then run realistic perturbation checks across all
-    datasets and adversarial explanation-stability experiments, including an adaptive
-    attacker that knows the explanation-based detector.
-15. Perform feature ablation and cross-capture/cross-dataset validation to test shortcut
-    dependence, especially for `fwd_init_win_bytes` in CIC-IDS2018. Investigate feature
-    leakage and partition independence; do not infer causality from SHAP rankings or
-    single-feature AUC.
-16. Complete the planned model, dataset, explainer, calibration, perturbation-budget and
+20. The corrected-cohort paired-SHAP artifacts are complete and independently audited.
+    Still needed: statistical comparison of evaded and non-evaded observations, score-matched
+    benign/attack controls, and testing whether explanation measurements add information
+    beyond score and score change. Complete the conservative-sensitivity v2 LIME comparison.
+21. Complete the planned model, dataset, explainer, calibration, perturbation-budget and
     validity-rule ablations. Document unsuccessful or null results.
-17. Verify the literature candidates previously named in `paper/02_related_work.md`
+22. Verify the literature candidates previously named in `paper/02_related_work.md`
     (Apruzzese, Engelen, Lanvin, Arp, Slack, Warnecke, Fidel, Zaro) against primary sources.
     In particular, do not repeat the Zaro 2026 claim about 74–93% invalid perturbations
     until a complete bibliographic record and the underlying study are found.
 
 ## Publication readiness
 
-18. Agree authorship order and contributions in `docs/authorship.md`.
-19. Complete the related-work search and verify citation completeness; no "first" or
+23. Agree authorship order and contributions in `docs/authorship.md`.
+24. Complete the related-work search and verify citation completeness; no "first" or
     precedence claim is currently supported.
-20. Review the complete manuscript with both authors after the data, model and attack
+25. Review the complete manuscript with both authors after the data, model and attack
     records are reconciled. The current work is an evolving draft, not a submission-ready
     paper.
