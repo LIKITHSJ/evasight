@@ -101,7 +101,9 @@ measure, fixed before any real run: the gain in cross-fitted AUC over the score 
 evaded against benign flows at eps 1.0. UNSW-NB15 result (3 seeds): the planned gain is +0.03 to +0.05,
 but with near-copies kept in one fold it falls to +0.01 to +0.03, unmodified missed attacks show the same
 gain, and a classifier on the input features does far better. Written up in paper/06_instability.md; checks
-in scripts/check_gain.py. CIC datasets, MLP and LIME still to do.
+in scripts/check_gain.py. CIC datasets (93 and 197 evasions): no gain against benign flows, because the
+score alone already separates them (AUC 0.999 and 1.000). At the same score, evaded flows differ from
+missed attacks there; whether that is evasion or attack class is being checked. MLP and LIME still to do.
 
 ## Proposed data contract (Sharath to review via PR)
 data/processed/<dataset>/{train,val,test}.parquet with float32 feature columns plus

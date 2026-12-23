@@ -1,4 +1,4 @@
-"""Post hoc checks on the gain found by run_stability.py (UNSW-NB15). Usage: python scripts/check_gain.py TAG [TAG ...]"""
+"""Post hoc checks on the results of run_stability.py. Usage: python scripts/check_gain.py TAG [TAG ...]"""
 import sys
 from pathlib import Path
 
@@ -11,18 +11,33 @@ from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict
 sys.path.insert(0, str(Path(__file__).parent))
 from run_stability import load_model
 
+from evasight.attacks.perturb import CANON
 from evasight.eval.stability import SCORE, instability, jitter_columns, match, matched_auc
 
-D = Path("data/processed/unsw_nb15/test.parquet")
-KEY = ["proto", "service", "state", "spkts", "dpkts", "dbytes", "dmean", "dttl", "swin", "dwin", "trans_depth"]  # untouched by the attack
+P = Path("data/processed")
+# features the attack does not touch; flows that agree on all of them count as one group
+UNSW = ["proto", "service", "state", "spkts", "dpkts", "dbytes", "dmean", "dttl", "swin", "dwin", "trans_depth"]
+CIC = ["protocol", "total_fwd_packets", "total_backward_packets", "total_length_of_bwd_packets", "bwd_packet_length_max",
+       "init_win_bytes_forward", "bwd_init_win_bytes", "act_data_pkt_fwd"]
+
+
+def files(tag):
+    """Test split, attack output and group key for a model tag."""
+    if tag.startswith("xgb_unsw"):
+        return P / "unsw_nb15/test.parquet", f"artifacts/unsw40_attack/{tag}/adv_eps1.0.parquet", UNSW
+    if tag == "xgb_cic2018_improved":
+        return P / "cic_ids2018_improved/test.parquet", "artifacts/cic2018_improved/adv_eps1.0.parquet", CIC
+    return P / "cic_ids2017_improved/test.parquet", "artifacts/v5/adv_eps1.0.parquet", CIC
+
+
 INST = ["shap_l1_rel", "shap_rank", "shap_top10"]
 
 
-def compare(P, N, raw, title, boot=300):
+def compare(P, N, raw, key, title, boot=300):
     d = pd.concat([P, N], ignore_index=True)
     y = np.r_[np.ones(len(P), int), np.zeros(len(N), int)]
-    g = pd.factorize(pd.util.hash_pandas_object(d[[c for c in KEY if c in d]], index=False))[0]
-    if min(len(P), len(N)) < 100:
+    g = pd.factorize(pd.util.hash_pandas_object(d[key], index=False))[0]
+    if min(len(P), len(N)) < 50:
         return print(f"{title}: too few flows ({len(P)}, {len(N)})")
     sets = {"score+jitter": SCORE, "+instability": SCORE + INST, "+SHAP size": SCORE + ["size"], "+raw features": SCORE + raw}
     p = {}
@@ -43,9 +58,13 @@ def compare(P, N, raw, title, boot=300):
 
 def main(tag):
     feats, matrix, score, contribs = load_model(tag)
-    te = pd.read_parquet(D)
+    data, attack, key = files(tag)
+    names = [CANON.get(c, c) for c in feats]
+    key = [c for c in key if c in names]  # a constant column is not a model feature
+    print(f"\n===== {tag}\ngroup key: {key}")
+    te = pd.read_parquet(data)
     att, ben = te[te.label == 1].reset_index(drop=True), te[te.label == 0]
-    adv = pd.read_parquet(f"artifacts/unsw40_attack/{tag}/adv_eps1.0.parquet")
+    adv = pd.read_parquet(attack)
     Xc, Xa, Xb = matrix(att), matrix(adv), matrix(ben)
     s0, s1, sb = score(Xc), score(Xa), score(Xb)
     ev, mi, bp = np.flatnonzero((s0 >= .5) & (s1 < .5)), np.flatnonzero(s0 < .5), np.flatnonzero(sb < .5)
@@ -56,21 +75,27 @@ def main(tag):
     def table(X, cat):
         d = instability(X, contribs, cols, whole)
         d["size"] = np.abs(contribs(X)[:, :-1]).sum(1)
-        return pd.concat([d, pd.DataFrame(X, columns=feats)], axis=1).assign(cat=np.asarray(cat, str))
+        return pd.concat([d, pd.DataFrame(X, columns=names)], axis=1).assign(cat=np.asarray(cat, str))
 
     E, M, B = table(Xa[ev], att.attack_cat[ev]), table(Xc[mi], att.attack_cat[mi]), table(Xb[bp], ["benign"] * len(bp))
-    print(f"\n===== {tag}\nclass mix (%):")
+    print("class mix (%):")
     print(pd.DataFrame({"evaded": E.cat.value_counts(normalize=True), "missed": M.cat.value_counts(normalize=True)}).fillna(0).mul(100).round(1).to_string())
-    compare(E, B, feats, "evaded vs benign")
-    compare(M, B, feats, "missed (never attacked) vs benign")
-    compare(E, M, feats, "evaded vs missed")
-    c = min(set(E.cat) & set(M.cat), key=lambda k: -min((E.cat == k).sum(), (M.cat == k).sum()))
-    e, m = E[E.cat == c].reset_index(drop=True), M[M.cat == c].reset_index(drop=True)
-    compare(e, m, feats, f"evaded vs missed, {c} only")
-    i, j = match(e.margin.to_numpy(), m.margin.to_numpy(), .1 * np.std(np.r_[e.margin, m.margin]))
-    for k in INST:
-        r = matched_auc(e[k].to_numpy()[i], m[k].to_numpy()[j], 300)
-        print(f"  same score, {c} only, {k}: {r}")
+    compare(E, B, names, key, "evaded vs benign")
+    compare(M, B, names, key, "missed (never attacked) vs benign")
+    compare(E, M, names, key, "evaded vs missed")
+    # Same class and same score: pairs matched on the margin inside each class.
+    width, a, b = .1 * np.std(np.r_[E.margin, M.margin]), [], []
+    for c in sorted(set(E.cat) & set(M.cat)):
+        e, m = np.flatnonzero(E.cat == c), np.flatnonzero(M.cat == c)
+        i, j = match(E.margin.to_numpy()[e], M.margin.to_numpy()[m], width)
+        a, b = a + list(e[i]), b + list(m[j])
+        if len(i):
+            print(f"  {c}: {len(i)} pairs")
+    print("evaded vs missed, same class and same score (0.5 = no difference):")
+    for k in ["margin", "margin_sd", *INST]:
+        r = matched_auc(E[k].to_numpy()[a], M[k].to_numpy()[b], 300)
+        print(f"  {k:12s} {r}")
+    print("  distinct groups:", E.iloc[a][key].drop_duplicates().shape[0], "and", M.iloc[b][key].drop_duplicates().shape[0])
 
 
 for t in sys.argv[1:]:

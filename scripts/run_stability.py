@@ -89,8 +89,9 @@ def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boo
 
     # Drift against the clean version: SHAP values sum to the margin, so drift is at least |margin change|.
     ch = np.flatnonzero(det & (np.abs(Xa - Xc) > 1e-9 * (1 + np.abs(Xc))).any(1))
-    if len(ch) > 4 * cap:
-        ch = np.sort(rng.choice(ch, 4 * cap, replace=False))
+    if len(ch) > 4 * cap:  # thin out only the flows that stay detected
+        keep, rest = ch[s1[ch] < 0.5], ch[s1[ch] >= 0.5]
+        ch = np.sort(np.r_[keep, rng.choice(rest, 4 * cap, replace=False)])
     pa, pc = contribs(Xa[ch]), contribs(Xc[ch])
     dm, dr = np.abs(pa.sum(1) - pc.sum(1)), np.abs(pa - pc)[:, :-1].sum(1)
     evd = s1[ch] < 0.5
