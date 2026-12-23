@@ -81,7 +81,7 @@ All three: leak-aware split (conflicting-label vectors dropped, feature dedup, n
 |---|---|---|---|---|
 | CIC-IDS2017 Improved | per-class time blocks 70/15/15 | 79 feats, AUC 0.9988, benign FPR 0.002% | 39 / 93 of 60,083 (0.06% / 0.15%) | cic2017 v2 bundle, docs/checksums_cic2017_v2.txt; v3 attack in the 2018+UNSW bundle |
 | CSE-CIC-IDS2018 Improved | per-class time blocks 70/15/15 | 79 feats, AUC 1.0000, benign FPR 0.0077% | 23 / 197 of 524,539 (0.00% / 0.04%) | new bundle to come |
-| UNSW-NB15 | official train/test; val = hashed 15% of train | 42 feats, AUC 0.9661, benign FPR 25.4% | 382 / 1,002 of 18,335 (2.08% / 5.46%) | 2018+UNSW bundle |
+| UNSW-NB15 | official train/test; val = hashed 15% of train | 40 feats (no stcpb/dtcpb), mean of 3 seeds: AUC 0.9647, benign FPR 21.4 to 23.4% | 3.11% / 8.21% (range at 1.0: 7.06 to 9.10%) | the 42-feature model in the 2018+UNSW bundle is superseded |
 
 Commands: split `python -m evasight.data.split [cic2018|unsw]`, train `python -m evasight.models.gbdt [cic2018|unsw]`, attack `python -u scripts/run_attack.py --data <test.parquet> --tag <xgb_tag> --out <dir>`.
 
@@ -107,6 +107,20 @@ Notes for the ML side:
 - Both: agree authorship order in docs/authorship.md.
 - Phase 4: complete.
 - Phase 5: next; formal statistical analysis and predictive evaluation have not started.
+
+## Explanation stability test at scale (2026-12-24)
+scripts/run_stability.py asks whether SHAP instability reveals evasion once the model score is known.
+It reads the output of run_attack.py, uses exact TreeSHAP on the XGBoost models and needs no clean
+reference flow. UNSW-NB15 is the main test because it is the only dataset with enough evasions. Primary
+measure, fixed before any real run: the gain in cross-fitted AUC over the score and its own jitter,
+evaded against benign flows at eps 1.0. UNSW-NB15 result (3 seeds): the planned gain is +0.03 to +0.05,
+but with near-copies kept in one fold it falls to +0.01 to +0.03, unmodified missed attacks show the same
+gain, and a classifier on the input features does far better. Written up in paper/06_instability.md; checks
+in scripts/check_gain.py. CIC datasets (93 and 197 evasions): no gain against benign flows, because the
+score alone already separates them (AUC 0.999 and 1.000). At the same score, evaded flows differ from
+missed attacks there, but in 2017 the difference disappears once the attack class is matched (34 pairs);
+2018 has too few matched pairs (8) to tell. UNSW-NB15 with the threshold at 1% validation FPR, XGBoost and
+MLP, 3 seeds each: no clear gain from instability in any of the six models. LIME not done.
 
 ## Proposed data contract (Sharath to review via PR)
 data/processed/<dataset>/{train,val,test}.parquet with float32 feature columns plus
