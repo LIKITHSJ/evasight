@@ -8,11 +8,9 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict
 
-sys.path.insert(0, str(Path(__file__).parent))
-from run_stability import load_model
-
 from evasight.attacks.perturb import CANON
 from evasight.eval.stability import SCORE, instability, jitter_columns, match, matched_auc
+from evasight.models.load import load_model
 
 P = Path("data/processed")
 # features the attack does not touch; flows that agree on all of them count as one group
@@ -25,6 +23,8 @@ def files(tag):
     """Test split, attack output and group key for a model tag."""
     if tag.startswith("xgb_unsw"):
         return P / "unsw_nb15/test.parquet", f"artifacts/unsw40_attack/{tag}/adv_eps1.0.parquet", UNSW
+    if tag.startswith("mlp_unsw"):
+        return P / "unsw_nb15/test.parquet", f"artifacts/unsw_mlp_attack/{tag}/adv_eps1.0.parquet", UNSW
     if tag == "xgb_cic2018_improved":
         return P / "cic_ids2018_improved/test.parquet", "artifacts/cic2018_improved/adv_eps1.0.parquet", CIC
     return P / "cic_ids2017_improved/test.parquet", "artifacts/v5/adv_eps1.0.parquet", CIC
@@ -69,7 +69,7 @@ def main(tag):
     s0, s1, sb = score(Xc), score(Xa), score(Xb)
     ev, mi, bp = np.flatnonzero((s0 >= .5) & (s1 < .5)), np.flatnonzero(s0 < .5), np.flatnonzero(sb < .5)
     ref = Xb[bp]
-    cols, whole = jitter_columns(pd.DataFrame(ref)), (ref == np.round(ref)).all(0)
+    cols, whole = jitter_columns(pd.DataFrame(ref, columns=feats)), (ref == np.round(ref)).all(0)
     bp = np.random.default_rng(0).choice(bp, min(len(bp), 5 * len(ev)), replace=False)
 
     def table(X, cat):

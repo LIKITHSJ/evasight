@@ -64,7 +64,7 @@ def main(
             "Explicitly select historical or conservative_sensitivity mode."
         )
 
-    is_unsw = tag.startswith("xgb_unsw")
+    is_unsw = tag.startswith(("xgb_unsw", "mlp_unsw"))
     if execution_mode == "conservative_sensitivity" and is_unsw:
         raise ValueError(
             "conservative_sensitivity mode does not support the custom UNSW perturbation."
@@ -82,7 +82,13 @@ def main(
     a = a[a["label"] == 1].reset_index(drop=True)
     cat = a["attack_cat"].astype(str)
     flows = canon(a.drop(columns=[c for c in NON_FEATURE if c in a])).astype("float64")
-    score = load_scorer(ART / f"{tag}.json", ART / f"{tag}_cal.joblib")
+    if tag.startswith("mlp_"):
+        from evasight.models.load import load_model
+        _, matrix, predict, _ = load_model(tag, Path(test).parent / "train.parquet")
+        def score(d):
+            return predict(matrix(d))
+    else:
+        score = load_scorer(ART / f"{tag}.json", ART / f"{tag}_cal.joblib")
     kw = {}
     if is_unsw:  # Argus features use their own perturbation and rules.
         import json

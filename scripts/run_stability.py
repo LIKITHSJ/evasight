@@ -1,4 +1,4 @@
-"""Does SHAP instability reveal evasion beyond the model score? (XGBoost, exact TreeSHAP)
+"""Does SHAP instability reveal evasion beyond the model score? (XGBoost with TreeSHAP, MLP with DeepSHAP)
 
 Reads the flows written by scripts/run_attack.py. Example:
   python scripts/run_stability.py --tag xgb_unsw --data data/processed/unsw_nb15/test.parquet \
@@ -20,12 +20,9 @@ import argparse
 import json
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
-import xgboost as xgb
 
-from evasight.attacks.perturb import CANON
 from evasight.eval.stability import (
     SCORE,
     SHAP,
@@ -34,24 +31,9 @@ from evasight.eval.stability import (
     jitter_columns,
     match,
     matched_auc,
+    sampled_shapley,
 )
-
-ART = Path("artifacts")
-
-
-def load_model(tag: str):
-    bst = xgb.Booster()
-    bst.load_model(ART / f"{tag}.json")
-    c = joblib.load(ART / f"{tag}_cal.joblib")
-    feats = c["feats"]
-    bi = bst.attr("best_iteration")
-    rng = (0, int(bi) + 1) if bi is not None else (0, 0)
-    back = {v: k for k, v in CANON.items() if k in feats}
-    matrix = lambda d: d.rename(columns=back)[feats].to_numpy("float64")
-    dm = lambda X: xgb.DMatrix(X.astype("float32"), feature_names=bst.feature_names)
-    score = lambda X: c["iso"].predict(bst.predict(dm(X), iteration_range=rng))
-    contribs = lambda X: bst.predict(dm(X), pred_contribs=True, iteration_range=rng).astype("float64")
-    return feats, matrix, score, contribs
+from evasight.models.load import load_model
 
 
 def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boot=1000, seed=0):
@@ -78,7 +60,7 @@ def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boo
     rb = rng.choice(len(passed), min(len(passed), ratio * len(ev)), replace=False)
     rm = rng.choice(len(missed), min(len(missed), ratio * len(ev)), replace=False)
 
-    cols = jitter_columns(pd.DataFrame(Xb[passed]))
+    cols = jitter_columns(pd.DataFrame(Xb[passed], columns=feats))
     whole = (Xb[passed] == np.round(Xb[passed])).all(0)
     ins = lambda X: instability(X, contribs, cols, whole, sigma, copies, seed=seed)
     E, C = ins(Xa[ev]), ins(Xc[ev])
@@ -98,7 +80,7 @@ def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boo
     ie, io = match(dm[evd], dm[~evd], 0.1 * dm.std())
 
     res = {
-        "tag": tag, "attack_file": str(adv_path), "features": len(feats), "jittered_features": int(cols.sum()),
+        "tag": tag, "attack_file": str(adv_path), "features": len(feats), "jittered_features": [c for c, k in zip(feats, cols) if k],
         "sigma": sigma, "copies": copies, "seed": seed,
         "counts": {"detected": int(det.sum()), "evaded_used": len(ev), "benign_passed": len(passed), "missed": len(missed)},
         "primary_evaded_vs_benign": incremental(E, R, boot, seed),
@@ -110,6 +92,14 @@ def main(tag, data, adv_path, out, sigma=0.05, copies=20, ratio=5, cap=5000, boo
                   "auc_unmatched": auc(dr[evd], dr[~evd]),
                   "matched_on_margin_change": matched_auc(dr[evd][ie], dr[~evd][io], boot, seed)},
     }
+    if hasattr(contribs, "logit"):  # DeepSHAP is a shortcut: compare it with sampled Shapley values on a few flows
+        q = Xa[ev[:20]], Xb[passed[rb[:20]]]
+        q = np.concatenate(q)
+        a, b = contribs(q)[:, :-1], sampled_shapley(q, contribs.reference, contribs.logit)
+        res["deepshap_check"] = {
+            "flows": len(q),
+            "median_rank_correlation": float(np.median([pd.Series(np.abs(u)).corr(pd.Series(np.abs(v)), method="spearman") for u, v in zip(a, b)])),
+            "median_relative_l1": float(np.median(np.abs(a - b).sum(1) / np.abs(b).sum(1)))}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     pd.concat([E.assign(group="evaded"), C.assign(group="clean"), R.assign(group="benign"),

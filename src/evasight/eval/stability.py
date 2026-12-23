@@ -16,9 +16,29 @@ SCORE = ["margin", "margin_sd"]  # score and its own jitter: available without a
 SHAP = ["shap_l1", "shap_l1_rel", "shap_rank", "shap_top10"]
 
 
+CODES = {"proto", "service", "state", "protocol"}  # categories stored as numbers
+
+
 def jitter_columns(X: pd.DataFrame, min_unique: int = 17) -> np.ndarray:
-    """Columns that get noise. Codes, flags and TTL-like columns with few values stay fixed."""
-    return (X.nunique() >= min_unique).to_numpy()
+    """Columns that get noise. Categories, flags and TTL-like columns with few values stay fixed."""
+    return (X.nunique() >= min_unique).to_numpy() & ~np.isin(X.columns.astype(str), list(CODES))
+
+
+def sampled_shapley(X: np.ndarray, B: np.ndarray, f, perms: int = 10, seed: int = 0) -> np.ndarray:
+    """Shapley values of f with background B, estimated from random feature orders and their reverses."""
+    rng, (n, d) = np.random.default_rng(seed), X.shape
+    phi = np.zeros((n, d))
+    for _ in range(perms):
+        o = rng.permutation(d)
+        for order in (o, o[::-1]):
+            Z = np.repeat(B[None], n, 0)
+            prev = f(Z.reshape(-1, d)).reshape(n, -1).mean(1)
+            for j in order:
+                Z[:, :, j] = X[:, j, None]
+                cur = f(Z.reshape(-1, d)).reshape(n, -1).mean(1)
+                phi[:, j] += cur - prev
+                prev = cur
+    return phi / (2 * perms)
 
 
 def _ranks(phi: np.ndarray) -> np.ndarray:
