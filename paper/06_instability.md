@@ -1,6 +1,6 @@
 # 6. Does explanation instability reveal evasion?
 
-Draft for UNSW-NB15 and XGBoost. The CIC datasets, the MLP and LIME are not covered yet.
+Draft for XGBoost on all three datasets. The MLP and LIME are not covered yet.
 
 ## Setup
 
@@ -37,6 +37,14 @@ Gain in AUC over the score and its jitter, with 95% intervals:
 Three things follow. First, the gain shrinks to about 0.01 to 0.03 and its interval includes zero for two of the three seeds. Second, attacks that were never modified show a gain of the same size, so most of what remains is a sign of attack traffic, not of evasion. Only seed 2 separates evaded from missed attacks. Third, a classifier trained on the input features does much better without any explanation. At a false-positive rate of 1% it finds 78 to 81% of the evaded flows. The score alone finds 6 to 11%, and adding instability gives 8 to 10%.
 
 Drift against the clean flow is no better. It follows the change in the model's margin (Spearman correlation 0.90 to 0.92), as the additivity of SHAP values suggests, and at an equal change of margin evaded flows do not drift more than flows that stay detected (AUC 0.48 for all seeds).
+
+## CIC datasets
+
+CIC-IDS2017 and CSE-CIC-IDS2018 have only 93 and 197 evaded flows at ε = 1.0, with one model each, so they can support the UNSW-NB15 result but not replace it.
+
+Instability adds nothing against benign flows (gain +0.001 and 0.000), because the score alone already separates evaded from benign flows (AUC 0.999 and 1.000). At the same score, evaded flows have less stable explanations than benign flows (AUC of relative instability 0.89 with 21 pairs and 0.86 with 192 pairs). This is the opposite direction to UNSW-NB15, and the jitter of the score shows it equally well (0.87 and 0.88).
+
+Compared with missed attacks at the same score, evaded flows first looked much more stable (0.28 and 0.29). The two groups contain different attacks: in CSE-CIC-IDS2018, 176 of the 197 evaded flows are NMAP port scans, against 5 of the 105 missed attacks. When we also match the attack class, the difference in CIC-IDS2017 disappears (0.52, interval 0.42 to 0.63, 34 pairs). In that comparison the rank measure is higher for evaded flows (0.64, 0.55 to 0.74), but so is the jitter of the score (0.72, 0.62 to 0.83), and the scores themselves are not perfectly matched (0.43). CSE-CIC-IDS2018 leaves 8 matched pairs, too few to test.
 
 ## Limits
 

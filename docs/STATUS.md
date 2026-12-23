@@ -103,7 +103,8 @@ but with near-copies kept in one fold it falls to +0.01 to +0.03, unmodified mis
 gain, and a classifier on the input features does far better. Written up in paper/06_instability.md; checks
 in scripts/check_gain.py. CIC datasets (93 and 197 evasions): no gain against benign flows, because the
 score alone already separates them (AUC 0.999 and 1.000). At the same score, evaded flows differ from
-missed attacks there; whether that is evasion or attack class is being checked. MLP and LIME still to do.
+missed attacks there, but in 2017 the difference disappears once the attack class is matched (34 pairs);
+2018 has too few matched pairs (8) to tell. MLP and LIME still to do.
 
 ## Proposed data contract (Sharath to review via PR)
 data/processed/<dataset>/{train,val,test}.parquet with float32 feature columns plus
