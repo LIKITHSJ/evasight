@@ -98,7 +98,10 @@ scripts/run_stability.py asks whether SHAP instability reveals evasion once the 
 It reads the output of run_attack.py, uses exact TreeSHAP on the XGBoost models and needs no clean
 reference flow. UNSW-NB15 is the main test because it is the only dataset with enough evasions. Primary
 measure, fixed before any real run: the gain in cross-fitted AUC over the score and its own jitter,
-evaded against benign flows at eps 1.0. Not run on real data yet.
+evaded against benign flows at eps 1.0. UNSW-NB15 result (3 seeds): the planned gain is +0.03 to +0.05,
+but with near-copies kept in one fold it falls to +0.01 to +0.03, unmodified missed attacks show the same
+gain, and a classifier on the input features does far better. Written up in paper/06_instability.md; checks
+in scripts/check_gain.py. CIC datasets, MLP and LIME still to do.
 
 ## Proposed data contract (Sharath to review via PR)
 data/processed/<dataset>/{train,val,test}.parquet with float32 feature columns plus
