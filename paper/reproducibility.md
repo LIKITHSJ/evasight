@@ -4,7 +4,9 @@
 
 - Repository: `LIKITHSJ/evasight`.
 - Revision inspected: `1b31bd1a63b7189a801a29a2a6e80021c119be22`.
-- Branch: `sharath-mlp-baseline`.
+- Working branch for the latest completed explanation and pilot work:
+  `sharath-full-mlp-explainability`.
+- Pilot source commit: `c985b8aa1e7fe70fb64762e2122ddd5fb246c081`.
 - The worktree contains staged and unstaged changes to MLP source/tests. Model artifacts
   do not embed a commit hash; the observed `HEAD` must not be used as the model's source
   revision without a run record.
@@ -75,6 +77,10 @@ metrics match the local checkpoint and preprocessor. The full partition sizes we
 - Best epoch 13; best validation BCE 0.08116819488130779; training stopped at epoch 18.
 - Raw and isotonic-calibrated test metrics: see `experimental_results.md`.
 - Checkpoint/preprocessor: `artifacts/mlp_full_models/`.
+- Checkpoint SHA-256:
+  `211825A46A924108A982220971FE2419BF42ED1E3F38B32B2F79B5CD04DB5712`.
+- Preprocessor SHA-256:
+  `F38749A8142D608A1FB48346657D399E1DB2E14075F2ABDBD4A7DB0F862D9B93`.
 
 This is a completed full-data detection baseline, not a robustness experiment. Its run is
 supported by the user-supplied execution evidence and matching local checkpoint metadata;
@@ -163,7 +169,40 @@ should be disclosed as a limitation.
 - Outputs and metadata are under `artifacts/mlp_smoke_explanations/`, ignored by Git.
 - No repeated-seed or perturbation stability evaluation was performed.
 
-## 6. Commands and missing run manifests
+## 6. Full-model explanation and adversarial-pilot artifacts
+
+The full CIC-IDS2017 explanation metadata records 79 numerical features, seed 42,
+1,270,642 training rows, a 472-observation initial explanation cohort and a 128-row
+training background. Packages retrieved from the actual experiment metadata were NumPy
+2.4.6, pandas 2.2.3, PyArrow 20.0.0, scikit-learn 1.9.1, PyTorch 2.15.0, SHAP 0.51.0
+and LIME 0.2.0.1.
+
+- Initial SHAP: GradientExplainer, 100 integration samples.
+- Controlled SHAP: fixed 59-observation cohort, 128-row initial background, 500/1,000/
+  2,000/5,000 integration samples.
+- Corrected SHAP background sensitivity: nested 128/256/512-row backgrounds, 5,000
+  integration samples, seed 42 for experiments and seed 43 for corrected background
+  selection.
+- LIME: LimeTabularExplainer, 1,000 samples per observation.
+- Corrected 512-row background SHA-256:
+  `C7FAE9558FEF172DC372D7AA9DBA2A9002AB604B4C545B5F66A71E9B01439244`.
+
+The earlier 256-row sensitivity artifacts are historical only. Files with the
+`_corrected` suffix are authoritative.
+
+The 24-observation MLP pilot used epsilon values 0.10, 0.25, 0.50 and 1.00; seed 42;
+cumulative grid search; isotonic-calibrated probability scoring; 13 applicability rules;
+MSS 1,460 bytes; 5-second activity timeout; 120-second flow timeout; unchanged packet
+counts and victim-direction features. The pilot metadata records source commit
+`c985b8aa1e7fe70fb64762e2122ddd5fb246c081` and branch
+`sharath-full-mlp-explainability`.
+
+The prediction archive was converted to a pickle-free NumPy archive for safe loading.
+The verified safe archive is
+`artifacts/mlp_full_explanations/cic2017_full_test_predictions_safe.npz`, with SHA-256
+`205A4FD2D2A9F2A34298A212DD43D96C8B6FC44217F5A291CC2EBDA130F1FDFF`.
+
+## 7. Commands and missing run manifests
 
 The project CLI supports full MLP runs such as:
 
@@ -177,3 +216,42 @@ These are instructions for a future/repeated run, not a claim that the observed 
 were produced by these exact commands. Save the command, environment lock, `git rev-parse
 HEAD`, dirty-tree diff hash, dataset checksum, stdout log, artifact checksums and test
 partition identity alongside every future run.
+
+## 8. Corrected conservative-sensitivity v2 and paired-SHAP artifacts
+
+The corrected sensitivity outputs are under
+`artifacts/mlp_full_explanations/cic2017_mlp_attack_pilot_conservative_sensitivity_v2/`.
+The separately generated paired-SHAP outputs are under
+`artifacts/mlp_full_explanations/cic2017_mlp_attack_pilot_conservative_sensitivity_v2_paired_shap/`.
+Both directories and all contents are ignored by the repository's `artifacts/` rule and
+are intentionally not committed; metadata and checksums below preserve traceability.
+
+- Cohort: original 24 CIC-IDS2017 test observations, two each across 12 categories; exact
+  row indices are recorded in paired metadata. Canonical flow width 83; MLP input width 79.
+- Attack modes: `blocked` (default), `historical` and explicitly selected
+  `conservative_sensitivity`. Budgets 0.10/0.25/0.50/1.00 are cumulative; evasion uses
+  isotonic-calibrated score and threshold 0.5. The historical pilot is distinct.
+- Paired SHAP: GradientExplainer, SHAP 0.51.0; raw pre-calibration attack probability as
+  the explained output; 512-row background selected with seed 43; 100,000 integration
+  samples per run; independent seeds 42–51. Epsilon 0.10 reuses clean explanations because
+  the inputs are identical. Ten-seed spread is a repeatability diagnostic, not a formal
+  confidence interval.
+- Background SHA-256: `C7FAE9558FEF172DC372D7AA9DBA2A9002AB604B4C545B5F66A71E9B01439244`.
+- Source artifact SHA-256 values: checkpoint
+  `211825A46A924108A982220971FE2419BF42ED1E3F38B32B2F79B5CD04DB5712`; preprocessor
+  `F38749A8142D608A1FB48346657D399E1DB2E14075F2ABDBD4A7DB0F862D9B93`; clean pilot
+  `BC682869A4BB29CB89A24353236A9C0F12BEEFFDD53CB097894B7AB7F9BA03A9`; historical
+  paired archive `3C014E29FE87F89550613839ADBB50B786E1AE8DACAD6A2180CE60DB5704462F`.
+  V2 epsilon files: 0.10 `919BCFAF19A11AD714B48E332E7F11C689159A023A0FB58A0EF50955542E3566`; 0.25
+  `7C4333AA44AA4898C5EB2AFA611E3D1F6DEA282FC8A17D5EB352F591612C0F7C`; 0.50
+  `AB8FACFC27217BB61E505BA0CC16D685FC35FE090F6C5DBE7B593FE186D40D7A`; 1.00
+  `BC6BD133F961F0EAFF11DD59507B5B272ECBA1CE36194F6ED4DA38EC9BF743F5`.
+- Recorded packages: NumPy 2.4.6, pandas 3.1.1, PyArrow 26.0.1, scikit-learn 1.9.1,
+  PyTorch 2.15.0, SHAP 0.51.0 and SciPy 1.17.1.
+- Five output files: `cic2017_mlp_paired_shap_conservative_sensitivity_v2.npz`,
+  `paired_shap_summary.csv`, `paired_shap_by_observation.csv`,
+  `paired_shap_paired_metrics_by_observation.csv` and `paired_shap_metadata.json`.
+- Independent audit verified these files internally, including source hashes, arrays,
+  row identities, completeness, uncertainty calculations and all 96 paired metric records.
+  This is not an exact reproduction of the unavailable historical generator. Do not rerun
+  the expensive SHAP computation to validate these existing outputs.

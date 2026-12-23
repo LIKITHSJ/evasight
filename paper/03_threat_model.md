@@ -22,6 +22,17 @@ that the sentinel value `-1` occurs in 43.1% of benign flows and 0% of attack fl
 capture-associated shortcut may support classification without representing malicious behaviour;
 it is a confound and an ablation target, not evidence that explanations reveal evasion.
 
+The corrected Phase 4 CIC-IDS2017 MLP sensitivity run selected 24 correctly detected
+attack observations across 12 categories and applied cumulative budgets. The explicitly
+gated `conservative_sensitivity` mode changes only its documented padding-related
+allowlist (including the stated `flow_bytes_s` policy); temporal features and Category B/C
+features are preserved. Packet counts, victim-direction and fixed features remain
+unchanged. Every final flow passed the 13 applicable CIC-IDS2017 validity rules and
+physical constraints. The perturbations were aggregate feature-space flow transformations,
+not empirically executed network traffic. This sensitivity analysis does not approve a
+primary attack or establish packet-level realism. The legacy `historical` path remains
+available for reproducibility; the default `blocked` mode rejects nonzero searches.
+
 Out of scope are packet injection, dropped packets, model extraction, and an attacker who knows
 about and adapts to an instability-based detector. The latter is a future adaptive-threat-model
 extension. See `open_questions.md` for the unresolved operational assumptions.
