@@ -91,7 +91,7 @@ def _mlp(tag: str, train: Path):
     scaler, iso = pre["standard_scaler"], pre["isotonic_calibrator"]
     ni = [feats.index(c) for c in num]
     # network input column -> feature position (the columns of one embedding are added up)
-    owner = np.r_[ni, *[np.full(e.shape[1], feats.index(c)) for c, e in zip(vocab, emb)]].astype(int)
+    owner = np.concatenate([ni, *(np.full(e.shape[1], feats.index(c)) for c, e in zip(vocab, emb))]).astype(int)
 
     def matrix(df):
         return df[feats].to_numpy("float64")
