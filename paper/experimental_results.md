@@ -726,3 +726,29 @@ Six model-development originals support exploratory quality diagnostics and
 resource measurements at the tested workload. See the
 [quality results](../docs/phase6_explanation_quality_results.md) and
 [guarded benchmark](../docs/phase6_shap_lime_benchmark.md).
+
+## Phase 10C empirical-neighborhood LIME
+
+Six development configurations were measured. The selected expanded
+empirical candidate with stronger locality passed 10/12 development and
+10/12 independent test checks. Held-out test fidelity and reproducibility
+improved over the historical tabular result, but two anchor errors on one
+test original exceeded 0.05. The historical results and qualification
+thresholds are retained. [Per-case evidence and comparison](../docs/phase10c_lime_results.md).
+
+## Phase 10C anchor-weighting follow-up
+
+Increasing fitted anchor weight from a median of 0.138% to 25% reduced
+the maximum development anchor error from 0.25545 to 0.01566. The
+selected variant passed every independent qualification check, with
+minimum held-out R² of 0.55250 and maximum anchor error of 0.02556.
+The original failed qualification remains in the ledger.
+[Evidence](../docs/phase10c_followup_v1_results.md).
+
+
+The locally executed fresh cohort had median held-out weighted R²
+0.8567417496366396, maximum anchor error 0.025564505801692117, median
+attribution-rank correlation 0.9492818889970789, six exact replays, six
+defined rank comparisons and zero numerical failures. Final independent
+review checked arithmetic for 126 recorded calls across development,
+confirmation and qualification. [Review record](../docs/phase10_acceptance.md).

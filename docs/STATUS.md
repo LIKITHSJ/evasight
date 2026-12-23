@@ -179,7 +179,7 @@ See the [analysis protocol](phase5_exploratory_protocol_v1.md) and
 ## Phase 8
 
 The local release candidate adds parity-qualified classification for the 32
-registered CIC-IDS2017 original records. SHAP and LIME are experimental.
+registered CIC-IDS2017 original records. Both explainers were experimental at Phase 8 closure.
 Independent operational stability detection remains unvalidated.
 See the [Phase 8 decision register](phase8_completion_report.md).
 
@@ -193,8 +193,8 @@ a working draft.
 Step 10A received final independent approval. Local verification passed
 41 application tests and four Edge tests. The independent reviewer passed
 31 synthetic checks and verified all 17 review payload hashes and all six
-changed files against the Phase 9 patch. SHAP and LIME remain experimental.
-Step 10B remains pending explicit authorization.
+changed files against the Phase 9 patch. Both explainers were experimental
+at Phase 10A closure.
 See the [Phase 10 acceptance register](phase10_acceptance.md).
 
 ## Phase 10B SHAP
@@ -209,5 +209,17 @@ qualification-gate and release-verification checks. The qualified
 32-row PermutationExplainer configuration explains raw positive-class
 probability with a nominal budget of 16. Its approval covers the fixed
 model, empirical reference and tested originals in the localhost
-application. Step 10C awaits explicit authorization.
+application.
 See the [Phase 10 acceptance register](phase10_acceptance.md).
+
+
+## Phase 10C closure
+
+Final independent approval covers anchor-weighted empirical-neighborhood
+LIME with a 25% anchor fitting weight. The configuration passed 12/12
+development, 12/12 untouched validation and 12/12 fresh qualification
+checks. The earlier LIME configurations retain their recorded failures.
+Permutation SHAP and the selected LIME variant are qualified for the
+guarded localhost application. Capture-held-out validation and
+operational detector effectiveness remain open. Phase 10D awaits
+explicit authorization. [Acceptance register](phase10_acceptance.md).

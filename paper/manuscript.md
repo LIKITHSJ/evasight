@@ -713,3 +713,35 @@ qualification. It does not establish causal attributions, capture
 independence or operational detection performance. LIME remains experimental.
 
 See the [protocol and candidate results](../docs/phase10b_shap_qualification.md).
+
+### Phase 10C empirical LIME follow-up
+
+A locality-weighted LIME linear surrogate fitted on original training
+flows achieved median held-out weighted R² of 0.801 on six previously
+unexamined test originals. It passed 10 of 12 distinct attempts. Both
+failures concerned anchor accuracy on one original, despite held-out R²
+above 0.89 in both attempts. Median between-seed attribution Spearman was
+0.966, and all six replays were exact. This result leaves empirical LIME
+unqualified under the frozen thresholds. See the
+[Phase 10C results](../docs/phase10c_lime_results.md).
+
+### Phase 10C anchor-weighted empirical LIME
+
+The follow-up increased the anchor's fitted weight to 25% of the total
+while leaving the intercept free and holding the independent evaluation
+kernel fixed. The selected variant passed 12/12 development checks,
+12/12 checks on untouched validation originals, and 12/12 checks on a
+fresh test cohort. Median test held-out weighted R² was 0.857, median
+anchor error was 0.00726, and median rank correlation was 0.949.
+The anchor error is in-sample, while held-out fidelity describes
+predictive agreement within the empirical neighborhood.
+[Follow-up results](../docs/phase10c_followup_v1_results.md).
+
+
+Final independent review approved the anchor-weighted empirical variant
+for the fixed model and guarded localhost workflow. Increasing anchor
+weight reduced median effective fitting sample size from 2,146 to 15.93
+in the development comparison. Held-out effective sample size was
+unchanged because evaluation retained the same weights. Capture-held-out
+generalization and operational detector effectiveness remain open.
+[Independent review record](../docs/phase10_acceptance.md).

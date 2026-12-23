@@ -25,6 +25,7 @@ from pydantic import (
 from .phase8_guard import Cancelled, run_worker
 from .phase8_model import INPUTS, MODEL_ID, ROOT
 from .phase10b_release import qualified_shap
+from .phase10c_release import qualified_lime
 
 logger = logging.getLogger("evasight.execution")
 Operation = Literal["predict", "shap", "lime"]
@@ -118,9 +119,14 @@ class Execution:
             except (OSError, ValueError):
                 return "disabled", "Phase 10B SHAP qualification evidence failed verification"
             return "qualified", "Phase 10B permutation SHAP on raw probability passed all frozen gates"
-        if operation != "predict":
-            state = self.release["methods"][operation]["state"]
-            return state, "Original-flow explanation assessed under the frozen development protocol"
+        if operation == "lime":
+            try:
+                qualified_lime(self.root)
+            except FileNotFoundError:
+                return "missing evidence", "Phase 10C LIME qualification evidence is unavailable"
+            except (OSError, ValueError):
+                return "disabled", "Phase 10C LIME qualification evidence failed verification"
+            return "qualified", "Phase 10C anchor-weighted empirical LIME passed all frozen gates"
         return "qualified", "32 checksum-bound reference cases passed raw and calibrated parity"
 
     def capabilities(self):

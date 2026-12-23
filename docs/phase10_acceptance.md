@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | 10A | PASS. Final independent approval received. | Strict explanation qualification record validation and separate viewer, inference and shared readiness checks. |
 | 10B SHAP numerical qualification | PASS. Final independent approval received. | Qualified fixed-reference PermutationExplainer raw-probability configuration. Twelve distinct checks, six replays and six defined rank comparisons passed. |
+| 10C LIME numerical and localhost qualification | PASS. Final independent approval received. | Qualified anchor-weighted empirical-neighborhood LIME with 25% anchor fitting weight. |
 
 ## Step 10A closure evidence
 
@@ -58,9 +59,43 @@ Approval covers numerical and localhost application qualification for the
 fixed model, empirical reference and tested originals. Capture-held-out
 generalization and operational detector validity remain unestablished.
 Historical datasets, checkpoints, prior qualification records and results
-were preserved. Step 10C has not started.
+were preserved at Phase 10B closure.
 
 The archive EVASIGHT_Phase10B_Independent_Review.zip was verified at closure
 with SHA-256 d2bb8dea75e7ebe52ea65bf5d1125bb59c60d656ba18b86a6cb57697a213fc7c.
 The 19 reviewed working-tree files matched the archive byte for byte
 before the two closure records were updated.
+
+## Step 10C independent qualification
+
+The first frozen expanded empirical-neighborhood LIME
+candidate passed 10/12 distinct checks, with six defined rank comparisons,
+six exact replays and zero incomplete or numerical failures. Both failed
+checks exceeded the anchor-error threshold on the same original. The
+guarded LIME capability stayed experimental after that run. See the
+[Phase 10C evidence](phase10c_lime_results.md).
+
+### Step 10C anchor-weighted follow-up
+
+Phase 10C received final independent approval. The qualified method is
+anchor-weighted empirical-neighborhood LIME with 25% anchor fitting weight
+and a free intercept. Local experiments passed 12/12 development, 12/12
+untouched validation and 12/12 fresh qualification checks. The fresh
+cohort had median held-out weighted R? 0.8567417496366396, maximum anchor
+error 0.025564505801692117 and median attribution-rank correlation
+0.9492818889970789. All six same-seed replays were exact, all six rank
+comparisons were defined and there were zero numerical failures.
+
+Independent review verified 53 payload checksums and the 31-file patch
+round-trip, checked arithmetic for 126 recorded LIME calls, passed 24
+qualification and integrity checks, and confirmed byte-for-byte
+preservation of the 12 original Phase 10C artifacts. Those review checks
+are separate from local experiment execution. The approved archive is
+`EVASIGHT_Phase10C_Followup_Independent_Review.zip` with SHA-256
+`a4b8a2971221f73826fd699eb7dc2aa08fd6a7bda70fa4153e1ae21b783cf40c`.
+
+The guarded application displays raw positive-class explanations and
+checks each result's fidelity and anchor error. Phase 10B Permutation
+SHAP and Phase 10A safeguards remain in effect. Capture-held-out
+validation and operational detector effectiveness remain open.
+[Follow-up evidence](phase10c_followup_v1_results.md).

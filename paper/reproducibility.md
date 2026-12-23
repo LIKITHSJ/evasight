@@ -331,3 +331,35 @@ input hashes, ordered features, full-frame training sample positions, prior-use
 exclusions, software versions and the frozen qualification evidence. The
 development comparison and selected setting were recorded before qualification.
 The published historical Phase 8 and 9 records remain available for comparison.
+
+## Phase 10C LIME qualification
+
+Use the workspace Python and LIME 0.2.0.1. Set OMP_NUM_THREADS and
+OPENBLAS_NUM_THREADS to 2. Run the development comparisons via
+`python -m application.phase10c_lime <candidate>`. The freeze and
+single qualification execution use `python -m application.phase10c_qualify
+freeze` and `python -m application.phase10c_qualify qualify`, respectively.
+The runners create evidence exclusively. For reproducibility use a
+separate checkout with the output paths available, retaining the original
+evidence and the fixture tests in this checkout. Preserve the frozen
+configuration and ledger when reproducing the historical result.
+[Protocol](../docs/phase10c_protocol.md).
+
+## Phase 10C anchor-weighting follow-up
+
+The versioned runner is `python -m application.phase10c_followup`.
+Use OMP_NUM_THREADS=2 and OPENBLAS_NUM_THREADS=2. Run development,
+confirmation, freeze and qualification in that order in an isolated
+reproduction checkout. Output files are created exclusively. Consult
+the frozen record for the exact cohort and source hashes. Each
+qualification payload retains ordered reference identifiers and ordered
+fit and holdout membership SHA-256 hashes computed over little-endian
+64-bit training row identifiers. The attempted fits include the anchor
+separately from the training-member hash.
+[Protocol](../docs/phase10c_followup_v1_protocol.md).
+
+
+The approved follow-up archive hash and the scope of independent
+verification are recorded in the [Phase 10 acceptance register](../docs/phase10_acceptance.md).
+Verification of the recorded arithmetic and provenance was independent
+of local execution of the experiments.

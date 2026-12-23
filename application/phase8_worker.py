@@ -344,20 +344,10 @@ def interactive(operation, position, bundle):
             background={"count": len(ids), "train_sha256": INPUTS["train"][1]},
         )
         result["explanation"] = description
-    elif operation != "predict":
-        method = release["methods"][operation]
-        if method["state"] not in {"qualified", "experimental"}:
-            raise ValueError("Explanation is not enabled")
-        reference, ids = background(bundle)
-        if ids != release["background_ids"]:
-            raise ValueError("Background differs from qualification")
-        description = explanation(operation, method["setting"], 42, bundle, reference, bundle.scale(frame)[0])
-        description.update(
-            method=operation, state=method["state"], features=bundle.features,
-            values=[float(frame.iloc[0][key]) for key in bundle.features],
-            background={"count": len(ids), "train_sha256": INPUTS["train"][1]},
-        )
-        result["explanation"] = description
+    elif operation == "lime":
+        from .phase10c_live import explain_lime
+
+        result["explanation"] = explain_lime(bundle, frame, position, result["raw"])
     return result
 
 

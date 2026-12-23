@@ -269,3 +269,14 @@ validation originals. Same-seed replay reproduced the numerical weights.
 The local review archive and the diagnostic manifests bind the recorded inputs
 and outputs. The user authorized publication for collaborator review.
 See the [decision register](../docs/phase6_research_decision_register.md).
+
+
+## Phase 10C closure
+
+Local execution evaluated the anchor-weighting grid, confirmed the
+selected 25% weight on untouched validation originals, and qualified it
+on a fresh test cohort. Each selected configuration run passed all 12
+distinct checks. Final independent approval followed the arithmetic,
+qualification, archive and patch verification recorded in the
+[acceptance register](../docs/phase10_acceptance.md). The original
+10/12 qualification and development evidence were preserved.

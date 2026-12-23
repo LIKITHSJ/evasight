@@ -118,9 +118,13 @@ The [working manuscript](paper/manuscript.md) and [revision 2 protocol](docs/pha
 record the findings and reproducibility steps. Generated analysis outputs and figures are kept
 in local versioned artifact directories and are available in the review package.
 
-## Phase 8 local release candidate
+## Local research application
 
-Evasight 0.2.0-rc.1 adds offline classification for 32 verified CIC-IDS2017
-original records and experimental SHAP and LIME. See the
+The localhost application provides offline classification for 32 verified
+CIC-IDS2017 originals. Qualified Permutation SHAP and anchor-weighted
+empirical-neighborhood LIME explain raw positive-class probability.
+Phase 10C received final independent approval. Each LIME result shows
+held-out weighted R? and anchor error and flags failed quality checks.
+Run `start_evasight.cmd` and open `http://127.0.0.1:8765`. See the
 [release guide](docs/phase8_release_readiness.md) for setup and artifact handoff
 and the [user guide](docs/application_user_guide.md) for the workflow.

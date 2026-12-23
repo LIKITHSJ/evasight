@@ -54,3 +54,23 @@ Phase 8 validation run. Browser screenshots are in the independent review ZIP.
 | Edge | Four passed in 16.3 s at the default localhost port 8765. Coverage included all ten pages, prediction, both experimental methods, warnings, cancellation, JSON and CSV downloads, missing evidence and mobile navigation. |
 | Windows launch | PowerShell and CMD both reached healthy local-research mode on 8765. The harness stopped the process tree and verified port release after CMD. Interactive Ctrl+C shutdown was not independently verified. |
 | Parity rerun | Both raw and calibrated scores matched exactly on all 32 originals. Max and median absolute difference were 0.0 and threshold agreement was 32/32 for both. |
+
+## Phase 10C final closure validation
+
+| Check | Result | Exit code |
+| --- | --- | --- |
+| Application regression | 53 passed, zero failures and skips. One Starlette HTTPX deprecation warning and three SHAP/Matplotlib pending-deprecation warnings. | 0 |
+| Frontend unit tests | 3 passed, zero failures and skips. | 0 |
+| Microsoft Edge integration | 4 passed in 19.1 s, zero failures and skips. Node reported that FORCE_COLOR overrides NO_COLOR. | 0 |
+| Ruff, ESLint, standalone TypeScript and production build | Passed. Ruff covered the Phase 10C application and test files. | 0 each |
+| Git whitespace check | Passed. Git reported checkout line-ending conversions and inaccessible user-level ignore configuration in the sandbox. | 0 |
+
+Edge exercised the qualified SHAP and anchor-weighted empirical LIME
+paths, including raw probability parity, per-result quality display,
+JSON download, cancellation and job resource limits. LIME took 3.00 s
+and used 1,355,202,560 bytes peak working set. SHAP took 8.08 s and
+used 1,407,578,112 bytes. Local checks verified nine bound execution
+inputs, seven viewer artifacts, and both release evidence bindings.
+Historical attack-workflow and full project regression suites were
+outside this application closure run. The independent review counts
+are recorded separately in the [acceptance register](phase10_acceptance.md).

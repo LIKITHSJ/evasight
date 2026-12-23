@@ -30,7 +30,7 @@ test("render and capture all research pages without browser errors", async ({ pa
   expect(errors).toEqual([]);
 });
 
-test("guarded prediction, qualified SHAP, experimental LIME and cancellation", async ({ page, request }) => {
+test("guarded prediction, qualified SHAP, qualified empirical LIME and cancellation", async ({ page, request }) => {
   test.setTimeout(60000);
   await page.goto("/predict");
   await page.getByLabel("Dataset", { exact: true }).selectOption("unsw");
@@ -58,10 +58,39 @@ test("guarded prediction, qualified SHAP, experimental LIME and cancellation", a
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Export JSON report" }).click();
   expect((await download).suggestedFilename()).toContain(initial.id);
+  const limeAccepted = responses("lime");
   await page.getByRole("button", { name: "Request LIME" }).click();
+  const limeJob = await (await limeAccepted).json();
   await expect(page.getByRole("heading", { name: "LIME explanation" })).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText("Unreliable · quality gate failed")).toBeVisible();
-  await page.screenshot({ path: "test-results/screenshots/prediction-lime.png", fullPage: true });
+  await expect(page.getByText(/Anchor-weighted empirical LIME.*raw positive-class probability/)).toBeVisible();
+  await expect(page.getByText(/held-out weighted R?.*anchor error/)).toBeVisible();
+  const limeResponse = await request.get("/api/local/jobs/" + limeJob.id + "/report");
+  expect(limeResponse.ok()).toBeTruthy();
+  const limeReport = await limeResponse.json();
+  const lime = limeReport.result.explanation;
+  expect(lime).toMatchObject({ algorithm: "anchor-weighted-empirical-lime", output: "raw_probability", setting: 0.25 });
+  expect(lime.explained_probability).toBeCloseTo(limeReport.result.raw, 7);
+  expect(lime.weights).toHaveLength(79);
+  expect(lime.state).toBe(lime.quality_pass ? "qualified" : "unreliable");
+  expect(lime.quality_pass).toBe(lime.heldout_r2 !== null && lime.heldout_r2 >= 0.5 && lime.anchor_error <= 0.05);
+  await expect(page.getByText(lime.quality_pass ? "Within per-result thresholds" : /Unreliable.*quality gate failed/))
+    .toBeVisible();
+  const limeDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export JSON report" }).click();
+  expect((await limeDownload).suggestedFilename()).toContain(limeJob.id);
+  expect(limeReport.result.wall_seconds).toBeLessThan(30);
+  expect(limeReport.result.peak_working_set_bytes).toBeLessThan(2 * 1024 ** 3);
+  console.log(JSON.stringify({
+    limeWallSeconds: limeReport.result.wall_seconds,
+    limePeakWorkingSetBytes: limeReport.result.peak_working_set_bytes,
+  }));
+  await page.screenshot({
+    path: "test-results/screenshots/prediction-lime.png", fullPage: true,
+    mask: [page.locator("table")],
+  });
+  await page.getByRole("button", { name: "Request LIME" }).click();
+  await page.getByRole("button", { name: "Cancel job" }).click();
+  await expect(page.getByText("Job cancelled.")).toBeVisible({ timeout: 30000 });
   const shapAccepted = responses("shap");
   await page.getByRole("button", { name: "Request SHAP" }).click();
   const shapJob = await (await shapAccepted).json();
