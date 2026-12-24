@@ -3,7 +3,11 @@
 Phase 6 cohort qualification and guarded SHAP/LIME development diagnostics are documented in the
 [decision register](phase6_research_decision_register.md). The verified archive supplied
 zero eligible paired observations, and neither tested LIME setting met the development
-quality gate. Any held-out evaluation is pending independent review and explicit approval.
+quality gate. These are historical Phase 6 development diagnostics. They remain distinct
+from the later Phase 10B permutation-SHAP and Phase 10C anchor-weighted empirical-LIME
+qualifications for bounded localhost explanations; those qualifications do not establish
+operational evasion-detection effectiveness. Any held-out evaluation is pending independent
+review and explicit approval.
 The [application readiness report](phase6_application_readiness.md) scopes Phase 7
 to verified artifact viewing and gated offline classification integration.
 The [Phase 7 local research viewer](phase7_completion_report.md) is implemented
@@ -83,6 +87,28 @@ XGBoost baseline). Both are in your area. Please review them, then change or rep
 - Almost all evasions that need pad and delay combined are DDoS; evasion runs mainly via fwd_iat_min and average_packet_size.
 - SHAP instability did not separate evaded from non-evaded flows (AUC about 0.52). Inconclusive, because the dev model was overconfident.
 
+## Explanation stability test at scale (2026-12-24)
+`scripts/run_stability.py` asks whether SHAP instability reveals evasion once the model score is known.
+It reads the output of `run_attack.py`, uses exact TreeSHAP on the XGBoost models and needs no clean
+reference flow. UNSW-NB15 is the main test because it is the only dataset with enough evasions. Primary
+measure, fixed before any real run: the gain in cross-fitted AUC over the score and its own jitter,
+evaded against benign flows at eps 1.0. UNSW-NB15 result (3 seeds): the planned gain is +0.03 to +0.05,
+but with near-copies kept in one fold it falls to +0.01 to +0.03, unmodified missed attacks show the same
+gain, and a classifier on the input features does far better. Written up in `paper/06_instability.md`; checks
+in `scripts/check_gain.py`. CIC datasets (93 and 197 evasions): no gain against benign flows, because the
+score alone already separates them (AUC 0.999 and 1.000). At the same score, evaded flows differ from
+missed attacks there, but in 2017 the difference disappears once the attack class is matched (34 pairs);
+2018 has too few matched pairs (8) to tell. UNSW-NB15 with the threshold at 1% validation FPR, XGBoost and
+MLP, 3 seeds each: no clear gain from instability in any of the six models. LIME was not evaluated by PR #56.
+
+Provenance: this retrospective contribution was authored by Likhith in PR #56 (head
+`dea853c84cac7c8c57400172609772b2cda9e4c7`, merged as `ef6501f5f92e0160ecdeec669b16a687f9960433`).
+The analysis and limitations are in `paper/06_instability.md`; implementation and checks are in
+`scripts/run_stability.py`, `scripts/check_gain.py`, `src/evasight/eval/stability.py`, and
+`src/evasight/models/load.py`. At the validation-selected 1% false-positive target, measured test
+FPR was 4.1% to 5.5%; grouped near-copies, missed-attack controls, and raw-feature comparisons qualify
+interpretation. This retrospective study does not validate prospective or operational evasion detection.
+
 ## Datasets ready for ML (2026-11-23)
 All three: leak-aware split (conflicting-label vectors dropped, feature dedup, no vector in two partitions), calibrated XGBoost baseline, constraint-respecting attack. Files are shared as bundles, not in git; verify with shasum -a 256 -c on the checksum file.
 
@@ -90,11 +116,12 @@ All three: leak-aware split (conflicting-label vectors dropped, feature dedup, n
 |---|---|---|---|---|
 | CIC-IDS2017 Improved | per-class time blocks 70/15/15 | 79 feats, AUC 0.9988, benign FPR 0.002% | 39 / 93 of 60,083 (0.06% / 0.15%) | cic2017 v2 bundle, docs/checksums_cic2017_v2.txt; v3 attack in the 2018+UNSW bundle |
 | CSE-CIC-IDS2018 Improved | per-class time blocks 70/15/15 | 79 feats, AUC 1.0000, benign FPR 0.0077% | 23 / 197 of 524,539 (0.00% / 0.04%) | new bundle to come |
-| UNSW-NB15 | official train/test; val = hashed 15% of train | 42 feats, AUC 0.9661, benign FPR 25.4% | 382 / 1,002 of 18,335 (2.08% / 5.46%) | 2018+UNSW bundle |
+| UNSW-NB15 | official train/test; val = hashed 15% of train | 40 feats (no stcpb/dtcpb), mean of 3 seeds: AUC 0.9647, benign FPR 21.4 to 23.4% | 3.11% / 8.21% (range at 1.0: 7.06 to 9.10%) | updated 40-feature baseline; see provenance below |
 
 Commands: split `python -m evasight.data.split [cic2018|unsw]`, train `python -m evasight.models.gbdt [cic2018|unsw]`, attack `python -u scripts/run_attack.py --data <test.parquet> --tag <xgb_tag> --out <dir>`.
 
 Notes for the ML side:
+- Historical/superseded UNSW-NB15 42-feature baseline (2026-11-23): AUC 0.9661, benign FPR 25.4%, and 2.08% / 5.46% evasion at eps 0.1 / 1.0. The updated 40-feature baseline excludes `stcpb` and `dtcpb`; do not combine the older metrics with the updated three-seed result. The updated 40-feature figures and their analysis are recorded in `paper/06_instability.md` and PR #56, merged as `ef6501f5f92e0160ecdeec669b16a687f9960433` (PR head `dea853c84cac7c8c57400172609772b2cda9e4c7`).
 - 2026-11-23: padding now updates fwd_packet_length_std, packet_length_variance and packet_length_std exactly (PR #43). v4 kept stale std values, and 16 of its 55 eps 0.1 evasions depended on them. 2017 results move to artifacts/v5 (39 / 93).
 - Attack results to use: artifacts/v5 (2017), artifacts/cic2018_improved, artifacts/unsw_v2. Budgets are cumulative: an attacker with eps may use any perturbation found at a smaller eps, so evasion never falls as eps grows. In 2017, flows with forward bulk activity are not perturbed (v2 overstated slow DoS evasion).
 - 2018 now uses the improved release (Liu et al. 2022; zip SHA-256 in data/raw/CSECICIDS2018_improved.sha256). Timestamps are UTC (4 h ahead of the published schedule). 306,237 attempted dropped, 0 conflicting, 1,400,893 duplicates. fwd_init_win_bytes carries 40% of the model gain (single-feature AUC 0.937): the model partly fingerprints the attacker OS. SHAP should show the same. Dropbox Download recall 0 of 13. The original-release results (artifacts/cic2018_v2) are superseded. Validated 2026-11-24: check_ready PASS; validity rules (calibrated on 2017) break for at most 0.034% of clean 2018 attack flows and 0.55% of benign flows (min_seg_size_valid), so they carry over.
