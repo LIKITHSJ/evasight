@@ -81,6 +81,11 @@ Likhith (threat model, data, attacks) and Sharath (models, explanations, evaluat
 
 ## Status
 
+Phase 6 completed a bounded original-flow explanation-quality study. No archived
+pair qualified for independent confirmatory evaluation. See the
+[quality results](docs/phase6_explanation_quality_results.md) and
+[decision register](docs/phase6_research_decision_register.md).
+
 The retrospective Phase 5 SHAP analysis is complete. Its supplied analytical evidence was
 independently accepted for exploratory interpretation. Prospective validation, incremental
 value beyond model scores, and the corrected-cohort paired LIME comparison remain open.

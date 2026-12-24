@@ -83,3 +83,21 @@
 25. Review the complete manuscript with both authors after the data, model and attack
     records are reconciled. The current work is an evolving draft, not a submission-ready
     paper.
+
+
+## Phase 6 remaining scientific questions
+
+The bounded original-flow development study is complete. The following research
+questions remain open.
+
+- Independent paired SHAP and LIME validation require eligible archived pairs,
+  verified linkage, and sufficient common support.
+- Capture-held-out operational validation requires independent target labels
+  and verified evaluation partitions.
+- Incremental predictive value beyond model scores requires a non-circular
+  single-flow comparison with inference-time explanation inputs.
+- Held-out original-flow explanation quality and cross-dataset transport
+  require separately qualified cohorts and explainer configurations.
+
+The [application readiness assessment](../docs/phase6_application_readiness.md)
+supports a read-only evidence viewer with inference and live explanations gated.

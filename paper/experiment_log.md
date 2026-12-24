@@ -259,3 +259,13 @@ unavailable-contrast handling, a protected output argument, and two vector figur
 The six saved CSVs are byte-identical to revision 1. The separately versioned capture audit
 reproduces exact flow-to-interim links and source-day attribution. Within-source timestamp
 alignment remains unverified. [Revision 2 protocol](../docs/phase5_exploratory_protocol_v2.md)
+
+
+## Phase 6 development closure
+
+Completed prior-use and capture qualification, froze the original-flow diagnostic
+protocol, and ran the sequential resource-guarded SHAP and LIME workers on six
+validation originals. Same-seed replay reproduced the numerical weights.
+The local review archive and the diagnostic manifests bind the recorded inputs
+and outputs. The user authorized publication for collaborator review.
+See the [decision register](../docs/phase6_research_decision_register.md).

@@ -295,3 +295,14 @@ That check cannot establish individual timestamp order within a source.
 The analytical outputs and figures are stored in Git-ignored versioned artifact directories.
 The review package contains the actual CSVs, figures, and manifests. See the revision 2
 protocol for commands and input requirements.
+
+
+## Phase 6 original-flow evidence
+
+The [experiment and reproducibility record](../docs/phase6_reproducibility.md)
+lists the controlled benchmark command, dependencies, and checksum for the
+canonical diagnostic JSON. The [frozen protocol](../docs/phase6_original_flow_protocol_v1.md)
+specifies selection, thresholds, seed replay, and resource ceilings. The
+[Phase 6B qualification report](../docs/phase6b_cohort_qualification.md) binds
+the exclusion ledger to the test snapshot. The registered diagnostics are
+development results. Timing and memory can vary across reruns.

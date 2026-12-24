@@ -590,6 +590,36 @@ corrected-cohort LIME comparison, packet-level validation, cross-dataset analysi
 stronger historical reproduction remain open. Both authors' approval is required before
 submission.
 
+Subsequent Phase 6 qualification identified 491 conservative prior-use
+exclusions, including 24 historically checksum-bound positions. After these
+exclusions, 273,641 test flows remained before further qualification. The
+capture-linkage scan found 265,313 unique interim matches and 8,819 multiple
+matches across the full test split before exclusions. Source day was verified for
+the unique matches. Per-flow timestamps and sessions remained unverified. Each
+malicious category occurred on a single source day. No approved, previously
+unused archived pairs qualified for the independent prospective comparison.
+
+The methodology was amended to study explanation quality on genuine original
+flows. A guarded CPU diagnostic used six validation originals, two distinct
+seeds and a same-seed replay with the frozen full CIC-IDS2017 MLP. For the
+distinct seeds, median absolute SHAP completeness residual was 0.0161
+probability units, with six of twelve runs exceeding 0.02. Median held-out
+weighted LIME R² was 0.291 for continuous and 0.147 for discretized neighborhoods.
+Median anchor errors were 0.054 and 0.396, respectively. Neither setting met the
+joint criteria in any of twelve distinct runs per setting. Median between-seed
+SHAP rank correlation was 0.866. The replay matched exactly for both methods.
+The SHAP worker completed 18 calls in 4.43 seconds at 660 MiB peak working set.
+The LIME worker completed 36 calls in 5.82 seconds at 668 MiB. These measurements concern small
+development workloads. The validation rows came from the model-development
+partition, the background was a small training reference, and the neighborhood
+diagnostics do not establish why local fidelity was low.
+
+CIC-IDS2018 Improved and UNSW-NB15 have compatible local split schemas and
+model-specific checkpoints. Capture lineage, prior use and dataset-specific
+explanation interfaces limit their use for independent replication. Held-out
+original-flow explanation quality, operational incremental value on independent
+captures and independent paired evasion validation remain future research.
+
 ## 20. References
 
 [1] F. Pierazzi, F. Pendlebury, J. Cortellazzi, and L. Cavallaro, “Intriguing Properties of
