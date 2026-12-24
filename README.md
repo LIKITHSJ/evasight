@@ -128,3 +128,8 @@ held-out weighted R? and anchor error and flags failed quality checks.
 Run `start_evasight.cmd` and open `http://127.0.0.1:8765`. See the
 [release guide](docs/phase8_release_readiness.md) for setup and artifact handoff
 and the [user guide](docs/application_user_guide.md) for the workflow.
+
+
+## Phase 10D operational validation
+
+Phase 10D evaluated historical classification-failure screening and found no qualifying independent evasion cohort. The localhost explainers retain their Phase 10C qualification. [Phase 10D report](docs/phase10d_operational_validation_report.md).
