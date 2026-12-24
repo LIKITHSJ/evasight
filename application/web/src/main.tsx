@@ -10,10 +10,13 @@ import {
   agreement, distinct, median, number, passes, useEvidence,
 } from "./data";
 import type { Catalog, DiagnosticRun, Diagnostics, Document, Evidence, Ledger, Performance, Row, Rows } from "./data";
+import { enabled, useJob } from "./execution";
+import type { Capabilities, Operation, Original } from "./execution";
 import "./styles.css";
 
 const pages = [
   { path: "/", title: "Overview", icon: LayoutDashboard },
+  { path: "/predict", title: "Prediction & explanations", icon: Network },
   { path: "/datasets", title: "Dataset explorer", icon: Database },
   { path: "/performance", title: "Model performance", icon: ChartNoAxesCombined },
   { path: "/shap", title: "SHAP explorer", icon: Layers3 },
@@ -260,6 +263,13 @@ function Stability() {
   const data = useEvidence<Rows>(`/api/tables/observations?budget=${budget}&limit=100`);
   const summary = useEvidence<Rows>(`/api/tables/group-summary?budget=${budget}&limit=100`);
   const groups = summary.value?.rows.filter((row) => row.metric === "maad") ?? [];
+  const groupValues = (name: string) => data.value?.rows
+    .filter((row) => row.group === name && typeof row.maad === "number").map((row) => Number(row.maad)) ?? [];
+  const crossing = groupValues("evaded");
+  const retained = groupValues("changed_non_evaded");
+  const pairCount = crossing.length * retained.length;
+  const delta = pairCount ? crossing.flatMap((a) => retained.map((b) => Math.sign(a - b)))
+    .reduce((total, value) => total + value, 0) / pairCount : null;
   return <>
     <Notice>Retrospective Phase 4R and Phase 5 evidence. Group differences are confounded by capture, category and original score margin.</Notice>
     <div className="filters"><Select label="Archived sensitivity condition" value={budget} onChange={(value) => { setBudget(value); setGroup("all"); }}>
@@ -272,6 +282,14 @@ function Stability() {
       <Card title="Group counts">{summary.value ? <Table items={groups} columns={[
         ["group", "Group"], ["n", "Originals"], ["q1", "Q1"], ["median", "Median MAAD"], ["q3", "Q3"]]} /> : <State error={summary.error} />}</Card>
     </div>
+    {budget === "1" && pairCount > 0 && <Card title="Retrospective contrast at ε 1.00">
+      <Stats items={[
+        ["Crossing median MAAD", number(median(crossing), 6), `${crossing.length} original flows`],
+        ["Changed, still detected", number(median(retained), 6), `${retained.length} original flows`],
+        ["Cliff’s delta", number(delta), `${pairCount} descriptive comparisons`],
+      ]}/>
+      <p>The crossing group had lower rank similarity and higher top-20 overlap. The metrics capture different aspects of attribution change.</p>
+    </Card>}
     <Card title="Archived observation stability">{data.value ? <><Table
       items={data.value.rows.filter((row) => group === "all" || row.group === group)} columns={[
       ["test_row_index", "Test row"], ["attack_category", "Category"], ["group", "Group"], ["maad", "MAAD"],
@@ -358,7 +376,8 @@ function Methodology() {
   return <div className="grid">
     <Card title="Research scope"><p>Evasight examines how attribution methods explain network-flow intrusion classifiers.
       Expected-gradients SHAP and tabular LIME support different interpretations. Quality thresholds and evidence provenance
-      accompany the archived values.</p><Notice>This local research viewer does not execute inference, explainers or traffic experiments.</Notice></Card>
+      accompany the archived values.</p><Notice>Local execution uses qualified original records. Experimental explanation quality
+      and operational detector validation are separate research questions.</Notice></Card>
     <Card title="Authors and repository"><p>Sharath D T and Likhith</p><p>Manuscript status: working draft.</p>
       <a className="text-link" href="https://github.com/LIKITHSJ/evasight">Repository <ArrowRight size={14} /></a></Card>
     <Card title="Research documents"><ul className="links">
@@ -366,6 +385,118 @@ function Methodology() {
         ["reproducibility", "Reproducibility record"], ["readiness", "Application readiness"]].map(([id, title]) =>
         <li key={id}><a href={`/api/documents/${id}`}>{title} <ArrowRight size={15} /></a></li>)}</ul></Card>
   </div>;
+}
+
+function Prediction({ catalog }: { catalog: Catalog }) {
+  const capabilities = useEvidence<Capabilities>("/api/local/capabilities");
+  const [dataset, setDataset] = useState("cic2017");
+  const [model, setModel] = useState("cic2017-full-mlp");
+  const [q, setQ] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [selected, setSelected] = useState("");
+  const models = capabilities.value?.models.filter((item) => item.dataset === dataset) ?? [];
+  const activeModel = models.find((item) => item.id === model) ?? models[0];
+  const originals = useEvidence<{ rows: Original[]; total: number }>(
+    `/api/local/originals?q=${encodeURIComponent(q)}&offset=${offset}&limit=8`,
+  );
+  const jobs = useJob();
+  const result = jobs.job?.result;
+  const explanation = result?.explanation;
+  const record = originals.value?.rows.find((item) => String(item.position) === selected);
+  const methods = capabilities.value?.methods;
+  const items: [string, number][] = explanation?.weights?.map(
+    (weight, i): [string, number] => [explanation.features[i], weight],
+  ).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12) ?? [];
+  if (!capabilities.value) return <State error={capabilities.error} />;
+  function run(operation: Operation) {
+    if (activeModel && record) void jobs.submit(activeModel.id, record.position, operation);
+  }
+  return <>
+    <Notice>Local original-flow research. The dataset label and the model prediction are shown separately.
+      Experimental explanations carry per-result quality flags.</Notice>
+    <div className="grid">
+      <Card title="Model and original" aside={<Badge>Offline</Badge>}>
+        <div className="filters">
+          <Select label="Dataset" value={dataset} onChange={(value) => { setDataset(value); setModel(""); setSelected(""); }}>
+            {catalog.datasets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </Select>
+          <Select label="Model" value={activeModel?.id ?? ""} onChange={(value) => { setModel(value); setSelected(""); }}>
+            {models.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </Select>
+        </div>
+        {activeModel && <p><Badge warning={activeModel.state !== "qualified"}>{activeModel.state}</Badge> {activeModel.reason}</p>}
+        {activeModel?.state === "qualified" && <>
+          <label className="select search">Search qualified originals
+            <input type="search" value={q} maxLength={48} placeholder="Test position or category"
+              onChange={(event) => { setQ(event.target.value); setOffset(0); setSelected(""); }} /></label>
+          {originals.value ? <>
+            {originals.value.total ? <Select label="Original record" value={selected} onChange={setSelected}>
+              <option value="">Select a test position</option>
+              {originals.value.rows.map((item) => <option value={item.position} key={item.position}>
+                {item.position} · {item.category}</option>)}
+            </Select> : <p>No qualified records match the search.</p>}
+            <div className="pagination">
+              <button disabled={offset === 0} onClick={() => { setOffset(offset - 8); setSelected(""); }}>Previous</button>
+              <span>{originals.value.total} matches</span>
+              <button disabled={offset + 8 >= originals.value.total} onClick={() => { setOffset(offset + 8); setSelected(""); }}>Next</button>
+            </div>
+          </> : <State error={originals.error}/>}
+        </>}
+      </Card>
+      <Card title="Execute">
+        <div className="actions">
+          <button disabled={!record || jobs.busy || !enabled(methods?.predict)} onClick={() => run("predict")}>Generate prediction</button>
+          <button disabled={!record || jobs.busy || !enabled(methods?.shap)} onClick={() => run("shap")}>Request SHAP</button>
+          <button disabled={!record || jobs.busy || !enabled(methods?.lime)} onClick={() => run("lime")}>Request LIME</button>
+        </div>
+        <p>SHAP <Badge warning={methods?.shap !== "qualified"}>{methods?.shap ?? "disabled"}</Badge>{" "}
+          LIME <Badge warning={methods?.lime !== "qualified"}>{methods?.lime ?? "disabled"}</Badge></p>
+        <p className="muted">One guarded local job at a time, with a {capabilities.value.job_timeout_seconds}-second deadline.</p>
+        {jobs.busy && <div role="status" className="actions">
+          <span>{jobs.job?.status === "cancelling" ? "Cancelling worker…" : "Computing in a guarded worker…"}</span>
+          <button disabled={!jobs.active || jobs.job?.status === "cancelling"} onClick={() => void jobs.cancel()}>Cancel job</button>
+        </div>}
+        {jobs.error && <Notice>{jobs.error}</Notice>}
+        {jobs.job && ["cancelled", "failed", "timed-out"].includes(jobs.job.status) &&
+          <Notice>{jobs.job.detail ?? "Job cancelled."}</Notice>}
+      </Card>
+    </div>
+    {result && <Card title={`Prediction for test position ${result.original.position}`}
+      aside={<a className="button secondary" href={`/api/local/jobs/${jobs.job?.id}/report`} download>Export JSON report</a>}>
+      <Stats items={[
+        ["Model decision", result.prediction ? "Malicious" : "Benign", "Calibrated decision"],
+        ["Dataset reference", result.original.label ? "Malicious" : "Benign", result.original.category],
+        ["Raw probability", number(result.raw, 6), "Sigmoid of model logit"],
+        ["Calibrated probability", number(result.calibrated, 6), `Threshold ≥ ${number(result.threshold, 2)}`],
+      ]} />
+      <div className="grid">{([["Raw", result.raw], ["Calibrated", result.calibrated]] as const)
+        .map(([title, value]) => <div key={title}><p>{title} probability</p>
+          <meter aria-label={`${title} probability`} min={0} max={1} value={value}>{value}</meter></div>)}</div>
+      <details className="provenance"><summary>Model and input provenance</summary>
+        {Object.entries(result.provenance).map(([key, sha]) => <p key={key}>{key} SHA-256 <code>{sha}</code></p>)}
+        <p>Worker wall time {number(result.wall_seconds, 2)} s · peak {number(result.peak_working_set_bytes / 1024 ** 2, 1)} MiB</p>
+      </details>
+    </Card>}
+    {explanation && <Card title={`${explanation.method.toUpperCase()} explanation`}
+      aside={<Badge warning={!explanation.quality_pass || explanation.state !== "qualified"}>
+        {explanation.quality_pass ? "Within per-result thresholds" : "Unreliable · quality gate failed"}</Badge>}>
+      {explanation.state === "experimental" && <Notice>Experimental configuration. This setting did not qualify across the diagnostic cohort.</Notice>}
+      <p>Raw explained output {number(explanation.explained_probability, 6)} · seed {explanation.seed} ·
+        computation {number(explanation.compute_seconds, 3)} s</p>
+      {explanation.method === "shap" ? <p>Expected output {number(explanation.base_value, 6)} · completeness residual
+        {" "}{number(explanation.residual, 6)} · {explanation.setting} integration draws</p>
+        : <p>Fitted R² {number(explanation.fitted_r2)} · held-out R² {number(explanation.heldout_r2)} · anchor error
+          {" "}{number(explanation.anchor_error, 5)} · kernel multiplier {explanation.setting}</p>}
+      <Bars signed items={items} />
+      <Table items={items.map(([feature, weight]) => ({ feature, weight,
+        value: explanation.values[explanation.features.indexOf(feature)] }))} columns={[
+        ["feature", "Feature"], ["value", "Original value"], ["weight", "Signed weight"],
+      ]} />
+      <details className="provenance"><summary>Training reference</summary>
+        <p>{explanation.background.count} train-only rows · SHA-256 <code>{explanation.background.train_sha256}</code></p>
+      </details>
+    </Card>}
+  </>;
 }
 
 function App() {
@@ -376,6 +507,7 @@ function App() {
   if (catalog) {
     switch (page.path) {
       case "/": content = <Overview catalog={catalog} />; break;
+      case "/predict": content = <Prediction catalog={catalog} />; break;
       case "/datasets": content = <Datasets catalog={catalog} />; break;
       case "/performance": content = <PerformancePage catalog={catalog} />; break;
       case "/shap": content = <Explorer method="shap" />; break;

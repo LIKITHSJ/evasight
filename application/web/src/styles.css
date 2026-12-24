@@ -95,6 +95,10 @@ button:disabled { color: #89a0b7; opacity: .68; cursor: not-allowed; }
 .select-field { position: relative; }
 .select-field svg { position: absolute; right: 10px; top: 11px; pointer-events: none; }
 select { appearance: none; min-width: 130px; max-width: 100%; border: 1px solid #385269; border-radius: 6px; color: #e3edf9; background: #162435; padding: 8px 30px 8px 10px; }
+.search { display: grid; margin: 12px 0; max-width: 440px; }
+.search input { font: inherit; background: #162435; color: #e3edf9; border: 1px solid #385269; border-radius: 6px; padding: 9px; }
+meter { width: 100%; height: 19px; accent-color: var(--teal); }
+meter::-webkit-meter-optimum-value { background: var(--teal); }
 .table-wrap { overflow: auto; max-width: 100%; }
 table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
 td, th { padding: 10px 8px; border-bottom: 1px solid var(--line); }

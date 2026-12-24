@@ -25,3 +25,21 @@ applicable. Checksum failures produce 409, invalid query and enum values
 produce 422, and a missing frontend build produces 503 on a page route.
 Catalog metadata includes the states verified, missing and integrity-failed.
 There is no API that accepts an input file, path, network target, or model.
+
+## Local execution
+
+Historical evidence routes above remain GET-only. The following routes accept
+registered original positions and return local execution state.
+
+| Route | Result |
+| --- | --- |
+| GET /api/local/capabilities | Per-model and per-method availability and execution limits. |
+| GET /api/local/originals | Eligible position, category and label with search and pagination. |
+| POST /api/local/jobs | Submit a JSON object with model, position and operation. Returns 202. |
+| GET /api/local/jobs/{job_id} | Poll job state and retrieve results. |
+| DELETE /api/local/jobs/{job_id} | Request cancellation. |
+| GET /api/local/jobs/{job_id}/report | Download a completed job as JSON. |
+
+Use model ID `cic2017-full-mlp` and operation `predict`, `shap` or `lime`. Check the
+local OpenAPI schema for query parameters and response fields. SHAP and LIME
+results include experimental status and per-result quality measurements.

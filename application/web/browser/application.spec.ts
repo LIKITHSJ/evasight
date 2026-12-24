@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 
 const screens = [
   ["/", "Intrusion detection", "overview"],
+  ["/predict", "Prediction & explanations", "prediction"],
   ["/datasets", "Dataset explorer", "datasets"],
   ["/performance", "Model performance", "performance"],
   ["/shap", "SHAP explorer", "shap"],
@@ -27,6 +28,46 @@ test("render and capture all research pages without browser errors", async ({ pa
     await page.screenshot({ path: `test-results/screenshots/${name}.png`, fullPage: true });
   }
   expect(errors).toEqual([]);
+});
+
+test("guarded prediction, experimental explanation and cancellation", async ({ page, request }) => {
+  test.setTimeout(60000);
+  await page.goto("/predict");
+  await page.getByLabel("Dataset", { exact: true }).selectOption("unsw");
+  await expect(page.getByRole("button", { name: "Generate prediction" })).toBeDisabled();
+  await page.getByLabel("Dataset", { exact: true }).selectOption("cic2017");
+  const pool = await (await request.get("/api/local/originals")).json();
+  const original = pool.rows[0];
+  await page.getByRole("searchbox").fill(String(original.position));
+  await page.getByLabel("Original record").selectOption(String(original.position));
+  const responses = (operation: string) => page.waitForResponse((response) =>
+    response.url().endsWith("/api/local/jobs") && response.request().method() === "POST"
+    && response.request().postDataJSON().operation === operation);
+  const prediction = responses("predict");
+  await page.getByRole("button", { name: "Generate prediction" }).click();
+  const accepted = await prediction;
+  expect(accepted.status()).toBe(202);
+  const initial = await accepted.json();
+  await expect(page.getByRole("heading", { name: `Prediction for test position ${original.position}` })).toBeVisible({ timeout: 30000 });
+  const result = await (await request.get(`/api/local/jobs/${initial.id}`)).json();
+  const reference = await (await request.get(`/api/predictions?offset=${original.position}&limit=1`)).json();
+  expect(result.result.raw).toBeCloseTo(reference.rows[0].raw, 6);
+  expect(result.result.calibrated).toBeCloseTo(reference.rows[0].calibrated, 6);
+  expect(await page.getByRole("meter", { name: "Calibrated probability" }).getAttribute("value"))
+    .toBe(String(result.result.calibrated));
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export JSON report" }).click();
+  expect((await download).suggestedFilename()).toContain(initial.id);
+  await page.getByRole("button", { name: "Request LIME" }).click();
+  await expect(page.getByRole("heading", { name: "LIME explanation" })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText("Unreliable · quality gate failed")).toBeVisible();
+  await page.screenshot({ path: "test-results/screenshots/prediction-lime.png", fullPage: true });
+  await page.getByRole("button", { name: "Request SHAP" }).click();
+  await expect(page.getByRole("heading", { name: "SHAP explanation" })).toBeVisible({ timeout: 30000 });
+  await page.screenshot({ path: "test-results/screenshots/prediction-shap.png", fullPage: true });
+  await page.getByRole("button", { name: "Request SHAP" }).click();
+  await page.getByRole("button", { name: "Cancel job" }).click();
+  await expect(page.getByText("Job cancelled.")).toBeVisible({ timeout: 30000 });
 });
 
 test("values, filters, pagination and CSV export agree with the API", async ({ page, request }) => {

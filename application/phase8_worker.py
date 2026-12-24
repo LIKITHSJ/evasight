@@ -1,0 +1,278 @@
+"""Fixed-schema numerical worker. Started behind the Phase 8 resource guard."""
+
+import ctypes
+import importlib.metadata
+import json
+import os
+import sys
+from time import perf_counter
+
+from .phase8_model import INPUTS, PARITY_ATOL, ROOT, THRESHOLD, Bundle, rows, trusted
+
+SETTINGS = {"shap": (1024, 4096), "lime": (1.0, 0.5)}
+SEEDS = (42, 43, 42)
+RELEASE = ROOT / "application/phase8_qualification.json"
+
+
+def background(bundle):
+    import numpy as np
+
+    ids = np.random.default_rng(81802).choice(4096, 128, replace=False).tolist()
+    return bundle.scale(rows("train", ids, bundle.features)), ids
+
+
+def explanation(method, setting, seed, bundle, reference, observation):
+    import numpy as np
+
+    started = perf_counter()
+    probability = float(bundle.predict(observation[None, :])[0])
+    result = {"seed": seed, "setting": setting, "explained_probability": probability}
+    if method == "shap":
+        import shap
+        import torch
+
+        if shap.__version__ != "0.51.0":
+            raise ValueError("SHAP version differs from the qualification build")
+
+        class Probability(torch.nn.Module):
+            def __init__(self, model):
+                super().__init__()
+                self.model = model
+
+            def forward(self, data):
+                return torch.sigmoid(self.model(data)).reshape(-1, 1)
+
+        model = Probability(bundle.model).eval()
+        explainer = shap.GradientExplainer(model, torch.from_numpy(reference), batch_size=64)
+        weights = np.asarray(explainer.shap_values(
+            torch.from_numpy(observation[None, :]), nsamples=setting, rseed=seed,
+        ))
+        if weights.shape != (1, observation.size, 1):
+            raise ValueError("Unexpected SHAP output shape")
+        weights = weights[0, :, 0]
+        expected = float(bundle.predict(reference).mean())
+        residual = probability - expected - float(weights.sum())
+        result.update(base_value=expected, residual=residual, quality_pass=abs(residual) <= 0.02)
+    else:
+        from lime.lime_tabular import LimeTabularExplainer
+        from sklearn.linear_model import Ridge
+        from sklearn.metrics import r2_score
+
+        if importlib.metadata.version("lime") != "0.2.0.1":
+            raise ValueError("LIME version differs from the qualification build")
+
+        def neighborhood(random_seed):
+            evaluator = LimeTabularExplainer(
+                reference, discretize_continuous=False, feature_selection="none",
+                kernel_width=0.75 * np.sqrt(observation.size) * setting, random_state=random_seed,
+            )
+            design, samples = evaluator._LimeTabularExplainer__data_inverse(observation, 1024)
+            scaled = (design - evaluator.scaler.mean_) / evaluator.scaler.scale_
+            weight = evaluator.base.kernel_fn(np.linalg.norm(scaled - scaled[0], axis=1))
+            return scaled, bundle.predict(samples), weight
+
+        x, y, w = neighborhood(seed)
+        hold, output, test_weights = neighborhood(seed + 10000)
+        fit = Ridge(alpha=1).fit(x, y, sample_weight=w)
+        hold, output, test_weights = hold[1:], output[1:], test_weights[1:]
+        variance = np.average(
+            (output - np.average(output, weights=test_weights)) ** 2, weights=test_weights,
+        )
+        heldout = (
+            float(r2_score(output, fit.predict(hold), sample_weight=test_weights))
+            if variance > 1e-12 else None
+        )
+        anchor = abs(float(fit.predict(x[:1])[0]) - probability)
+        weights = fit.coef_
+        result.update(
+            fitted_r2=float(fit.score(x, y, sample_weight=w)), heldout_r2=heldout, anchor_error=anchor,
+            quality_pass=heldout is not None and heldout >= 0.5 and anchor <= 0.05,
+        )
+    if not np.isfinite(weights).all() or not weights.any():
+        result["quality_pass"] = False
+        result["weights"] = None
+    else:
+        result["weights"] = weights.tolist()
+    result["compute_seconds"] = perf_counter() - started
+    return result
+
+
+def summarize(attempts, method):
+    import numpy as np
+    from scipy.stats import spearmanr
+
+    unique = [entry for case in attempts for entry in case[:2]]
+    replay, rank, overlaps = [], [], []
+    for case in attempts:
+        if any(entry["weights"] is None for entry in case):
+            continue
+        a, b, *rest = [np.abs(entry["weights"]) for entry in case]
+        if rest:
+            replay.append(float(np.max(np.abs(
+                np.asarray(case[0]["weights"]) - np.asarray(case[2]["weights"]),
+            ))))
+        if np.ptp(a) and np.ptp(b):
+            rank.append(float(spearmanr(a, b).statistic))
+        x, y = (set(np.argsort(-v, kind="stable")[:10]) for v in (a, b))
+        overlaps.append(len(x & y) / len(x | y))
+    key = "residual" if method == "shap" else "heldout_r2"
+    quality_values = [abs(e[key]) if method == "shap" else e[key] for e in unique if e[key] is not None]
+    summary = {
+        "calls": sum(map(len, attempts)), "distinct_calls": len(unique),
+        "passes": sum(e["quality_pass"] for e in unique),
+        "numeric_failures": sum(e["weights"] is None or e[key] is None for e in unique),
+        "median_quality_metric": float(np.median(quality_values)) if quality_values else None,
+        "median_rank": float(np.median(rank)) if rank else None,
+        "median_top10_overlap": float(np.median(overlaps)) if overlaps else None,
+        "max_replay_error": max(replay, default=None),
+        "compute_seconds": sum(e["compute_seconds"] for case in attempts for e in case),
+    }
+    if method == "lime":
+        for key in ("anchor_error", "fitted_r2"):
+            summary[f"median_{key}"] = float(np.median([e[key] for e in unique]))
+    else:
+        summary["maximum_absolute_residual"] = max(quality_values, default=None)
+    return summary
+
+
+def qualify(bundle):
+    import numpy as np
+    import pyarrow.parquet as pq
+
+    rng = np.random.default_rng(81801)
+    excluded = json.loads(trusted("ledger").read_text())["conservative_exclusion_ids"]
+    with np.load(trusted("reference"), allow_pickle=False) as saved:
+        ids = [
+            sorted(rng.choice(np.setdiff1d(np.flatnonzero(saved["labels"] == label), excluded),
+                              size=16, replace=False).tolist())
+            for label in (0, 1)
+        ]
+        positions = ids[0] + ids[1]
+        frame = rows("test", positions, [*bundle.features, "label", "attack_cat"])
+        if not np.array_equal(frame.label, saved["labels"][positions]) or not np.array_equal(
+            frame.attack_cat, saved["attack_categories"][positions],
+        ):
+            raise ValueError("Reference identity alignment failed")
+        raw, calibrated = bundle.scores(frame)
+        parity = {}
+        for name, actual in (("raw", raw), ("calibrated", calibrated)):
+            reference = saved[f"{name}_probabilities"][positions]
+            discrepancy = np.abs(actual - reference)
+            parity[name] = {
+                "maximum_delta": float(discrepancy.max()), "median_delta": float(np.median(discrepancy)),
+                "threshold_agreement": int(np.count_nonzero((actual >= THRESHOLD) == (reference >= THRESHOLD))),
+            }
+            if discrepancy.max() > PARITY_ATOL or parity[name]["threshold_agreement"] != len(positions):
+                raise ValueError("Frozen numerical parity gate failed")
+    prior = json.loads(trusted("prior-adaptive").read_text())["validation_ids"]
+    prior += json.loads(trusted("prior-final").read_text())["methods"]["shap"]["registry"]["development_ids"]
+    labels = pq.read_table(trusted("val"), columns=["label"]).column(0).to_numpy()
+    dev_ids = [
+        pos for label in (0, 1) for pos in rng.choice(
+            np.setdiff1d(np.flatnonzero(labels == label), prior), size=2, replace=False,
+        ).tolist()
+    ]
+    dev = bundle.scale(rows("val", dev_ids, bundle.features))
+    qualification_ids = ids[0][:3] + ids[1][:3]
+    hold = bundle.scale(frame.loc[qualification_ids])
+    training, background_ids = background(bundle)
+    methods = {}
+    for method, settings in SETTINGS.items():
+        development = []
+        for setting in settings:
+            attempts = [[explanation(method, setting, seed, bundle, training, row)
+                         for seed in SEEDS[:2]] for row in dev]
+            development.append({"setting": setting, **summarize(attempts, method)})
+
+        def rank(item, method=method, settings=settings):
+            metric = item["median_quality_metric"]
+            oriented = (metric if method == "lime" else -metric) if metric is not None else -np.inf
+            return item["passes"], oriented, -settings.index(item["setting"])
+
+        setting = max(development, key=rank)["setting"]
+        attempts = [[explanation(method, setting, seed, bundle, training, row) for seed in SEEDS]
+                    for row in hold]
+        final = summarize(attempts, method)
+        accepted = (
+            final["passes"] == 12 and final["max_replay_error"] is not None
+            and final["max_replay_error"] <= 1e-7 and final["median_rank"] is not None
+            and final["median_rank"] >= 0.8
+        )
+        methods[method] = {
+            "setting": setting, "development": development, "qualification": final,
+            "state": "qualified" if accepted else ("experimental" if final["numeric_failures"] == 0 else "disabled"),
+        }
+    return {
+        "parity": parity, "threshold": THRESHOLD, "tolerance": PARITY_ATOL,
+        "features": bundle.features, "background_ids": background_ids,
+        "observations": [
+            {"position": pos, "label": int(frame.loc[pos, "label"]), "category": str(frame.loc[pos, "attack_cat"])}
+            for pos in positions
+        ],
+        "development_ids": dev_ids, "qualification_ids": qualification_ids, "methods": methods,
+        "inputs": {key: value[1] for key, value in INPUTS.items()},
+        "packages": {name: importlib.metadata.version(name) for name in
+                     ("torch", "numpy", "pandas", "pyarrow", "scikit-learn", "shap", "lime")},
+    }
+
+
+def interactive(operation, position, bundle):
+    release = json.loads(RELEASE.read_text(encoding="utf-8"))
+    original = next((row for row in release["observations"] if row["position"] == position), None)
+    if original is None:
+        raise ValueError("Original is outside the qualified registry")
+    frame = rows("test", [position], [*bundle.features, "label", "attack_cat"])
+    if int(frame.label.iloc[0]) != original["label"] or frame.attack_cat.iloc[0] != original["category"]:
+        raise ValueError("Original identity differs from qualification")
+    raw, calibrated = bundle.scores(frame)
+    result = {
+        "original": original, "raw": float(raw[0]), "calibrated": float(calibrated[0]),
+        "threshold": THRESHOLD, "prediction": int(calibrated[0] >= THRESHOLD),
+        "provenance": {key: INPUTS[key][1] for key in ("model", "scaler", "test")},
+    }
+    if operation != "predict":
+        method = release["methods"][operation]
+        if method["state"] not in {"qualified", "experimental"}:
+            raise ValueError("Explanation is not enabled")
+        reference, ids = background(bundle)
+        if ids != release["background_ids"]:
+            raise ValueError("Background differs from qualification")
+        description = explanation(operation, method["setting"], 42, bundle, reference, bundle.scale(frame)[0])
+        description.update(
+            method=operation, state=method["state"], features=bundle.features,
+            values=[float(frame.iloc[0][key]) for key in bundle.features],
+            background={"count": len(ids), "train_sha256": INPUTS["train"][1]},
+        )
+        result["explanation"] = description
+    return result
+
+
+def main():
+    for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        os.environ[key] = "2"
+    request = json.loads(sys.stdin.readline(4096))
+    operation = request["operation"]
+    if operation not in {"qualification", "predict", "shap", "lime"}:
+        raise ValueError("Unexpected operation")
+    bundle = Bundle()
+    result = qualify(bundle) if operation == "qualification" else interactive(
+        operation, request["position"], bundle,
+    )
+    from ctypes import wintypes
+
+    from scripts.run_phase6_guarded_diagnostics import ProcessMemory
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    counters = ProcessMemory()
+    counters.size = ctypes.sizeof(counters)
+    if not ctypes.WinDLL("psapi").GetProcessMemoryInfo(
+        wintypes.HANDLE(kernel.GetCurrentProcess()), ctypes.byref(counters), counters.size,
+    ):
+        raise OSError("Could not read worker memory")
+    result["worker_peak_bytes"] = counters.peak_working_set
+    print(json.dumps(result, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
