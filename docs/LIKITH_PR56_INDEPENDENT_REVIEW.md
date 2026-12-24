@@ -1,4 +1,4 @@
-﻿# Independent review of Likhith's PR #56
+# Independent review of Likhith's PR #56
 
 **Checkpoint:** 2026-12-24 (Asia/Kolkata) Â· **Repository:** `LIKITHSJ/evasight` Â· **PR:** [#56](https://github.com/LIKITHSJ/evasight/pull/56)
 **Merge:** `ef6501f5f92e0160ecdeec669b16a687f9960433` Â· **Current main:** same SHA.
@@ -134,4 +134,3 @@ PR #56 does not affect the qualified localhost boundary. Phase 10B SHAP and 10C 
 8. Can all new related-work sources be checked in full before manuscript submission?
 
 **Disposition:** retain PR #56 as useful exploratory research, preserve Likhith's attribution, request its reproducibility evidence, and leave Phase 10D scientific acceptance open.
-

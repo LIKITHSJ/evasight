@@ -1,4 +1,4 @@
-﻿# Post-PR #56 integration plan
+# Post-PR #56 integration plan
 
 **Status:** comparison only; no branch integrated, rebased, pushed or retargeted.
 **Current main:** `ef6501f5f92e0160ecdeec669b16a687f9960433`.
@@ -61,5 +61,3 @@ An alternative is to merge current main into the earliest open Phase 5 head. Tha
 ## Recommended next task
 
 Before integration or manuscript promotion, ask Likhith for a compact, checksum-verifiable PR #56 evidence packet: exact model/preprocessor/calibrator references, split hashes, run configs, all summary JSON and table-generation code. Jointly resolve raw-margin versus calibrated-score terminology. Retain exploratory claims until then. After review, integrate the existing PR stack sequentially under explicit authorization; Phase 10D remains scientifically open and Phase 10E unstarted.
-
-
