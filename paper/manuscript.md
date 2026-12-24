@@ -1,34 +1,32 @@
-# Do Explanations of a Network Intrusion Detector Remain Stable Under Realistic Evasion?
+# Do Explanations of a Network Intrusion Detector Remain Stable Under Constrained Flow-Feature Evasion?
 
-**Working manuscript — evidence status: preliminary; not submission-ready**
+**Working research draft — exploratory evidence, pre-submission**
 
 Project: Evasight
-Repository revision inspected: `1b31bd1` (`HEAD`; working tree also contains staged and
-unstaged model/test changes). Experiment artifacts do not record a source revision.
+Phase 4R checkpoint: `2d6515e9d09822ddf0b4d5f9980c260a2cfa5b76`. The Phase 5 analysis
+is complete. Independent review accepted the supplied analytical evidence as retrospective
+and exploratory. This evidence review is distinct from the local regression run, original
+SHAP computation, and source-data capture audit.
 
 ## 1. Abstract
 
-Network intrusion detectors operate on flow summaries that constrain which feature
-perturbations an attacker can realize. This work asks whether changes in SHAP and LIME
-explanations under packet-level, validity-constrained perturbations provide information about
-evasion beyond changes in the detector's score. The Evasight project uses improved
-CIC-IDS2017 and CSE-CIC-IDS2018 data and the official UNSW-NB15 train/test release; it
-implements packet padding and timing transformations, XGBoost baselines and an MLP baseline.
-The current evidence includes prior XGBoost and attack reports, completed full
-CIC-IDS2017 and CSE-CIC-IDS2018 MLP baselines, full-model CIC-IDS2017 SHAP/LIME
-exploration, controlled SHAP convergence and background-sensitivity audits, a corrected
-conservative-sensitivity pilot, and a newly reconstructed paired-SHAP experiment on its
-24-observation cohort. The corrected pilot crossed the 0.5 threshold for 4 of 24
-observations at epsilon 1.0. Both completed MLP baselines are detection baselines, not
-robustness studies, and stronger independent reproducibility remains incomplete. No
-experiment establishes that explanation instability detects evasion. Inferential
-comparisons, predictive evaluation, LIME comparison, the UNSW-NB15 MLP baseline and larger
-cohorts remain future work.
+This study examines whether explanations of flow-based intrusion detectors remain stable under
+constrained flow-feature transformations. Previously reported historical experiments are
+distinct from a corrected conservative sensitivity experiment on an improved CIC-IDS2017
+multilayer perceptron (MLP). We retrospectively analyzed paired SHAP explanations for 24
+initially detected malicious flows. At the largest budget, the median of the per-flow mean
+absolute attribution differences
+was 0.019207 among four flows that crossed the calibrated detection threshold and 0.002987
+among seven changed flows that remained detected. The descriptive separation persisted across
+matched explanation seeds and after omitting individual observations. Capture day, attack
+category, and clean calibrated score margin differed between the groups, preventing attribution
+of the separation specifically to evasion. The study has yet to evaluate incremental detection
+value beyond scores or compare paired LIME explanations on the corrected cohort.
 
 ## 2. Keywords
 
-Network intrusion detection; adversarial evasion; explainable machine learning; SHAP; LIME;
-problem-space attacks; dataset quality; calibration.
+Network intrusion detection, adversarial evasion, explainable machine learning, SHAP,
+flow-feature transformations, dataset quality, calibration.
 
 ## 3. Introduction
 
@@ -37,18 +35,25 @@ statistics computed by flow meters. Explanations are increasingly used to help a
 inspect such predictions, but it is not established whether the explanations remain useful
 when an attacker changes traffic while preserving the attack's function.
 
-Evasight studies a specific question: can changes in SHAP and LIME explanations provide
-additional evidence of evasion beyond what the classifier's prediction score reveals? The
-study changes attacker-controlled packets and recomputes affected flow features rather than
-editing an arbitrary feature vector. The goal is to test this hypothesis, not to assume that
-explanation instability detects attacks.
+Evasight asks whether explanation changes under constrained aggregate flow-feature
+transformations can add evidence beyond movement in a detector's score. Padding and delay
+motivate the flow-feature transformations. The research uses stored flow summaries.
 
-This draft records the current project design, available evidence and provenance gaps.
-Results are separated into project-reported historical baselines, smoke-test observations,
-the completed CIC-IDS2017 MLP baseline and its full-model explanation/pilot experiments.
-The experiment ledger in
-`experimental_results.md` is the detailed record; the completed MLP baseline does not
-constitute a robustness result or independent reproduction.
+The completed contributions are:
+
+1. Documented intrusion-detection and explanation pipelines with recorded splits,
+   calibration, configuration, and reproducibility evidence where available.
+2. Explicit execution modes for historical experiments and corrected conservative
+   flow-feature sensitivity analysis.
+3. Paired SHAP explanations with a fixed background and matched explanation seeds.
+4. An observation-level exploratory analysis of explanation instability, including
+   unchanged controls and within-pilot sensitivity checks.
+5. A reproducible interim-record linkage audit that identified group differences in source
+   capture day, attack category, and clean calibrated score margin.
+
+The experiment ledger preserves the provenance of historical baselines, smoke tests,
+completed MLP baselines, the corrected Phase 4 pilot, and its Phase 5 analysis.
+Prospective validation and the paired LIME comparison remain future objectives.
 
 ## 4. Motivation and Problem Statement
 
@@ -59,16 +64,16 @@ evasion signal must therefore be evaluated against prediction-score changes and 
 non-adversarial variability, not merely by showing that an attribution vector changes after
 an attack.
 
-The problem is to determine whether explanation changes associated with valid, attacker-made
-traffic transformations distinguish evasion from appropriate comparison cases, and whether
+The problem is to determine whether explanation changes associated with constrained aggregate
+flow-feature transformations distinguish evasion from appropriate comparison cases, and whether
 they add information after the model score and score change are already known.
 
 ## 5. Research Objectives and Hypotheses
 
 The primary research question is:
 
-> Can instability in SHAP and LIME explanations under realistic attacker-controlled
-> perturbations provide additional evidence of adversarial evasion in NIDS beyond the
+> Can instability in SHAP and LIME explanations under constrained flow-feature
+> transformations provide additional evidence of adversarial evasion in NIDS beyond the
 > detector's prediction score alone?
 
 The hypotheses are to be tested, not presumed:
@@ -82,8 +87,9 @@ The hypotheses are to be tested, not presumed:
 - **H4 — evasion specificity:** explanation changes distinguish adversarially perturbed flows
   from clean versions of the same flows and from suitable score-matched controls.
 
-No hypothesis is supported by the current small-sample explanation experiment. Evaluation
-protocols, controls and statistical analysis are outstanding.
+Phase 5 addresses the descriptive association in the selected pilot. H1–H4 remain open
+because the analysis did not control for score and capture differences or evaluate held-out
+predictive performance.
 
 ## 6. Related Work
 
@@ -111,40 +117,38 @@ requiring verification. This manuscript makes no priority or novelty claim.
 
 Let a flow be represented by \(x \in \mathcal{X}\), with binary label \(y\in\{0,1\}\) and
 detector attack score \(s(x)\). The operating threshold used in the project is
-\(\tau=0.5\). An attack transformation \(T_\theta\) is parameterized by padding and delay
-choices \(\theta\), and is admissible only when its resulting traffic and recomputed
-features satisfy the dataset-specific validity constraints.
+\(\tau=0.5\). The historical transformation \(T_\theta\) models the effects of padding and delay choices
+\(\theta\) on aggregate flow features under dataset-specific validity constraints.
 
 For the implemented XGBoost attack, \(s\) is the isotonic-calibrated attack probability
 returned by the attack runner. An evasion event is
 \[
 E(x,T_\theta)=\mathbb{1}\{y=1,\ s(x)\geq\tau,\ s(T_\theta(x))<\tau\}.
 \]
-The primary implemented attacker can query the attack score. It does not use model
-parameters or gradients, and it has more information than a label-only attacker. It controls
-only its own forward/source packets and does not poison training data. The assumed
+The historical threat model assumes score-query access. The implemented search uses scores
+without reading model parameters or gradients. The threat model limits the attacker to its own
+forward or source packets at test time. The assumed
 availability of score queries must be justified for any deployment interpretation.
 
 The corrected Phase 4 sensitivity run applied the explicitly gated
 `conservative_sensitivity` search mode to the CIC-IDS2017 MLP with isotonic-calibrated
 evasion scores. It permits documented padding-related changes (including the stated
-`flow_bytes_s` policy), preserves temporal and Category B/C features, recomputes derived
-features, and requires the 13 applicable CIC-IDS2017 validity rules and physical limits to
-pass. This sensitivity policy is not primary attack approval. The transformations are
-aggregate flow-feature changes, not empirically executed packet traffic.
+`flow_bytes_s` policy), applies the documented derived-feature policy, preserves temporal features and Category B/C
+features under that policy, and checks 13 applicable CIC-IDS2017 validity rules and
+aggregate physical constraints. No primary attack operator has been approved. These checks
+leave packet-level feasibility unverified.
 
 For an explanation method \(g\), let \(g(x)\) denote that method's explanation of the
 prediction. The study considers the relation between \(E\), score change
 \(\Delta_s=|s(T_\theta(x))-s(x)|\), and method-specific explanation change
-\(\Delta_g=d_g(g(T_\theta(x)),g(x))\). The choice and normalization of \(d_g\) are
-experimental decisions, not established results. See `03_threat_model.md`.
+\(\Delta_g=d_g(g(T_\theta(x)),g(x))\). Section 13 defines the Phase 5 measurements. See `03_threat_model.md`.
 
 ## 8. Dataset Description and Preprocessing
 
 The datasets are improved CIC-IDS2017, improved CSE-CIC-IDS2018 and UNSW-NB15. Current
 processed partitions contain 1,270,642/267,435/274,132, 5,607,932/1,167,746/1,210,959
-and 85,649/14,981/52,640 train/validation/test rows, respectively. The baseline feature
-sets contain 79, 79 and 42 features. `label` is the binary target; attack-category and split
+and 85,649/14,981/52,640 train/validation/test rows, respectively. The CIC baselines use 79 inputs. The UNSW-NB15 controllability schema has 42 features, and
+the later historical three-seed XGBoost results use 40 model inputs. `label` is the binary target; attack-category and split
 metadata are excluded from model inputs.
 
 The CIC splits are class-wise time blocks with duplicate/conflicting-label handling and
@@ -225,29 +229,39 @@ aggregation across a sample is not interpreted as causal feature importance.
 
 ## 12. Adversarial Perturbation Methodology
 
-The attack acts in the packet/problem space through payload padding and inter-packet delay
-on attacker-controlled packets. Each action is bounded relative to flow-specific quantities;
-derived flow features are recomputed where supported by validation evidence. Flow-meter
-timeouts and protocol-specific packet constraints are enforced. The attack searches a grid
-over padding and delay and carries forward the best valid result as budgets increase.
+The historical implementation transforms aggregate flow features using rules motivated by
+payload padding and inter-packet delay. The grid carries forward the best valid result from
+smaller budgets. Some derived features use approximations or preserve residuals, and some
+flows remain unchanged when a valid candidate cannot be constructed.
 
-Some feature formulas are approximate or have unexplained residuals, and some flows are
-left unchanged when a valid transformation cannot be constructed. These restrictions and
-assumptions are detailed in `05_attack.md`; they limit the claim to the implemented
-transformations and flow-summary data.
+The default `blocked` mode rejects execution through the attack runner. The `historical`
+mode preserves the legacy experiment path. The explicitly selected `conservative_sensitivity`
+mode uses a narrower padding-related policy for the corrected CIC-IDS2017 pilot. See
+[the transformation methodology](05_attack.md) for the scope and constraints.
 
 ## 13. Explanation Stability Metrics
 
-No explanation-stability metric has yet been validated for the full Evasight evaluation.
-Candidate measurements include paired attribution-vector cosine similarity, Spearman
-correlation of feature rankings, top-\(k\) overlap, sign consistency, attribution-magnitude
-change and repeated-run variance. LIME rule weights require a separately defined comparison
-because rule sets may differ between explanations. These are planned analyses, not reported
-results.
+Let \(c_j\) and \(a_j\) be the signed clean and transformed SHAP attributions for feature
+\(j\), each averaged across the ten matched explanation seeds. The primary metric is the mean
+absolute attribution difference (MAAD), measured in raw-probability attribution units:
 
-Prediction-score changes must be reported separately from explanation changes. Any
-evasion classifier using explanation metrics must be compared with a score-only model and
-evaluated with score-matched controls, clean/adversarial pairs and held-out data.
+\[
+\mathrm{MAAD}=\frac{1}{79}\sum_{j=1}^{79}|a_j-c_j|.
+\]
+
+Absolute L1 distance is the sum in the numerator and equals \(79\,\mathrm{MAAD}\), so it
+provides no independent corroboration. Relative L1 divides that sum by
+\(\max(\sum_j |c_j|,10^{-12})\). Absolute-attribution Spearman correlates the ranks of
+\((|c_j|)\) and \((|a_j|)\) with average ranks for ties. Constant vectors yield an undefined
+correlation. Top-20 Jaccard is the intersection size divided by the union size of the two
+sets of 20 largest absolute attributions in the archived feature order and implementation.
+No denominator floors, undefined Spearman values, or top-20 cutoff ties occurred in the
+saved cohort.
+
+Median difference is the threshold-crossing group median minus the changed-but-detected
+group median. Cliff's delta is the number of cross-group pairs with a larger value for
+the crossing flow minus the number with a smaller value, divided by all cross-group pairs.
+Ties contribute zero to the numerator. Higher Spearman and Jaccard indicate greater similarity.
 
 ## 14. Experimental Setup
 
@@ -279,6 +293,22 @@ the inspected system interpreter's scikit-learn 1.4.2 emitted version warnings. 
 SHAP MAPLE-import workaround was also reported. Full execution details and limitations are
 in `reproducibility.md`.
 
+### Phase 5 retrospective paired analysis
+
+The source was the improved CIC-IDS2017 test partition of 274,132 flows and the 79-input
+MLP. The selected pilot contained 24 initially detected malicious flows, two from each
+of 12 categories. The four cumulative budgets were 0.10, 0.25, 0.50, and 1.00.
+GradientExplainer used a fixed background of 512 observations and 100,000 integration
+samples per run, with matched seeds 42–51. SHAP decomposed raw MLP probability.
+A threshold crossing required an isotonic-calibrated score below 0.5 after transformation.
+
+The observational unit is the flow. The budgets repeat conditions on the same flows, and
+the matched seeds repeat the explanation calculation. The retrospective primary comparison
+at epsilon 1.00 used four crossing and seven changed-but-detected observations. The
+13 unchanged observations were consistency controls. The budget and MAAD were selected
+after the pilot outcomes were known. The analysis used no significance tests, p-values,
+or population confidence intervals.
+
 ## 15. Experimental Results
 
 The historical project status reports calibrated XGBoost AUCs of 0.9988, 1.0000 and 0.9661
@@ -296,7 +326,9 @@ documentation update.
 The MLP smoke checkpoint reports raw/calibrated ROC-AUC of 0.9703/0.9755,
 Brier score 0.0891/0.0374 and ECE 0.2340/0.0204 on its stratified 5,000-row sample test.
 The completed full CIC-IDS2017 MLP baseline selected epoch 13 (best validation BCE
-0.08116819488130779) and stopped at epoch 18. Its exact raw/calibrated test metrics are:
+0.08116819488130779) and stopped at epoch 18. Table I reports its test metrics.
+
+**Table I. Full CIC-IDS2017 MLP test metrics.**
 
 | Metric | Raw | Isotonic calibrated |
 |---|---:|---:|
@@ -319,7 +351,9 @@ ECE from 0.0024555096 to 0.0077651668. ROC-AUC and PR-AUC also decreased slightl
 
 The completed full CSE-CIC-IDS2018 Improved MLP baseline selected epoch 34 (best validation
 BCE 0.0017749854158630768) and stopped at epoch 39. Its raw and isotonic-calibrated test
-results are:
+results appear in Table II.
+
+**Table II. Full CSE-CIC-IDS2018 Improved MLP test metrics.**
 
 | Metric | Raw | Isotonic calibrated |
 |---|---:|---:|
@@ -387,7 +421,7 @@ that explanation instability detects evasion.
 
 A separate paired-SHAP computation was reconstructed and documented for the same cohort,
 using raw MLP probability as the explained output and calibrated probability for evasion
-scoring. It used 10 independent seeds and 100,000 integration samples per seed. Mean
+scoring. It used ten matched explanation seeds and 100,000 integration samples per run. Mean
 absolute ensemble completeness residuals ranged from 0.001931 to 0.002361 across the five
 conditions. These are completeness diagnostics; no evaded-versus-non-evaded hypothesis test
 or predictive utility evaluation has yet been completed. The run is not claimed to exactly
@@ -400,6 +434,51 @@ were not fully controlled. A later CIC-IDS2017 development analysis reports that
 tracked attack-likeness rather than evasion specificity. Neither result establishes the
 research hypothesis.
 
+### Phase 5 exploratory statistical analysis
+
+Table III describes group membership across budgets. Table IV and Fig. 1 summarize the
+retrospective comparison at epsilon 1.00. Independent review accepted the supplied numerical
+contrasts and their exploratory interpretation.
+
+**Table III. Phase 5 pilot counts by budget.**
+
+| Epsilon | Unchanged | Changed but detected | Crossed |
+|---|---:|---:|---:|
+| 0.10 | 24 | 0 | 0 |
+| 0.25 | 22 | 2 | 0 |
+| 0.50 | 21 | 1 | 2 |
+| 1.00 | 13 | 7 | 4 |
+
+**Table IV. Phase 5 descriptive comparisons at epsilon 1.00. Differences and Cliff's delta use crossed minus changed but detected.**
+
+| Metric | Crossed median | Changed, detected median | Median difference | Cliff's delta |
+|---|---:|---:|---:|---:|
+| MAAD | 0.019207 | 0.002987 | +0.016220 | +1.000 |
+| Absolute L1 | 1.517322 | 0.235939 | +1.281383 | +1.000 |
+| Relative L1 | 0.497472 | 0.215613 | +0.281860 | +0.643 |
+| Absolute-attribution Spearman | 0.894439 | 0.967821 | -0.073383 | -1.000 |
+| Top-20 Jaccard | 0.818182 | 0.739130 | +0.079051 | +0.536 |
+
+Each of the four threshold-crossing observations had higher MAAD than each of the seven
+changed-but-detected observations, yielding 28 ordered comparisons and no ties. Those
+comparisons involve 11 observational units. The observed ranges were 0.002469–0.011459 for changed-but-detected flows and
+0.014599–0.022893 for crossing flows. The crossing-group median was approximately 6.43
+times as large within this cohort.
+
+![Individual MAAD by group at epsilon 1.00](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/02_primary_maad.png)
+
+**Fig. 1.** Individual MAAD at epsilon 1.00 in raw-probability attribution units. The
+13 unchanged flows are controls. The primary contrast uses seven changed-but-detected
+flows and four crossing flows.
+
+All ten matched-seed contrasts retained Cliff's delta of +1.000. Median differences ranged
+from +0.016125 to +0.016368. All eleven leave-one-observation-out contrasts also retained
+delta +1.000. Omitting crossing observations individually gave median differences of
++0.012595 to +0.019845. Omitting changed-but-detected observations gave +0.016150 to
++0.016403. Unchanged-flow MAAD was zero at every budget. At epsilon 0.10 the
+whole condition reused the clean explanations. These observed diagnostic ranges describe
+sensitivity to the chosen seed or omitted flow within the pilot.
+
 ## 16. Ablation Studies
 
 Pending: remove or control for the initial-window shortcut; compare stale/inconsistent
@@ -408,6 +487,53 @@ score-only versus score-plus-explanation detectors; and test explainer randomnes
 background/sample-size sensitivity. No ablation result is claimed here.
 
 ## 17. Discussion
+
+### Capture, category, and clean score margin
+
+The provenance audit matched all 24 pilot flows to unique interim records using exact
+agreement on 83 processed features, label, and category. Capture day comes from the interim
+record's source field. The interim and sidecar source sequences agree, but no independent
+within-source row key verifies exact timestamp correspondence. The analysis uses capture day. The four crossing flows came from Thursday Web captures, with two Web Attack -
+Brute Force and two Web Attack - XSS observations. The seven changed-but-detected flows
+came from Tuesday SSH-Patator, Wednesday DoS Hulk and DoS GoldenEye, and Friday Botnet
+captures. Capture day and category had no overlap between the comparison groups. The clean
+calibrated margin above 0.5 was 0.162806 for every crossing flow and 0.369185–0.486256 for
+the changed-but-detected flows (Fig. 2). These differences prevent attributing the MAAD
+separation specifically to evasion.
+
+[Fig. 2 vector PDF — clean calibrated margin and MAAD](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v2/06_margin_context.pdf)
+
+**Fig. 2.** Clean isotonic-calibrated probability minus 0.5 versus MAAD at epsilon 1.00.
+The groups comprise 13 unchanged, seven changed-but-detected, and four crossing flows.
+Multiplicity labels mark exactly coincident observations at their original coordinates.
+Nearby points may visually overlap.
+
+### Raw score movement and attribution differences
+
+For a seed-averaged attribution vector \(\phi\), let
+\(r=p_{\mathrm{raw}}-b-\sum_j\phi_j\) be the completeness residual, with \(b\) the
+common raw-probability background expectation. Define each \(\Delta\) as transformed
+minus clean. Then
+\[
+\sum_j(\phi_{\mathrm{transformed},j}-\phi_{\mathrm{clean},j})
+=\Delta p_{\mathrm{raw}}-\Delta r,
+\]
+so the triangle inequality gives
+\[
+79\,\mathrm{MAAD}\geq|\Delta p_{\mathrm{raw}}-\Delta r|
+\geq\max(0,|\Delta p_{\mathrm{raw}}|-|\Delta r|).
+\]
+With a common SHAP background, the sum of signed attribution changes equals the raw
+probability change minus the change in the completeness residual. Absolute attribution
+differences can therefore reflect movement in the model score. Whether they add predictive
+information beyond model scores remains unevaluated.
+
+### Interpretation across metrics
+
+The crossing group had greater absolute attribution differences and relative L1 changes,
+and lower absolute-attribution Spearman similarity. Its top-20 Jaccard similarity was
+higher. Attribution magnitude, rank order across all features, and membership in the
+top-feature set measure different aspects of explanation stability.
 
 Very high detection scores on CIC data require caution because labels may correlate with
 capture day, host stack or other collection artefacts. A high attack score or attribution to a
@@ -423,50 +549,76 @@ continuing the investigation, not treating explanations as an operational evasio
 
 ## 18. Limitations and Threats to Validity
 
-The study uses flow summaries rather than packet captures for full re-execution of every
-flow; the attack therefore depends on documented assumptions when reconstructing derived
-features. Dataset versions and audit totals are not yet fully reconciled. The current
-explanation validation has only six observations. Some attack categories have very small
-test support (including two Heartbleed and two SQL-injection test records in the current
-CIC-IDS2017 split), so their recall estimates are highly uncertain.
+The analysis covers a selected pilot of 24 initially detected malicious flows across
+12 categories, with four crossings at the largest budget. Equal allocation by category
+does not represent category prevalence. Benign and initially missed flows were outside
+the pilot. Capture day and category do not overlap across the primary outcome groups, and
+clean calibrated score margins differ substantially. These factors restrict interpretation
+even when the separation persists across matched seeds and leave-one-out calculations.
 
-The full CIC-IDS2017 MLP run completed, supported by user-supplied execution output and
-matching local checkpoint metadata. Its source commit and dataset hash association have not
-been identified, and the complete execution log has not been archived; independent
-reproducibility therefore remains incomplete. Validation is reused for early stopping and
-calibration. The six-example SHAP/LIME smoke test used a separate smoke checkpoint, not the
-full MLP checkpoint.
-The full CIC-IDS2018 MLP run is also completed, but its source revision, dataset-hash
-association and archived full execution log are missing. Its category recalls for Dropbox
-Download (0/13), Web Attack - SQL (4/6) and DoS Slowloris (below 74% on 1,274 samples)
-need follow-up; several other attack categories also have small supports. The processed
-CIC-IDS2018 partitions sum to the reported 7,986,637, but audit records and historical
-dataset totals remain inconsistent. Neither full MLP baseline has been evaluated for
-adversarial robustness, and full-model SHAP/LIME explanations have not been run.
-The SHAP compatibility modification was local and is not captured as a tracked patch.
-Adaptive attackers, other capture environments, and generalization to real operational
-traffic remain untested.
-The paired SHAP artifacts now exist for the corrected 24-observation cohort, but statistical
-comparison of evaded and non-evaded cases, effect sizes, multiplicity correction, predictive
-utility and score-matched benign controls remain pending. A conservative-sensitivity v2
-LIME comparison, delay-only evasion, packet-level validation, larger-cohort adversarial
-evaluation, CIC-IDS2018 and UNSW-NB15 explanation studies, and cross-dataset analysis also
-remain pending.
+The primary metric and budget were selected retrospectively. Budgets and explanation seeds
+repeat measurements on the same flows. The observed ranges describe the selected pilot,
+and no independent predictive validation has been performed. A prospective, capture-aware
+cohort with score-matched controls is needed to assess value beyond changes in model scores.
+
+The experiments used aggregate flow summaries and selected derived-feature checks.
+Packet-level validation and primary operator approval remain outstanding. The corrected
+cohort's paired LIME comparison remains pending. The earlier full-model SHAP/LIME work
+and separate six-flow smoke test provide explanation quality and functionality evidence.
+
+The historical full MLP baselines have incomplete source, data-hash, and execution-log
+provenance. Their validation partitions were used for early stopping and calibration. The
+CIC-IDS2018 repeatability result applies to the tested configuration. Dataset version and
+audit conflicts, rare-category support, capture shortcuts, and the local SHAP compatibility
+modification remain documented limitations. See [the results ledger](experimental_results.md)
+and [the reproducibility record](reproducibility.md).
 
 ## 19. Conclusion and Future Work
 
-Whether explanation instability adds evidence of evasion beyond prediction scores remains
-unanswered. The completed evidence establishes full CIC-IDS2017 MLP detection performance,
-full-model exploratory explanations, controlled SHAP quality/convergence and background
-sensitivity, and a small validity-constrained calibrated-score perturbation pilot. It does
-not establish robustness or explanation-instability detection.
-The next steps are to complete source/data/log provenance, run the UNSW-NB15 MLP baseline,
-investigate rare CIC-IDS2018 category misses, test the CIC-IDS2018 `fwd_init_win_bytes`
-shortcut through ablation and cross-capture analysis, analyze the completed paired-SHAP
-artifacts with appropriate statistical and predictive methods, add the v2 LIME comparison,
-run benign-control and larger-cohort evaluations, and assess score-only baselines across
-datasets.
-No claim that SHAP or LIME instability detects evasion is supported at this stage.
+In the selected CIC-IDS2017 pilot, threshold-crossing observations exhibited larger
+absolute SHAP attribution changes than changed observations that remained detected.
+This descriptive separation persisted across matched explanation seeds and
+leave-one-observation-out analyses. Capture provenance, category composition, and
+initial calibrated score margins differed substantially between the groups, preventing
+the separation from being attributed specifically to evasion.
+
+Future work should select the metric and budget prospectively and evaluate a larger,
+independently selected cohort with capture-aware splits, category and clean-score-margin
+comparisons, and benign controls. Held-out evaluation should compare score-only,
+explanation-only, and combined approaches and independently validate any detector. The
+corrected-cohort LIME comparison, packet-level validation, cross-dataset analysis, and
+stronger historical reproduction remain open. Both authors' approval is required before
+submission.
+
+Subsequent Phase 6 qualification identified 491 conservative prior-use
+exclusions, including 24 historically checksum-bound positions. After these
+exclusions, 273,641 test flows remained before further qualification. The
+capture-linkage scan found 265,313 unique interim matches and 8,819 multiple
+matches across the full test split before exclusions. Source day was verified for
+the unique matches. Per-flow timestamps and sessions remained unverified. Each
+malicious category occurred on a single source day. No approved, previously
+unused archived pairs qualified for the independent prospective comparison.
+
+The methodology was amended to study explanation quality on genuine original
+flows. A guarded CPU diagnostic used six validation originals, two distinct
+seeds and a same-seed replay with the frozen full CIC-IDS2017 MLP. For the
+distinct seeds, median absolute SHAP completeness residual was 0.0161
+probability units, with six of twelve runs exceeding 0.02. Median held-out
+weighted LIME R² was 0.291 for continuous and 0.147 for discretized neighborhoods.
+Median anchor errors were 0.054 and 0.396, respectively. Neither setting met the
+joint criteria in any of twelve distinct runs per setting. Median between-seed
+SHAP rank correlation was 0.866. The replay matched exactly for both methods.
+The SHAP worker completed 18 calls in 4.43 seconds at 660 MiB peak working set.
+The LIME worker completed 36 calls in 5.82 seconds at 668 MiB. These measurements concern small
+development workloads. The validation rows came from the model-development
+partition, the background was a small training reference, and the neighborhood
+diagnostics do not establish why local fidelity was low.
+
+CIC-IDS2018 Improved and UNSW-NB15 have compatible local split schemas and
+model-specific checkpoints. Capture lineage, prior use and dataset-specific
+explanation interfaces limit their use for independent replication. Held-out
+original-flow explanation quality, operational incremental value on independent
+captures and independent paired evasion validation remain future research.
 
 ## 20. References
 
@@ -496,3 +648,100 @@ including recommended publications](https://research.unsw.edu.au/projects/unsw-n
 the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*,
 pp. 785–794, 2016. DOI:
 [10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785).
+
+## Phase 8 local research application
+
+The working prototype combines a TypeScript client with a localhost FastAPI
+service and bounded Windows execution workers. On 32 allowlisted CIC-IDS2017
+original test positions, the frozen full MLP exactly reproduced both archived
+raw and calibrated scores and all threshold decisions. This measured software
+parity on selected records. CIC-IDS2018 and UNSW-NB15 require separately bound
+preprocessing and score references before inference is enabled.
+
+Expected-gradients SHAP with 4,096 draws met the 0.02 absolute completeness
+criterion in seven of twelve distinct attempts. Continuous LIME met both
+fidelity criteria in zero of twelve attempts. Median held-out weighted R-squared
+was 0.1239 and median absolute anchor error was 0.0391. Same-seed replays matched
+exactly. The shared qualification worker took 8.625 seconds and peaked at
+1,241.5 MiB working set. Both methods are experimental in the application.
+Historical score exposure, incomplete case-level provenance and the small
+selected cohort limit generalization. Independent capture-held-out evaluation
+of incremental stability evidence remains open.
+
+The [Phase 8 protocol](../docs/phase8_execution_protocol.md) records input
+binding, thresholds, selection and resource limits. This manuscript remains a
+working research draft pending author approval and venue formatting.
+
+## Phase 9 bounded qualification work
+
+A second checksum-bound software parity replay on 128 disjoint original
+CIC-IDS2017 test positions reproduced the raw and calibrated reference scores
+exactly. This replay used known historical scores and does not estimate
+population accuracy or establish capture independence.
+
+In a separate four-original validation development screen, 16,384-draw SHAP
+met the frozen completeness threshold on six of eight and seven of eight
+attempts at background sizes of 128 and 256. Empirical local ridge surrogates
+trained and tested on separate pools of original reference records passed
+one of eight and two of eight attempts at their respective bandwidths. The
+surrogates are separate candidate methods. The existing SHAP and LIME
+interfaces retain experimental status. The screen took 15.203 s wall time and
+peaked at 1,326,161,920 bytes. No independent detector result or shared
+deployment qualification was obtained. The acceptance criteria, numerical
+records and dependency handoff are documented in the
+[Phase 9 acceptance register](../docs/phase9_acceptance.md).
+
+## Phase 10B SHAP remediation
+
+The original-flow full MLP's raw probability wrapper reproduced its saved
+scores. A controlled development comparison separated reference draws and
+path integration contributions to the expected-gradients residual. The
+finite-sampling effects were substantially larger than the float32 versus
+float64 predictive difference. DeepExplainer required an explicit sigmoid
+module to pass its built-in additivity check, and its fixed-reference output
+was deterministic.
+
+A frozen SHAP permutation configuration used 32 training originals sampled
+from the full eligible training partition. Six separate test originals
+passed all twelve distinct completeness evaluations, all six same-seed
+replay comparisons and all six rank comparisons. Median between-seed
+absolute-attribution Spearman was 0.933 and maximum absolute completeness
+residual was 1.28e-12. The qualified application explains raw probability.
+The isotonic calibrated score is displayed separately. The result is
+conditional on an empirical reference and is restricted to numerical
+qualification. It does not establish causal attributions, capture
+independence or operational detection performance. LIME remains experimental.
+
+See the [protocol and candidate results](../docs/phase10b_shap_qualification.md).
+
+### Phase 10C empirical LIME follow-up
+
+A locality-weighted LIME linear surrogate fitted on original training
+flows achieved median held-out weighted R² of 0.801 on six previously
+unexamined test originals. It passed 10 of 12 distinct attempts. Both
+failures concerned anchor accuracy on one original, despite held-out R²
+above 0.89 in both attempts. Median between-seed attribution Spearman was
+0.966, and all six replays were exact. This result leaves empirical LIME
+unqualified under the frozen thresholds. See the
+[Phase 10C results](../docs/phase10c_lime_results.md).
+
+### Phase 10C anchor-weighted empirical LIME
+
+The follow-up increased the anchor's fitted weight to 25% of the total
+while leaving the intercept free and holding the independent evaluation
+kernel fixed. The selected variant passed 12/12 development checks,
+12/12 checks on untouched validation originals, and 12/12 checks on a
+fresh test cohort. Median test held-out weighted R² was 0.857, median
+anchor error was 0.00726, and median rank correlation was 0.949.
+The anchor error is in-sample, while held-out fidelity describes
+predictive agreement within the empirical neighborhood.
+[Follow-up results](../docs/phase10c_followup_v1_results.md).
+
+
+Final independent review approved the anchor-weighted empirical variant
+for the fixed model and guarded localhost workflow. Increasing anchor
+weight reduced median effective fitting sample size from 2,146 to 15.93
+in the development comparison. Held-out effective sample size was
+unchanged because evaluation retained the same weights. Capture-held-out
+generalization and operational detector effectiveness remain open.
+[Independent review record](../docs/phase10_acceptance.md).

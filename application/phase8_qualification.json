@@ -1,0 +1,518 @@
+{
+  "parity": {
+    "raw": {
+      "maximum_delta": 0.0,
+      "median_delta": 0.0,
+      "threshold_agreement": 32
+    },
+    "calibrated": {
+      "maximum_delta": 0.0,
+      "median_delta": 0.0,
+      "threshold_agreement": 32
+    }
+  },
+  "threshold": 0.5,
+  "tolerance": 1e-06,
+  "features": [
+    "dst_port",
+    "protocol",
+    "flow_duration",
+    "total_fwd_packet",
+    "total_bwd_packets",
+    "total_length_of_fwd_packet",
+    "total_length_of_bwd_packet",
+    "fwd_packet_length_max",
+    "fwd_packet_length_min",
+    "fwd_packet_length_mean",
+    "fwd_packet_length_std",
+    "bwd_packet_length_max",
+    "bwd_packet_length_min",
+    "bwd_packet_length_mean",
+    "bwd_packet_length_std",
+    "flow_bytes_s",
+    "flow_packets_s",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "flow_iat_max",
+    "flow_iat_min",
+    "fwd_iat_total",
+    "fwd_iat_mean",
+    "fwd_iat_std",
+    "fwd_iat_max",
+    "fwd_iat_min",
+    "bwd_iat_total",
+    "bwd_iat_mean",
+    "bwd_iat_std",
+    "bwd_iat_max",
+    "bwd_iat_min",
+    "fwd_psh_flags",
+    "bwd_psh_flags",
+    "fwd_urg_flags",
+    "fwd_rst_flags",
+    "bwd_rst_flags",
+    "fwd_packets_s",
+    "bwd_packets_s",
+    "packet_length_min",
+    "packet_length_max",
+    "packet_length_mean",
+    "packet_length_std",
+    "packet_length_variance",
+    "fin_flag_count",
+    "syn_flag_count",
+    "rst_flag_count",
+    "psh_flag_count",
+    "ack_flag_count",
+    "urg_flag_count",
+    "cwr_flag_count",
+    "ece_flag_count",
+    "down_up_ratio",
+    "average_packet_size",
+    "fwd_segment_size_avg",
+    "bwd_segment_size_avg",
+    "fwd_bytes_bulk_avg",
+    "fwd_packet_bulk_avg",
+    "fwd_bulk_rate_avg",
+    "bwd_bytes_bulk_avg",
+    "bwd_packet_bulk_avg",
+    "bwd_bulk_rate_avg",
+    "subflow_fwd_packets",
+    "subflow_fwd_bytes",
+    "subflow_bwd_packets",
+    "subflow_bwd_bytes",
+    "fwd_init_win_bytes",
+    "bwd_init_win_bytes",
+    "fwd_act_data_pkts",
+    "fwd_seg_size_min",
+    "active_mean",
+    "active_std",
+    "active_max",
+    "active_min",
+    "idle_mean",
+    "idle_std",
+    "idle_max",
+    "idle_min",
+    "icmp_code",
+    "icmp_type"
+  ],
+  "background_ids": [
+    900,
+    1425,
+    392,
+    3048,
+    3405,
+    1968,
+    3570,
+    1421,
+    961,
+    2794,
+    398,
+    955,
+    1045,
+    4069,
+    1660,
+    3938,
+    179,
+    1307,
+    3466,
+    4,
+    2212,
+    2308,
+    1381,
+    1511,
+    2437,
+    1294,
+    2810,
+    86,
+    639,
+    2354,
+    109,
+    2727,
+    1510,
+    805,
+    1401,
+    869,
+    291,
+    377,
+    539,
+    2285,
+    453,
+    2055,
+    631,
+    3942,
+    1111,
+    440,
+    3562,
+    965,
+    266,
+    1798,
+    3089,
+    2641,
+    3133,
+    3430,
+    2690,
+    522,
+    2780,
+    1483,
+    2438,
+    4020,
+    1808,
+    3023,
+    3255,
+    2615,
+    3640,
+    3080,
+    1949,
+    2336,
+    374,
+    3730,
+    527,
+    38,
+    1821,
+    1332,
+    3760,
+    1039,
+    1901,
+    1744,
+    1404,
+    2398,
+    1443,
+    19,
+    676,
+    1183,
+    2447,
+    891,
+    2276,
+    518,
+    2347,
+    3006,
+    2889,
+    2043,
+    2065,
+    439,
+    3731,
+    2953,
+    925,
+    1138,
+    1793,
+    1984,
+    785,
+    1094,
+    1579,
+    1792,
+    1115,
+    526,
+    3780,
+    1226,
+    750,
+    1300,
+    1462,
+    1132,
+    2098,
+    671,
+    823,
+    450,
+    3901,
+    1484,
+    3047,
+    1786,
+    1110,
+    792,
+    3845,
+    2921,
+    3971,
+    2030,
+    162,
+    1640
+  ],
+  "observations": [
+    {
+      "position": 9235,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 12104,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 20133,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 26395,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 48606,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 58888,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 89185,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 124650,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 125115,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 152920,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 188244,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 208395,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 223639,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 230501,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 237719,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 247740,
+      "label": 0,
+      "category": "BENIGN"
+    },
+    {
+      "position": 101286,
+      "label": 1,
+      "category": "DoS Hulk"
+    },
+    {
+      "position": 102307,
+      "label": 1,
+      "category": "DoS Hulk"
+    },
+    {
+      "position": 106051,
+      "label": 1,
+      "category": "DoS Hulk"
+    },
+    {
+      "position": 109542,
+      "label": 1,
+      "category": "DoS Hulk"
+    },
+    {
+      "position": 120031,
+      "label": 1,
+      "category": "DoS Hulk"
+    },
+    {
+      "position": 167614,
+      "label": 1,
+      "category": "Infiltration - Portscan"
+    },
+    {
+      "position": 167859,
+      "label": 1,
+      "category": "Infiltration - Portscan"
+    },
+    {
+      "position": 169877,
+      "label": 1,
+      "category": "Infiltration - Portscan"
+    },
+    {
+      "position": 215077,
+      "label": 1,
+      "category": "Portscan"
+    },
+    {
+      "position": 219266,
+      "label": 1,
+      "category": "Portscan"
+    },
+    {
+      "position": 219621,
+      "label": 1,
+      "category": "Portscan"
+    },
+    {
+      "position": 221574,
+      "label": 1,
+      "category": "Portscan"
+    },
+    {
+      "position": 222112,
+      "label": 1,
+      "category": "Portscan"
+    },
+    {
+      "position": 240831,
+      "label": 1,
+      "category": "DDoS"
+    },
+    {
+      "position": 248648,
+      "label": 1,
+      "category": "DDoS"
+    },
+    {
+      "position": 252658,
+      "label": 1,
+      "category": "DDoS"
+    }
+  ],
+  "development_ids": [
+    124441,
+    74652,
+    223872,
+    109406
+  ],
+  "qualification_ids": [
+    9235,
+    12104,
+    20133,
+    101286,
+    102307,
+    106051
+  ],
+  "methods": {
+    "shap": {
+      "setting": 4096,
+      "development": [
+        {
+          "setting": 1024,
+          "calls": 8,
+          "distinct_calls": 8,
+          "passes": 4,
+          "numeric_failures": 0,
+          "median_quality_metric": 0.02889085339094351,
+          "median_rank": 0.9361699537375212,
+          "median_top10_overlap": 0.8333333333333333,
+          "max_replay_error": null,
+          "compute_seconds": 0.9258699000001798,
+          "maximum_absolute_residual": 0.1358226877715083
+        },
+        {
+          "setting": 4096,
+          "calls": 8,
+          "distinct_calls": 8,
+          "passes": 6,
+          "numeric_failures": 0,
+          "median_quality_metric": 0.003907741425011926,
+          "median_rank": 0.9688580472364255,
+          "median_top10_overlap": 0.8333333333333333,
+          "max_replay_error": null,
+          "compute_seconds": 1.4217501000039192,
+          "maximum_absolute_residual": 0.058481200078022044
+        }
+      ],
+      "qualification": {
+        "calls": 18,
+        "distinct_calls": 12,
+        "passes": 7,
+        "numeric_failures": 0,
+        "median_quality_metric": 0.015029736299897104,
+        "median_rank": 0.9760409057706354,
+        "median_top10_overlap": 1.0,
+        "max_replay_error": 0.0,
+        "compute_seconds": 3.183576700002959,
+        "maximum_absolute_residual": 0.04951158044352999
+      },
+      "state": "experimental"
+    },
+    "lime": {
+      "setting": 1.0,
+      "development": [
+        {
+          "setting": 1.0,
+          "calls": 8,
+          "distinct_calls": 8,
+          "passes": 0,
+          "numeric_failures": 0,
+          "median_quality_metric": 0.30025763706284125,
+          "median_rank": 0.5694863680623174,
+          "median_top10_overlap": 0.8181818181818182,
+          "max_replay_error": null,
+          "compute_seconds": 0.05547420000220882,
+          "median_anchor_error": 0.009659578325188954,
+          "median_fitted_r2": 0.410429032739682
+        },
+        {
+          "setting": 0.5,
+          "calls": 8,
+          "distinct_calls": 8,
+          "passes": 0,
+          "numeric_failures": 0,
+          "median_quality_metric": 0.18163536909714595,
+          "median_rank": 0.5220180136319377,
+          "median_top10_overlap": 0.8181818181818182,
+          "max_replay_error": null,
+          "compute_seconds": 0.05423680000058084,
+          "median_anchor_error": 0.004634994162120515,
+          "median_fitted_r2": 0.40648178900582244
+        }
+      ],
+      "qualification": {
+        "calls": 18,
+        "distinct_calls": 12,
+        "passes": 0,
+        "numeric_failures": 0,
+        "median_quality_metric": 0.12392148172554951,
+        "median_rank": 0.6926850048685491,
+        "median_top10_overlap": 0.9090909090909092,
+        "max_replay_error": 0.0,
+        "compute_seconds": 0.11637030000201776,
+        "median_anchor_error": 0.039055166268465114,
+        "median_fitted_r2": 0.403432098189816
+      },
+      "state": "experimental"
+    }
+  },
+  "inputs": {
+    "test": "0b4aa46229244bd0e7e5f2b8658150b0ec5f66b65984d95f0027f43997b75c8f",
+    "train": "230402ff7c3479289d7bf9fda6349497b2e2baabf6e50a20169300666b28b432",
+    "val": "e9276ce2a0c6e67932394293d4f13e3914dee7f386f06ff0cd7dcfb75e7b3dbd",
+    "model": "211825a46a924108a982220971fe2419bf42ed1e3f38b32b2f79b5cd04db5712",
+    "scaler": "f38749a8142d608a1fb48346657d399e1db2e14075f2abdbd4a7db0f862d9b93",
+    "reference": "205a4fd2d2a9f2a34298a212dd43d96c8b6fc44217f5a291cc2ebda130f1fdff",
+    "ledger": "1fdce04dba0dccbf5987b8cffc386dfda44149c406b12225605bf8f10b2759cd",
+    "prior-adaptive": "a8ef30ab037c5b3226aa54c2a00dff7f2b1016cce5b875b84ff49e1a27396604",
+    "prior-final": "967d42824eaad5961773329da1f78ebbfedf375f0e9e28baaca695d954af1958"
+  },
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "scikit-learn": "1.9.1",
+    "shap": "0.51.0",
+    "lime": "0.2.0.1"
+  },
+  "wall_seconds": 8.625,
+  "peak_working_set_bytes": 1301762048
+}

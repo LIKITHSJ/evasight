@@ -1,4 +1,13 @@
 # Project status and handoff
+
+Phase 6 cohort qualification and guarded SHAP/LIME development diagnostics are documented in the
+[decision register](phase6_research_decision_register.md). The verified archive supplied
+zero eligible paired observations, and neither tested LIME setting met the development
+quality gate. Any held-out evaluation is pending independent review and explicit approval.
+The [application readiness report](phase6_application_readiness.md) scopes Phase 7
+to verified artifact viewing and gated offline classification integration.
+The [Phase 7 local research viewer](phase7_completion_report.md) is implemented
+and browser-tested. Classification and explainer execution remain gated.
 Last updated: 2026-12-05 (Phase 4 corrected pilot and paired-SHAP audit).
 Update this file at the end of every work session.
 
@@ -94,10 +103,9 @@ Notes for the ML side:
 
 ## Next
 - Likhith: continue attack analysis across all three datasets.
-- Phase 5: perform statistical comparisons, effect-size analysis and multiplicity correction
-  for paired SHAP results; evaluate predictive usefulness beyond score/score change; add
-  conservative-sensitivity v2 LIME, benign controls and larger cohorts. Only four of 24
-  observations evaded at epsilon 1.00, limiting current precision and generalizability.
+- Plan prospective, capture-aware validation with a larger independent cohort and benign
+  controls. Compare score-only, explanation-only, and combined approaches. The corrected-cohort
+  paired LIME comparison remains pending. Only four of 24 pilot flows crossed at epsilon 1.00.
 - Both: investigate delay-only evasion and packet-level validation; extend explanation
   stability to CIC-IDS2018 and UNSW-NB15.
 - Sharath: review split.py and gbdt.py; identify the source commit and dataset hashes for
@@ -106,7 +114,7 @@ Notes for the ML side:
   the incremental test (does instability add information beyond the raw model score).
 - Both: agree authorship order in docs/authorship.md.
 - Phase 4: complete.
-- Phase 5: next; formal statistical analysis and predictive evaluation have not started.
+- Phase 5: retrospective exploratory analysis complete. Prospective validation is pending.
 
 ## Explanation stability test at scale (2026-12-24)
 scripts/run_stability.py asks whether SHAP instability reveals evasion once the model score is known.
@@ -171,3 +179,61 @@ the loader only produces cleaned full tables at data/interim/<dataset>.parquet.
 - Short-lived branches off main, named <owner>/<type>-<task>, e.g. likhith/feat-loaders, sharath/feat-split.
 - One small PR per task; the other author reviews; merge within a few days; delete the branch after merge.
 - No long-lived personal dev branches (they drift and create large, unreviewable merges).
+
+## Phase 5 exploratory analysis
+
+The retrospective paired-SHAP analysis is complete. The current local suite passed 171
+regression tests with zero failures or skips. Independent review accepted the supplied
+analytical evidence for retrospective interpretation. Local repository regression, the
+original SHAP run, and the source-data capture audit are separate evidence records.
+Phase 5 collaborator review is separate from Phase 4R PR #50.
+See the [analysis protocol](phase5_exploratory_protocol_v1.md) and
+[results ledger](../paper/experimental_results.md#12-phase-5-exploratory-statistical-analysis).
+
+## Phase 8
+
+The local release candidate adds parity-qualified classification for the 32
+registered CIC-IDS2017 original records. Both explainers were experimental at Phase 8 closure.
+Independent operational stability detection remains unvalidated.
+See the [Phase 8 decision register](phase8_completion_report.md).
+
+The Phase 8 closure audit confirmed local acceptance and exact parity on the
+32 registered originals. Full historical regression and archive integrity
+remain open. PR #54 is pending collaborator review. The manuscript remains
+a working draft.
+
+## Phase 10A closure
+
+Step 10A received final independent approval. Local verification passed
+41 application tests and four Edge tests. The independent reviewer passed
+31 synthetic checks and verified all 17 review payload hashes and all six
+changed files against the Phase 9 patch. Both explainers were experimental
+at Phase 10A closure.
+See the [Phase 10 acceptance register](phase10_acceptance.md).
+
+## Phase 10B SHAP
+
+Permutation SHAP passed the frozen numerical qualification gate on six fresh
+originals and the Windows localhost integration tests. The historical
+expected-gradients records remain as originally reported. Phase 10B received final independent approval. See the [qualification report](phase10b_shap_qualification.md).
+
+Phase 10B closure records 46 local application tests, four local Edge
+integration tests, three local frontend unit tests, and 16 independent
+qualification-gate and release-verification checks. The qualified
+32-row PermutationExplainer configuration explains raw positive-class
+probability with a nominal budget of 16. Its approval covers the fixed
+model, empirical reference and tested originals in the localhost
+application.
+See the [Phase 10 acceptance register](phase10_acceptance.md).
+
+
+## Phase 10C closure
+
+Final independent approval covers anchor-weighted empirical-neighborhood
+LIME with a 25% anchor fitting weight. The configuration passed 12/12
+development, 12/12 untouched validation and 12/12 fresh qualification
+checks. The earlier LIME configurations retain their recorded failures.
+Permutation SHAP and the selected LIME variant are qualified for the
+guarded localhost application. Capture-held-out validation and
+operational detector effectiveness remain open. Phase 10D awaits
+explicit authorization. [Acceptance register](phase10_acceptance.md).

@@ -238,5 +238,45 @@ provided run description; artifact modification times are not treated as experim
 - **Independent artifact audit:** verified exactly five files, safe NPZ contents, finite
   arrays, row identity and shape, source hashes, SHAP means/variance, completeness,
   across-seed uncertainty and all 96 paired metric records. Audit passed.
-- **Phase boundary:** the paired artifacts are available, but Phase 5 statistical tests,
-  effect sizes, multiplicity correction, predictive usefulness and v2 LIME remain open.
+- **Phase boundary at that checkpoint:** the paired artifacts were available. The subsequent
+  Phase 5 descriptive analysis is recorded below.
+
+## Phase 5 — Retrospective analysis of corrected paired SHAP
+
+The local exploratory analysis used the verified Phase 4 inputs and created a separate
+versioned output directory. It compared four crossing with seven changed-but-detected
+observations at epsilon 1.00 and retained 13 unchanged flows as controls. The analysis
+also audited matched-seed variation, single-observation sensitivity, and capture provenance.
+No formal inference or predictive validation was performed. Independent acceptance of the
+supplied exploratory evidence is recorded in the subsequent checkpoint. See [the Phase 5 record](experimental_results.md#12-phase-5-exploratory-statistical-analysis)
+and [the versioned protocol](../docs/phase5_exploratory_protocol_v1.md).
+
+### Phase 5 final correction checkpoint
+
+Independent review accepted the supplied evidence, including the five descriptive effects.
+Revision 2 adds explicit
+unavailable-contrast handling, a protected output argument, and two vector figure revisions.
+The six saved CSVs are byte-identical to revision 1. The separately versioned capture audit
+reproduces exact flow-to-interim links and source-day attribution. Within-source timestamp
+alignment remains unverified. [Revision 2 protocol](../docs/phase5_exploratory_protocol_v2.md)
+
+
+## Phase 6 development closure
+
+Completed prior-use and capture qualification, froze the original-flow diagnostic
+protocol, and ran the sequential resource-guarded SHAP and LIME workers on six
+validation originals. Same-seed replay reproduced the numerical weights.
+The local review archive and the diagnostic manifests bind the recorded inputs
+and outputs. The user authorized publication for collaborator review.
+See the [decision register](../docs/phase6_research_decision_register.md).
+
+
+## Phase 10C closure
+
+Local execution evaluated the anchor-weighting grid, confirmed the
+selected 25% weight on untouched validation originals, and qualified it
+on a fresh test cohort. Each selected configuration run passed all 12
+distinct checks. Final independent approval followed the arithmetic,
+qualification, archive and patch verification recorded in the
+[acceptance register](../docs/phase10_acceptance.md). The original
+10/12 qualification and development evidence were preserved.

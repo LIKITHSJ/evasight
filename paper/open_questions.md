@@ -55,17 +55,22 @@
     model-response changes?
 14. How sensitive are explanations to training-background selection? The corrected 128,
     256 and 512-row audit is limited to 59 observations.
-15. Can LIME's local fidelity be improved for correlated network-flow features?
+15. Anchor-weighted empirical-neighborhood LIME passed Phase 10C for the
+    fixed CIC-IDS2017 model and reference. How well does it generalize to
+    capture-held-out flows, other reference distributions and other
+    checkpoints, given the lower effective fitting sample size?
 16. Do the completed CIC-IDS2017 findings generalize across CIC-IDS2018 and UNSW-NB15?
 17. Does the initial capture-related feature shortcut, especially
     `fwd_init_win_bytes`, affect explanation rankings and evasion behaviour?
 18. Are findings consistent across multiple independently selected cohorts and model seeds?
 19. Pre-register split, operating threshold, calibration, metric definitions, confidence
     intervals, multiple-comparison handling and statistical tests.
-20. The corrected-cohort paired-SHAP artifacts are complete and independently audited.
-    Still needed: statistical comparison of evaded and non-evaded observations, score-matched
-    benign/attack controls, and testing whether explanation measurements add information
-    beyond score and score change. Complete the conservative-sensitivity v2 LIME comparison.
+20. Phase 5 completed a retrospective descriptive comparison on the corrected cohort.
+    Independent review accepted the supplied exploratory evidence. Prospective metric selection,
+    capture-aware sampling, category and clean-margin comparisons, benign controls, and
+    independent evaluation of score-only, explanation-only, and combined approaches remain
+    open. The corrected-cohort LIME comparison and exact within-source timestamp linkage
+    also remain open.
 21. Complete the planned model, dataset, explainer, calibration, perturbation-budget and
     validity-rule ablations. Document unsuccessful or null results.
 22. Verify the literature candidates previously named in `paper/02_related_work.md`
@@ -81,3 +86,21 @@
 25. Review the complete manuscript with both authors after the data, model and attack
     records are reconciled. The current work is an evolving draft, not a submission-ready
     paper.
+
+
+## Phase 6 remaining scientific questions
+
+The bounded original-flow development study is complete. The following research
+questions remain open.
+
+- Independent paired SHAP and LIME validation require eligible archived pairs,
+  verified linkage, and sufficient common support.
+- Capture-held-out operational validation requires independent target labels
+  and verified evaluation partitions.
+- Incremental predictive value beyond model scores requires a non-circular
+  single-flow comparison with inference-time explanation inputs.
+- Held-out original-flow explanation quality and cross-dataset transport
+  require separately qualified cohorts and explainer configurations.
+
+The [application readiness assessment](../docs/phase6_application_readiness.md)
+supports a read-only evidence viewer with inference and live explanations gated.

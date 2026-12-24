@@ -1,0 +1,76 @@
+# Application testing
+
+Run these checks from the repository root after installing the application
+dependencies. Browser tests use the running localhost application and
+Microsoft Edge.
+
+```powershell
+.\.venv\Scripts\ruff.exe check --no-cache application
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider application/tests tests
+npm.cmd --prefix application/web run build
+npm.cmd --prefix application/web run lint
+npm.cmd --prefix application/web test
+npm.cmd --prefix application/web run test:browser
+```
+
+| Check | Recorded result |
+| --- | --- |
+| Backend and research suite | 175 passed, including four API tests and all 171 existing research tests. |
+| API fixtures | Catalog/schema, missing and tampered artifacts, read-only methods, bounded pagination and filtering, nulls, unknown or traversal-like requests, host and CSV handling passed. |
+| Ruff and TypeScript | Passed. |
+| Frontend lint and unit tests | ESLint passed and three unit tests passed. |
+| Browser integration | Three Playwright tests passed on local Edge. All nine pages rendered without console errors in the normal-render test. |
+| Interactions | Dataset selection, API-to-UI AUROC agreement, saved prediction pagination, LIME representation, archived condition and CSV download passed. |
+| Mobile and empty state | Navigation opened and worked at a 390-pixel viewport. A simulated missing artifact produced a visible message. |
+
+Normal-render screenshots and a mobile dataset screenshot are in the Phase 7
+review package. The API test client emitted one dependency deprecation warning
+about its httpx transport. No test failed. Classifier parity and live explanation
+tests are outside this release because no execution surface is exposed.
+
+## Phase 8 validation
+
+| Check | Result |
+| --- | --- |
+| Evidence preflight | All seven registered artifacts verified. CIC-IDS2017 prediction capability reported qualified. |
+| Backend, API and selected ML regression suites | 45 passed with one Starlette test-client transport deprecation warning. |
+| Frontend | TypeScript and esbuild-wasm build passed. ESLint passed. Three unit tests passed. |
+| Edge integration | Four passed against the real localhost backend at port 8766. |
+| Browser coverage | Nine research pages and the execution workspace rendered. Prediction matched the archived API score. LIME displayed its failed-quality warning. SHAP, cancellation, JSON export, CSV export and mobile navigation worked. |
+| Guard coverage | Real Windows worker deadline and pre-cancellation verified in backend tests. API concurrency, timeout mapping, malformed requests and experimental failure exports covered by fixtures. |
+
+The Python run covered application/tests and the existing MLP, split, loader
+and improved CIC-IDS2017 loader tests. Other research suites are outside this
+Phase 8 validation run. Browser screenshots are in the independent review ZIP.
+
+## Release closure audit
+
+| Check | Result |
+| --- | --- |
+| Python collection | 180 collected in 3.22 s, five more than the Phase 7 baseline of 175 passing tests. |
+| Python execution | 73 passed, zero failed and zero skipped among executed tests. The main run took 12.30 s and emitted one Starlette httpx transport deprecation warning. Two search fail-closed checks took 1.61 s. |
+| Exclusions | 107 collected cases were not executed. The main run excluded historical perturbation, UNSW perturbation and evasion-search suites. The separate search run exercised only the two tests that verify nonzero searches are blocked. No tests or assertions changed. |
+| Frontend | TypeScript and the production esbuild-wasm build passed through the PowerShell launcher. ESLint passed and all three unit tests passed. |
+| Edge | Four passed in 16.3 s at the default localhost port 8765. Coverage included all ten pages, prediction, both experimental methods, warnings, cancellation, JSON and CSV downloads, missing evidence and mobile navigation. |
+| Windows launch | PowerShell and CMD both reached healthy local-research mode on 8765. The harness stopped the process tree and verified port release after CMD. Interactive Ctrl+C shutdown was not independently verified. |
+| Parity rerun | Both raw and calibrated scores matched exactly on all 32 originals. Max and median absolute difference were 0.0 and threshold agreement was 32/32 for both. |
+
+## Phase 10C final closure validation
+
+| Check | Result | Exit code |
+| --- | --- | --- |
+| Application regression | 53 passed, zero failures and skips. One Starlette HTTPX deprecation warning and three SHAP/Matplotlib pending-deprecation warnings. | 0 |
+| Frontend unit tests | 3 passed, zero failures and skips. | 0 |
+| Microsoft Edge integration | 4 passed in 19.1 s, zero failures and skips. Node reported that FORCE_COLOR overrides NO_COLOR. | 0 |
+| Ruff, ESLint, standalone TypeScript and production build | Passed. Ruff covered the Phase 10C application and test files. | 0 each |
+| Git whitespace check | Passed. Git reported checkout line-ending conversions and inaccessible user-level ignore configuration in the sandbox. | 0 |
+
+Edge exercised the qualified SHAP and anchor-weighted empirical LIME
+paths, including raw probability parity, per-result quality display,
+JSON download, cancellation and job resource limits. LIME took 3.00 s
+and used 1,355,202,560 bytes peak working set. SHAP took 8.08 s and
+used 1,407,578,112 bytes. Local checks verified nine bound execution
+inputs, seven viewer artifacts, and both release evidence bindings.
+Historical attack-workflow and full project regression suites were
+outside this application closure run. The independent review counts
+are recorded separately in the [acceptance register](phase10_acceptance.md).

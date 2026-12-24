@@ -255,3 +255,111 @@ are intentionally not committed; metadata and checksums below preserve traceabil
   row identities, completeness, uncertainty calculations and all 96 paired metric records.
   This is not an exact reproduction of the unavailable historical generator. Do not rerun
   the expensive SHAP computation to validate these existing outputs.
+
+## 9. Phase 5 exploratory analysis
+
+The analysis script is [analyze_paired_shap_conservative_v2.py](../scripts/analyze_paired_shap_conservative_v2.py).
+The [versioned protocol](../docs/phase5_exploratory_protocol_v1.md) records the exact command,
+input identities, metric definitions, and retrospective scope. The [observation dataset](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/observations.csv)
+has 96 unique budget–flow pairs. The [output manifest](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/manifest.json) records script,
+inputs, tolerances, package versions, and outputs.
+
+The recorded environment was Python 3.11.6, NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1,
+Matplotlib 3.11.2, and PyArrow 26.0.1 for the capture audit. Stored-metric
+verification used `atol=1e-12` and `rtol=1e-9`. Nine new analytical regression
+cases passed. The original revision 1 checkpoint recorded 164 passing tests. The current
+revision 2 suite passed 171 tests with zero failures or skips, including 16 focused cases.
+
+Six analytical CSVs and six figures in both PNG and PDF constitute 18 manifest-verified
+outputs. All 16 trusted Phase 4 artifact hashes matched. Six ancillary artifacts matched
+prospective baselines recorded in Phase 4R. Those prospective hashes document continuity
+from the audit and do not independently establish earlier provenance. Independent review
+accepted the supplied Phase 5 analytical evidence for retrospective exploratory use. The
+full local test suite, original SHAP computation, and source-data capture audit are separate
+records.
+
+### Analysis revision 2 and capture-provenance audit
+
+[Revision 2 source](../scripts/analyze_paired_shap_conservative_v2_revision2.py) retains the
+original source and [revision 1 manifest](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v1/manifest.json).
+Its [own manifest](../artifacts/mlp_full_explanations/cic2017_phase5_exploratory_analysis_v2/manifest.json) records environment, input hashes, source hashes,
+and its six CSV and two vector PDF hashes. The CSVs match revision 1 byte for byte.
+Unavailable effect sizes are recorded as undefined. [Revision 2 protocol](../docs/phase5_exploratory_protocol_v2.md)
+
+The [read-only capture utility](../scripts/audit_phase5_capture_mapping_v1.py) verifies input
+hashes, hashes candidate rows, checks exact agreement across all 83 features plus label and
+category, and requires one interim match per pilot flow. Capture day uses the matched
+interim source field. The utility checks source-sequence alignment over the entire sidecar.
+That check cannot establish individual timestamp order within a source.
+
+The analytical outputs and figures are stored in Git-ignored versioned artifact directories.
+The review package contains the actual CSVs, figures, and manifests. See the revision 2
+protocol for commands and input requirements.
+
+
+## Phase 6 original-flow evidence
+
+The [experiment and reproducibility record](../docs/phase6_reproducibility.md)
+lists the controlled benchmark command, dependencies, and checksum for the
+canonical diagnostic JSON. The [frozen protocol](../docs/phase6_original_flow_protocol_v1.md)
+specifies selection, thresholds, seed replay, and resource ceilings. The
+[Phase 6B qualification report](../docs/phase6b_cohort_qualification.md) binds
+the exclusion ledger to the test snapshot. The registered diagnostics are
+development results. Timing and memory can vary across reruns.
+
+## Phase 8 application and diagnostics
+
+See the [frozen Phase 8 protocol](../docs/phase8_execution_protocol.md) and the
+[local release guide](../docs/phase8_release_readiness.md) for artifact handoff,
+software versions and the original-flow execution workflow.
+
+## Historical reconciliation follow-up
+
+The audit located digest-exact copies for 19 of 40 historical entries absent
+from the release worktree. The other 21 and all five historical mismatch
+versions still require original backups. All seven viewer artifacts and nine
+execution inputs still verify. Historical reproducibility remains open while
+local release acceptance stands. The original closure run remains on record.
+Eleven additional rejection-only checks passed during reconciliation.
+See the [artifact reconciliation](../docs/phase8_historical_artifact_reconciliation.md) and [regression coverage](../docs/phase8_historical_regression_coverage.md).
+
+## Phase 10B original-flow SHAP
+
+The [frozen numerical protocol](../docs/phase10b_protocol.md) and
+[qualification report](../docs/phase10b_shap_qualification.md) link immutable
+input hashes, ordered features, full-frame training sample positions, prior-use
+exclusions, software versions and the frozen qualification evidence. The
+development comparison and selected setting were recorded before qualification.
+The published historical Phase 8 and 9 records remain available for comparison.
+
+## Phase 10C LIME qualification
+
+Use the workspace Python and LIME 0.2.0.1. Set OMP_NUM_THREADS and
+OPENBLAS_NUM_THREADS to 2. Run the development comparisons via
+`python -m application.phase10c_lime <candidate>`. The freeze and
+single qualification execution use `python -m application.phase10c_qualify
+freeze` and `python -m application.phase10c_qualify qualify`, respectively.
+The runners create evidence exclusively. For reproducibility use a
+separate checkout with the output paths available, retaining the original
+evidence and the fixture tests in this checkout. Preserve the frozen
+configuration and ledger when reproducing the historical result.
+[Protocol](../docs/phase10c_protocol.md).
+
+## Phase 10C anchor-weighting follow-up
+
+The versioned runner is `python -m application.phase10c_followup`.
+Use OMP_NUM_THREADS=2 and OPENBLAS_NUM_THREADS=2. Run development,
+confirmation, freeze and qualification in that order in an isolated
+reproduction checkout. Output files are created exclusively. Consult
+the frozen record for the exact cohort and source hashes. Each
+qualification payload retains ordered reference identifiers and ordered
+fit and holdout membership SHA-256 hashes computed over little-endian
+64-bit training row identifiers. The attempted fits include the anchor
+separately from the training-member hash.
+[Protocol](../docs/phase10c_followup_v1_protocol.md).
+
+
+The approved follow-up archive hash and the scope of independent
+verification are recorded in the [Phase 10 acceptance register](../docs/phase10_acceptance.md).
+Verification of the recorded arithmetic and provenance was independent
+of local execution of the experiments.
