@@ -1,0 +1,209 @@
+{
+ "tag": "mlp_unsw_s2",
+ "attack_file": "artifacts/unsw_mlp_attack/mlp_unsw_s2/adv_eps1.0.parquet",
+ "features": 40,
+ "jittered_features": [
+  "dur",
+  "spkts",
+  "dpkts",
+  "sbytes",
+  "dbytes",
+  "rate",
+  "sload",
+  "dload",
+  "sloss",
+  "dloss",
+  "sinpkt",
+  "dinpkt",
+  "sjit",
+  "djit",
+  "tcprtt",
+  "synack",
+  "ackdat",
+  "smean",
+  "dmean",
+  "response_body_len",
+  "ct_srv_src",
+  "ct_dst_ltm",
+  "ct_dst_src_ltm",
+  "ct_src_ltm",
+  "ct_srv_dst"
+ ],
+ "sigma": 0.05,
+ "copies": 20,
+ "seed": 0,
+ "threshold": 0.5,
+ "test_fpr": 0.283583863109738,
+ "test_recall": 0.9586890083254295,
+ "counts": {
+  "detected": 18194,
+  "evaded": 59,
+  "evaded_used": 59,
+  "benign_passed": 24116,
+  "missed": 784
+ },
+ "primary_evaded_vs_benign": {
+  "n_pos": 59,
+  "n_neg": 295,
+  "auc": {
+   "score": 0.9681413386957771,
+   "score_jitter": 0.9659293306521115,
+   "score_jitter_shap": 0.9616776788279229
+  },
+  "gain_over_score": -0.006463659867854243,
+  "gain_over_score_ci": [
+   -0.031832088480321874,
+   0.01057526572823903
+  ],
+  "gain_over_score_jitter": -0.004251651824188629,
+  "gain_over_score_jitter_ci": [
+   -0.012813128411376107,
+   0.002874174087905802
+  ]
+ },
+ "evaded_vs_missed": {
+  "n_pos": 59,
+  "n_neg": 295,
+  "auc": {
+   "score": 0.7991094513070955,
+   "score_jitter": 0.8691467968974432,
+   "score_jitter_shap": 0.8869290433783397
+  },
+  "gain_over_score": 0.08781959207124412,
+  "gain_over_score_ci": [
+   0.04001364550416535,
+   0.13531384659580575
+  ],
+  "gain_over_score_jitter": 0.017782246480896435,
+  "gain_over_score_jitter_ci": [
+   -0.008509767308244673,
+   0.04582088480321739
+  ]
+ },
+ "matched_vs_benign": {
+  "margin": {
+   "n_pairs": 59,
+   "auc": 0.5004309106578569,
+   "ci": [
+    0.4941108876759552,
+    0.5079000287273772
+   ]
+  },
+  "margin_sd": {
+   "n_pairs": 59,
+   "auc": 0.6894570525711002,
+   "ci": [
+    0.5845949439816145,
+    0.7839988509049123
+   ]
+  },
+  "shap_l1": {
+   "n_pairs": 59,
+   "auc": 0.7273771904625107,
+   "ci": [
+    0.6328353921286987,
+    0.8078282102844011
+   ]
+  },
+  "shap_l1_rel": {
+   "n_pairs": 59,
+   "auc": 0.681126113185866,
+   "ci": [
+    0.5722206262568227,
+    0.7730824475725365
+   ]
+  },
+  "shap_rank": {
+   "n_pairs": 59,
+   "auc": 0.6107440390692329,
+   "ci": [
+    0.5176601551278368,
+    0.6877405917839702
+   ]
+  },
+  "shap_top10": {
+   "n_pairs": 59,
+   "auc": 0.5814421143349612,
+   "ci": [
+    0.46190390692329786,
+    0.7003950014363688
+   ]
+  }
+ },
+ "matched_vs_missed": {
+  "margin": {
+   "n_pairs": 59,
+   "auc": 0.5007181844297616,
+   "ci": [
+    0.49036914679689747,
+    0.5113544958345303
+   ]
+  },
+  "margin_sd": {
+   "n_pairs": 59,
+   "auc": 0.6365986785406492,
+   "ci": [
+    0.5383223211720769,
+    0.7314492961792589
+   ]
+  },
+  "shap_l1": {
+   "n_pairs": 59,
+   "auc": 0.6291295604711289,
+   "ci": [
+    0.5193909796035622,
+    0.730846021258259
+   ]
+  },
+  "shap_l1_rel": {
+   "n_pairs": 59,
+   "auc": 0.6090203964378053,
+   "ci": [
+    0.4978454467107153,
+    0.7095805802930192
+   ]
+  },
+  "shap_rank": {
+   "n_pairs": 59,
+   "auc": 0.5601838552140189,
+   "ci": [
+    0.4472637173226084,
+    0.6567293881068659
+   ]
+  },
+  "shap_top10": {
+   "n_pairs": 59,
+   "auc": 0.6353059465670784,
+   "ci": [
+    0.5436297041080148,
+    0.7242925883366849
+   ]
+  }
+ },
+ "evaded_more_unstable_than_own_clean": {
+  "margin_sd": 0.22033898305084745,
+  "shap_l1": 0.4067796610169492,
+  "shap_l1_rel": 0.5423728813559322,
+  "shap_rank": 0.5932203389830508,
+  "shap_top10": 0.3898305084745763
+ },
+ "drift": {
+  "changed_detected": 13389,
+  "evaded": 59,
+  "spearman_drift_margin_change": 0.9134109598133386,
+  "auc_unmatched": 0.6938281180464608,
+  "matched_on_margin_change": {
+   "n_pairs": 59,
+   "auc": 0.5449583453030739,
+   "ci": [
+    0.4679546107440391,
+    0.6139040505601838
+   ]
+  }
+ },
+ "deepshap_check": {
+  "flows": 40,
+  "median_rank_correlation": 0.9579737335834898,
+  "median_relative_l1": 0.19437184001984448
+ }
+}

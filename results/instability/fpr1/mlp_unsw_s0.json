@@ -1,0 +1,210 @@
+{
+ "tag": "mlp_unsw_s0",
+ "attack_file": "artifacts/unsw_mlp_attack/mlp_unsw_s0/adv_eps1.0.parquet",
+ "features": 40,
+ "jittered_features": [
+  "dur",
+  "spkts",
+  "dpkts",
+  "sbytes",
+  "dbytes",
+  "rate",
+  "sload",
+  "dload",
+  "sloss",
+  "dloss",
+  "sinpkt",
+  "dinpkt",
+  "sjit",
+  "djit",
+  "tcprtt",
+  "synack",
+  "ackdat",
+  "smean",
+  "dmean",
+  "response_body_len",
+  "ct_srv_src",
+  "ct_dst_ltm",
+  "ct_src_dport_ltm",
+  "ct_dst_src_ltm",
+  "ct_src_ltm",
+  "ct_srv_dst"
+ ],
+ "sigma": 0.05,
+ "copies": 20,
+ "seed": 0,
+ "threshold": 0.8774617910385132,
+ "test_fpr": 0.05192799001841839,
+ "test_recall": 0.7361681947518179,
+ "counts": {
+  "detected": 13971,
+  "evaded": 1073,
+  "evaded_used": 1073,
+  "benign_passed": 31914,
+  "missed": 5007
+ },
+ "primary_evaded_vs_benign": {
+  "n_pos": 1073,
+  "n_neg": 5365,
+  "auc": {
+   "score": 0.989755491262706,
+   "score_jitter": 0.99005123644067,
+   "score_jitter_shap": 0.9909317840513006
+  },
+  "gain_over_score": 0.0011762927885945462,
+  "gain_over_score_ci": [
+   4.97794288166209e-05,
+   0.003028107083205547
+  ],
+  "gain_over_score_jitter": 0.0008805476106306109,
+  "gain_over_score_jitter_ci": [
+   -0.0002528447559300373,
+   0.0028040833680032344
+  ]
+ },
+ "evaded_vs_missed": {
+  "n_pos": 1073,
+  "n_neg": 5007,
+  "auc": {
+   "score": 0.9352624871312503,
+   "score_jitter": 0.935235684021866,
+   "score_jitter_shap": 0.9377477309958043
+  },
+  "gain_over_score": 0.0024852438645540653,
+  "gain_over_score_ci": [
+   0.000476906887673223,
+   0.004560388522238564
+  ],
+  "gain_over_score_jitter": 0.0025120469739383644,
+  "gain_over_score_jitter_ci": [
+   0.0007386699627046356,
+   0.004437294311728742
+  ]
+ },
+ "matched_vs_benign": {
+  "margin": {
+   "n_pairs": 1073,
+   "auc": 0.7364219957978997,
+   "ci": [
+    0.7211433699663606,
+    0.753924399541747
+   ]
+  },
+  "margin_sd": {
+   "n_pairs": 1073,
+   "auc": 0.4850950510236431,
+   "ci": [
+    0.45706874403406844,
+    0.5086642262984776
+   ]
+  },
+  "shap_l1": {
+   "n_pairs": 1073,
+   "auc": 0.4856987012400452,
+   "ci": [
+    0.46002361184335666,
+    0.5106921436010037
+   ]
+  },
+  "shap_l1_rel": {
+   "n_pairs": 1073,
+   "auc": 0.4774421559780045,
+   "ci": [
+    0.4514516702002642,
+    0.5027534049780732
+   ]
+  },
+  "shap_rank": {
+   "n_pairs": 1073,
+   "auc": 0.4911002849750158,
+   "ci": [
+    0.46468240181564086,
+    0.516062024842595
+   ]
+  },
+  "shap_top10": {
+   "n_pairs": 1073,
+   "auc": 0.5093730810220188,
+   "ci": [
+    0.487805190783868,
+    0.5320479419870429
+   ]
+  }
+ },
+ "matched_vs_missed": {
+  "margin": {
+   "n_pairs": 1073,
+   "auc": 0.7102244449675115,
+   "ci": [
+    0.6956945191166036,
+    0.7268998479148879
+   ]
+  },
+  "margin_sd": {
+   "n_pairs": 1073,
+   "auc": 0.49568281525089697,
+   "ci": [
+    0.4726143222310912,
+    0.5195193988859831
+   ]
+  },
+  "shap_l1": {
+   "n_pairs": 1073,
+   "auc": 0.519444919740578,
+   "ci": [
+    0.4951052001643318,
+    0.5433914849708468
+   ]
+  },
+  "shap_l1_rel": {
+   "n_pairs": 1073,
+   "auc": 0.5164336171502673,
+   "ci": [
+    0.4926653024461296,
+    0.5400939045225126
+   ]
+  },
+  "shap_rank": {
+   "n_pairs": 1073,
+   "auc": 0.45947509356578353,
+   "ci": [
+    0.4356036914730716,
+    0.4829021070432517
+   ]
+  },
+  "shap_top10": {
+   "n_pairs": 1073,
+   "auc": 0.5378210746016125,
+   "ci": [
+    0.5173133721985635,
+    0.5599532692219165
+   ]
+  }
+ },
+ "evaded_more_unstable_than_own_clean": {
+  "margin_sd": 0.23951537744641194,
+  "shap_l1": 0.6123019571295434,
+  "shap_l1_rel": 0.7791239515377446,
+  "shap_rank": 0.5312208760484622,
+  "shap_top10": 0.320596458527493
+ },
+ "drift": {
+  "changed_detected": 10165,
+  "evaded": 1073,
+  "spearman_drift_margin_change": 0.9122070556262815,
+  "auc_unmatched": 0.6982852924377873,
+  "matched_on_margin_change": {
+   "n_pairs": 1071,
+   "auc": 0.5173825521494,
+   "ci": [
+    0.5054644079854165,
+    0.5293023309541681
+   ]
+  }
+ },
+ "deepshap_check": {
+  "flows": 40,
+  "median_rank_correlation": 0.9324577861163228,
+  "median_relative_l1": 0.1870911410608047
+ }
+}
