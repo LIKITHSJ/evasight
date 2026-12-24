@@ -76,7 +76,7 @@ At a threshold of 0.5 both detectors flag 21 to 31% of benign flows, which no op
 | XGBoost, seed 2 | 80.6% | 3,514 (23.0%) | +0.014 (-0.034 to 0.057) | +0.054 (-0.088 to 0.164) |
 | MLP, seed 0 | 73.6% | 1,073 (7.7%) | 0.000 (-0.001 to 0.000) | -0.001 (-0.004 to 0.002) |
 | MLP, seed 1 | 71.3% | 1,237 (9.1%) | 0.000 (-0.001 to 0.002) | 0.000 (-0.004 to 0.003) |
-| MLP, seed 2 | 73.3% | 890 (6.4%) | 0.000 (-0.001 to 0.001) | -0.001 (-0.004 to 0.001) |
+| MLP, seed 2 | 73.2% | 890 (6.4%) | 0.000 (-0.001 to 0.001) | -0.001 (-0.004 to 0.001) |
 
 Groups of near-copies are kept together, as in the checks above. No model shows a clear gain in either comparison. The two model types tell us different things. For the MLP the intervals are tight, but the score and its jitter already separate evaded from benign flows (AUC 0.987 to 0.989), so little could be added. For XGBoost there is room (AUC 0.90 to 0.91), but the intervals are wide and a gain of up to about 0.05 cannot be ruled out.
 
