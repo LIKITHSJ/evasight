@@ -671,3 +671,22 @@ of incremental stability evidence remains open.
 The [Phase 8 protocol](../docs/phase8_execution_protocol.md) records input
 binding, thresholds, selection and resource limits. This manuscript remains a
 working research draft pending author approval and venue formatting.
+
+## Phase 9 bounded qualification work
+
+A second checksum-bound software parity replay on 128 disjoint original
+CIC-IDS2017 test positions reproduced the raw and calibrated reference scores
+exactly. This replay used known historical scores and does not estimate
+population accuracy or establish capture independence.
+
+In a separate four-original validation development screen, 16,384-draw SHAP
+met the frozen completeness threshold on six of eight and seven of eight
+attempts at background sizes of 128 and 256. Empirical local ridge surrogates
+trained and tested on separate pools of original reference records passed
+one of eight and two of eight attempts at their respective bandwidths. The
+surrogates are separate candidate methods. The existing SHAP and LIME
+interfaces retain experimental status. The screen took 15.203 s wall time and
+peaked at 1,326,161,920 bytes. No independent detector result or shared
+deployment qualification was obtained. The acceptance criteria, numerical
+records and dependency handoff are documented in the
+[Phase 9 acceptance register](../docs/phase9_acceptance.md).

@@ -252,12 +252,21 @@ def main():
         os.environ[key] = "2"
     request = json.loads(sys.stdin.readline(4096))
     operation = request["operation"]
-    if operation not in {"qualification", "predict", "shap", "lime"}:
+    if operation not in {"qualification", "phase9-replay", "phase9-screen", "predict", "shap", "lime"}:
         raise ValueError("Unexpected operation")
     bundle = Bundle()
-    result = qualify(bundle) if operation == "qualification" else interactive(
-        operation, request["position"], bundle,
-    )
+    if operation == "qualification":
+        result = qualify(bundle)
+    elif operation == "phase9-replay":
+        from .phase9_replay import replay
+
+        result = replay(bundle)
+    elif operation == "phase9-screen":
+        from .phase9_explanation_screen import screen
+
+        result = screen(bundle)
+    else:
+        result = interactive(operation, request["position"], bundle)
     from ctypes import wintypes
 
     from scripts.run_phase6_guarded_diagnostics import ProcessMemory
