@@ -1,0 +1,15 @@
+{
+ "commit": "ef6501f5f92e0160ecdeec669b16a687f9960433",
+ "python": "3.12.16",
+ "platform": "macOS-26.7.3-arm64-arm-64bit",
+ "packages": {
+  "numpy": "2.5.4",
+  "pandas": "3.1.1",
+  "pyarrow": "26.0.1",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "xgboost": "3.4.1",
+  "torch": "2.15.0",
+  "shap": "0.54.1"
+ }
+}
