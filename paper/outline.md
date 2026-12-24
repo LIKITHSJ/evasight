@@ -1,7 +1,7 @@
 # Evasight: paper outline
 
-Working title: *Do Explanations of a Network Intrusion Detector Remain Stable Under
-Realistic Evasion?*
+Working title — *Do Explanations of a Network Intrusion Detector Remain Stable Under
+Constrained Flow-Feature Evasion?*
 
 `paper/manuscript.md` is the current integrated working draft. The files `02_related_work.md`
 through `05_attack.md` remain the editable section drafts; the experiment and reproducibility
@@ -9,7 +9,7 @@ ledgers are maintained alongside them. The manuscript is not submission-ready.
 
 ## Manuscript sections
 
-1. Abstract — pending final results.
+1. Abstract — exploratory Phase 5 results and their limitations.
 2. Keywords.
 3. Introduction — motivate explanations as a possible complementary, not assumed, evasion signal.
 4. Motivation and problem statement.
@@ -22,7 +22,7 @@ ledgers are maintained alongside them. The manuscript is not submission-ready.
 10. Detection models — XGBoost and MLP, with results separated by provenance and run type.
 11. Explainability methods — SHAP and LIME; distinguish their outputs.
 12. Adversarial perturbation methodology — see `05_attack.md`.
-13. Explanation stability metrics — planned; no stability conclusion is established.
+13. Explanation stability metrics — Phase 5 metric definitions and descriptive contrasts.
 14. Experimental setup and reproducibility.
 15. Experimental results — see `experimental_results.md`.
 16. Ablation studies — pending.

@@ -81,4 +81,9 @@ Likhith (threat model, data, attacks) and Sharath (models, explanations, evaluat
 
 ## Status
 
-Work in progress. A preprint is in preparation.
+The retrospective Phase 5 SHAP analysis is complete. Its supplied analytical evidence was
+independently accepted for exploratory interpretation. Prospective validation, incremental
+value beyond model scores, and the corrected-cohort paired LIME comparison remain open.
+The [working manuscript](paper/manuscript.md) and [revision 2 protocol](docs/phase5_exploratory_protocol_v2.md)
+record the findings and reproducibility steps. Generated analysis outputs and figures are kept
+in local versioned artifact directories and are available in the review package.
