@@ -49,3 +49,9 @@ PR #17 remains open with `CHANGES_REQUESTED`, no outstanding review request, hea
 PR #56 reports null or inconclusive fixed-FPR instability gains, with test FPR 4.1–5.5% after a validation-selected 1% target. Near-copy grouping changes the apparent result; missed attacks and raw-feature controls indicate traffic/class signal; models share one test set. The paper's secondary classifier uses a test-derived cohort, not sealed external evaluation. SHAP explains raw margins/logits while the operating threshold uses calibrated probability. Exact result outputs and per-seed historical bundles remain missing, so table-level independent recalculation is unavailable.
 
 Recommended next step: Likhith supplies a checksum-verifiable PR #56 evidence packet; Sharath and Likhith jointly resolve PR #17's dataset policy and review overlap in STATUS/manuscript; then complete review and merge the existing #51–#55 stack sequentially under normal approvals. Keep Phase 10D acceptance unresolved and Phase 10E unstarted. Temporary handover remains postponed.
+
+## Preservation and review state
+
+The complete active working-tree backup at `C:\Users\Sharath\OneDrive\Desktop\EVASIGHT_Pre_PR56_Integration_Backup.zip` contains 56 SHA-256-verified modified/untracked files (backup SHA-256 `7bd3a38153404d3813f5723bb8eecbfa36cbed087a7d04362251feceda585a07`, 168,218 bytes). All 56 paths are represented in the local candidate snapshot commits; the active branch and working tree were not altered. Credentials, virtual environments, datasets, and model binaries were excluded from the backup.
+
+The stale `pr56-validation` worktree registration was left unchanged after Git's prune dry run identified a missing worktree gitdir and supported cleanup previously failed with Windows `Invalid argument`. The isolated clone was used as authorized. No remote ref or PR was changed.
