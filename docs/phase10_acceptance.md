@@ -99,3 +99,20 @@ checks each result's fidelity and anchor error. Phase 10B Permutation
 SHAP and Phase 10A safeguards remain in effect. Capture-held-out
 validation and operational detector effectiveness remain open.
 [Follow-up evidence](phase10c_followup_v1_results.md).
+
+
+## Phase 10D operational validation
+
+Phase 10D is open. The primary cohort eligibility gate is unmet. No primary outcomes were opened and no operational detector was promoted. The measured secondary diagnostic is historical classification-failure screening. [Evidence](phase10d_operational_validation_report.md).
+
+The expanded IoT-23 v1 audit yields seven candidate collection contexts
+after exact-event and gateway grouping, or six under the conditional
+host-reuse linkage. Zero independent groups are verified against the
+seven-group requirement. No partitions were assigned. Independent
+review of the expanded work is pending.
+[Expanded benchmark results](phase10d_expanded_benchmark_results.md).
+
+The proposed scope-limited development closure is pending independent
+review and Sharath's explicit approval. The acceptance matrix keeps the
+native and operational evidence gates open.
+[Final disposition](PHASE10D_FINAL_DISPOSITION.md).

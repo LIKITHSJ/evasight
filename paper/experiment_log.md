@@ -280,3 +280,20 @@ distinct checks. Final independent approval followed the arithmetic,
 qualification, archive and patch verification recorded in the
 [acceptance register](../docs/phase10_acceptance.md). The original
 10/12 qualification and development evidence were preserved.
+
+
+## Phase 10D operational validation
+
+Phase 10D inventoried nine processed partitions, audited the historical cache and ran the frozen score-only diagnostic. No primary evaluation was performed. [Audit](../docs/phase10d_operational_validation_report.md).
+
+
+## Phase 10D adaptive follow-up
+
+The adaptive follow-up examined new source and compatibility routes, tested outcome-free cohort intake, and drafted a data request. The independent comparison is awaiting custodian evidence. [Follow-up](../docs/phase10d_followup_results.md).
+
+The expanded IoT-23 v1 grouping assessor used the saved 30,423,390-row
+audit and publisher context aggregate. Seven candidate contexts
+remained after exact-event and collection-context grouping, or six
+if the conditional host link holds. Device or session independence
+remains unverified. No cohort was frozen and no model was fitted.
+[Expanded benchmark results](../docs/phase10d_expanded_benchmark_results.md).

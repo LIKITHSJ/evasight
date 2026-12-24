@@ -752,3 +752,34 @@ attribution-rank correlation 0.9492818889970789, six exact replays, six
 defined rank comparisons and zero numerical failures. Final independent
 review checked arithmetic for 126 recorded calls across development,
 confirmation and qualification. [Review record](../docs/phase10_acceptance.md).
+
+
+## Phase 10D operational validation
+
+Phase 10D historical failure-screening results are reported at 1%, 5% and 10% review budgets. Raw margin recovered 515, 691 and 831 benchmark disagreements respectively. The table includes comparator counts and precision and recall. [Results](../docs/phase10d_operational_validation_report.md).
+
+
+## Phase 10D adaptive follow-up
+
+The original 1% diagnostic remains 515 raw-margin, 232 calibrated-margin, and 12 fixed-random disagreements. No historical scores were reused for prospective qualification. No independent explanation benefit was estimated. [Follow-up disposition](../docs/phase10d_followup_results.md).
+
+
+## Phase 10D dataset-native alternative
+
+The dataset-native investigation measured capture and device-family support from publisher metadata. It produced no classification, calibration, explanation, review screening or evasion estimates. [Audit](../docs/phase10d_native_model_results.md).
+
+
+## Phase 10D executed dataset eligibility
+
+The bounded IoT-23 v1 audit measured 490,837 benign and 720,546 malicious labeled flows. There were zero exact repeated event tuples under the declared identity key, with substantial cross-capture overlap in candidate feature vectors. No predictive results were generated. [Measured audit](../docs/audit/phase10d_executed_iot23_v1.json).
+## Phase 10D expanded eligibility addendum
+
+The expanded full flow audit recorded 8,785,649 benign and 21,637,741
+malicious rows, zero unknown or ambiguous labels and zero exact
+cross-capture event overlap under the audit key. The run took
+1,124.78 seconds, peaked at 266,051,584 bytes working set and produced
+a 1,473,830,912-byte final index. Nine of 13 mixed captures met initial
+class support. Seven candidate contexts remain, or six under the
+reported host-reuse assumption. Zero independent groups were verified.
+No native performance or review ranking was measured.
+[Expanded results](../docs/phase10d_expanded_benchmark_results.md).

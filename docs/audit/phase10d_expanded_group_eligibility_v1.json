@@ -1,0 +1,22 @@
+{
+  "minimum_per_class": 100,
+  "required_independent_groups": 7,
+  "preliminary_class_supported_captures": [
+    "CTU-IoT-Malware-Capture-1-1",
+    "CTU-IoT-Malware-Capture-3-1",
+    "CTU-IoT-Malware-Capture-34-1",
+    "CTU-IoT-Malware-Capture-35-1",
+    "CTU-IoT-Malware-Capture-48-1",
+    "CTU-IoT-Malware-Capture-49-1",
+    "CTU-IoT-Malware-Capture-60-1",
+    "CTU-IoT-Malware-Capture-8-1",
+    "CTU-IoT-Malware-Capture-9-1"
+  ],
+  "mixed_captures": 13,
+  "context_upper_bound_after_exact_event_links": 7,
+  "context_upper_bound_if_reported_host_reuse_links_devices": 6,
+  "minimum_extra_supported_groups_if_host_links_hold": 1,
+  "unverified_physical_device_or_session_independence": true,
+  "approved_evaluation_partitions": null,
+  "state": "pending_verified_independence"
+}

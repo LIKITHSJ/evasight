@@ -363,3 +363,33 @@ The approved follow-up archive hash and the scope of independent
 verification are recorded in the [Phase 10 acceptance register](../docs/phase10_acceptance.md).
 Verification of the recorded arithmetic and provenance was independent
 of local execution of the experiments.
+
+
+## Phase 10D operational validation
+
+Run python -m scripts.audit_phase10d_operational in a reproduction checkout where the exclusive output path is absent. The aggregate JSON binds the source, protocol, historical score cache, test data and prior-use ledger. [Protocol](../docs/phase10d_operational_validation_protocol.md).
+
+
+## Phase 10D adaptive follow-up
+
+For prospective intake, use python -m scripts.validate_phase10d_intake_v2 MANIFEST EVIDENCE_DIRECTORY inside the authorized environment. A successful metadata check remains provisional until supporting records are verified. The original command is retained in the historical review archives. [Prospective protocol](../docs/phase10d_followup_protocol.md).
+
+
+## Phase 10D dataset-native alternative
+
+Run python -m scripts.audit_phase10d_native_metadata against the IoT-23 v2 provider README. The versioned result records the exact input digest. The audit reads metadata only. [Protocol proposal](../docs/phase10d_native_model_protocol.md).
+
+
+## Phase 10D executed dataset eligibility
+
+Retrieve the versioned labeled-flow files and README paths from the executed audit, verify sizes and SHA-256, and run python -m scripts.audit_phase10d_iot23_flows on the downloaded directory. Name local files as capture.conn.log.labeled and capture.README.md. [Protocol](../docs/phase10d_executed_benchmark_protocol.md).
+## Phase 10D handover reproduction
+
+Review the saved aggregates without opening the raw flow tables.
+From the repository root, reproduce the eligibility result with
+`python -m scripts.assess_phase10d_expanded_groups docs/audit/phase10d_expanded_flow_audit.json docs/audit/phase10d_expanded_group_context.json`.
+Compare the JSON with the [versioned eligibility record](../docs/audit/phase10d_expanded_group_eligibility_v1.json).
+The original and expansion receipts contain the per-file public sources,
+sizes and SHA-256 values. Verify an authorized durable backup against
+its manifest before using any files. The [portable handover](../docs/EVASIGHT_COLLABORATOR_HANDOVER.md)
+lists runtime artifacts, application commands and recovery paths.

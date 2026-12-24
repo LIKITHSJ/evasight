@@ -104,3 +104,8 @@ questions remain open.
 
 The [application readiness assessment](../docs/phase6_application_readiness.md)
 supports a read-only evidence viewer with inference and live explanations gated.
+
+
+## Phase 10D operational validation
+
+Which authorized incident collection can provide model-independent evasion adjudication, suitable controls, and incident and capture linkage for an independently powered test? [Acquisition specification](../docs/phase10d_operational_validation_report.md).

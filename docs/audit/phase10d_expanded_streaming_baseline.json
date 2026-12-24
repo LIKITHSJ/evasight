@@ -1,0 +1,545 @@
+{
+  "capture_order": [
+    "CTU-Honeypot-Capture-4-1",
+    "CTU-Honeypot-Capture-5-1",
+    "CTU-IoT-Malware-Capture-1-1",
+    "CTU-IoT-Malware-Capture-20-1",
+    "CTU-IoT-Malware-Capture-21-1",
+    "CTU-IoT-Malware-Capture-3-1",
+    "CTU-IoT-Malware-Capture-34-1",
+    "CTU-IoT-Malware-Capture-42-1",
+    "CTU-IoT-Malware-Capture-44-1",
+    "CTU-IoT-Malware-Capture-8-1"
+  ],
+  "captures": {
+    "CTU-Honeypot-Capture-4-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "benign": 452
+      },
+      "detailed_labels": {
+        "-": 452
+      },
+      "rows": 452,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {},
+      "original_scenario": "CTU-Honeypot-Capture-4-1",
+      "bytes": 61653,
+      "sha256": "aebe40ea0e03b120265a5c7bc140dd9b0d3fe2fce65559e84776b7dd5360e71e",
+      "index_bytes": 49152,
+      "elapsed_seconds": 0.01784380000026431,
+      "peak_working_set_bytes": 164237312
+    },
+    "CTU-Honeypot-Capture-5-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "benign": 1374
+      },
+      "detailed_labels": {
+        "-": 1374
+      },
+      "rows": 1374,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 93
+      },
+      "original_scenario": "CTU-Honeypot-Capture-5-1",
+      "bytes": 182147,
+      "sha256": "f36db06e7d6ba7364e932a5b003f75835e004b320d70019e8a2f0ba8685d9262",
+      "index_bytes": 151552,
+      "elapsed_seconds": 0.029523199999857752,
+      "peak_working_set_bytes": 164548608
+    },
+    "CTU-IoT-Malware-Capture-1-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "malicious": 539473,
+        "benign": 469275
+      },
+      "detailed_labels": {
+        "PartOfAHorizontalPortScan": 539465,
+        "-": 469275,
+        "C&C": 8
+      },
+      "rows": 1008748,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 401628,
+        "1": 394676
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-1-1",
+      "bytes": 148305428,
+      "sha256": "953e8c27a9b2fcfc2776aa136baf9249e6dde4cf752b9192ac7ca0e63b86e232",
+      "index_bytes": 44744704,
+      "elapsed_seconds": 6.991431499999635,
+      "peak_working_set_bytes": 229773312
+    },
+    "CTU-IoT-Malware-Capture-20-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "benign": 3193,
+        "malicious": 16
+      },
+      "detailed_labels": {
+        "-": 3193,
+        "C&C-Torii": 16
+      },
+      "rows": 3209,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 815,
+        "1": 72,
+        "2": 532
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-20-1",
+      "bytes": 419604,
+      "sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711",
+      "index_bytes": 44929024,
+      "elapsed_seconds": 7.1293298000000505,
+      "peak_working_set_bytes": 229773312
+    },
+    "CTU-IoT-Malware-Capture-21-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "benign": 3272,
+        "malicious": 14
+      },
+      "detailed_labels": {
+        "-": 3272,
+        "C&C-Torii": 14
+      },
+      "rows": 3286,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 1017,
+        "1": 144,
+        "2": 41,
+        "3": 1039
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-21-1",
+      "bytes": 428943,
+      "sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb",
+      "index_bytes": 45174784,
+      "elapsed_seconds": 7.260260799999742,
+      "peak_working_set_bytes": 229773312
+    },
+    "CTU-IoT-Malware-Capture-3-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "malicious": 151567,
+        "benign": 4536
+      },
+      "detailed_labels": {
+        "PartOfAHorizontalPortScan": 145597,
+        "-": 4536,
+        "C&C": 8,
+        "Attack": 5962
+      },
+      "rows": 156103,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 11,
+        "1": 73933,
+        "2": 11936,
+        "3": 3,
+        "4": 1
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-3-1",
+      "bytes": 24383537,
+      "sha256": "9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0",
+      "index_bytes": 52563968,
+      "elapsed_seconds": 9.060632699999587,
+      "peak_working_set_bytes": 240431104
+    },
+    "CTU-IoT-Malware-Capture-34-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "det_label"
+      ],
+      "labels": {
+        "benign": 1923,
+        "malicious": 21222
+      },
+      "detailed_labels": {
+        "-": 1923,
+        "C&C": 6706,
+        "PartOfAHorizontalPortScan": 122,
+        "DDoS": 14394
+      },
+      "rows": 23145,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 824,
+        "1": 2741,
+        "2": 356,
+        "3": 57,
+        "4": 16,
+        "5": 1
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-34-1",
+      "bytes": 2926718,
+      "sha256": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e",
+      "index_bytes": 53833728,
+      "elapsed_seconds": 9.401346699999522,
+      "peak_working_set_bytes": 241262592
+    },
+    "CTU-IoT-Malware-Capture-42-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "malicious": 6,
+        "benign": 4420
+      },
+      "detailed_labels": {
+        "FileDownload": 3,
+        "C&C-FileDownload": 3,
+        "-": 4420
+      },
+      "rows": 4426,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 509,
+        "1": 483,
+        "2": 127,
+        "3": 51,
+        "4": 35,
+        "5": 1,
+        "6": 145
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-42-1",
+      "bytes": 585829,
+      "sha256": "269fa1b22d9a37e159cf41b81a213a0032d21306f5d39b4c20cb0d211b04e8aa",
+      "index_bytes": 54181888,
+      "elapsed_seconds": 9.573479200000293,
+      "peak_working_set_bytes": 241262592
+    },
+    "CTU-IoT-Malware-Capture-44-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "malicious": 26,
+        "benign": 211
+      },
+      "detailed_labels": {
+        "C&C-FileDownload": 11,
+        "C&C": 14,
+        "-": 211,
+        "DDoS": 1
+      },
+      "rows": 237,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 73,
+        "1": 9,
+        "2": 26,
+        "3": 22,
+        "4": 4,
+        "6": 11,
+        "7": 4
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-44-1",
+      "bytes": 31179,
+      "sha256": "12cd99bcda78140dd5f31cf3d786642f150e42e0ebc3599190f35314e406f71f",
+      "index_bytes": 54198272,
+      "elapsed_seconds": 9.592603500000223,
+      "peak_working_set_bytes": 241262592
+    },
+    "CTU-IoT-Malware-Capture-8-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "benign": 2181,
+        "malicious": 8222
+      },
+      "detailed_labels": {
+        "-": 2181,
+        "C&C": 8222
+      },
+      "rows": 10403,
+      "within_capture_event_repeat_rows": 0,
+      "event_overlap_by_first_owner": {},
+      "feature_overlap_by_first_owner": {
+        "0": 17,
+        "1": 6168,
+        "2": 1302,
+        "3": 188,
+        "4": 48,
+        "5": 1,
+        "6": 763,
+        "7": 184,
+        "8": 19
+      },
+      "original_scenario": "CTU-IoT-Malware-Capture-8-1",
+      "bytes": 1431000,
+      "sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+      "index_bytes": 54771712,
+      "elapsed_seconds": 9.848594699999921,
+      "peak_working_set_bytes": 241340416
+    }
+  },
+  "batch_rows": 65536,
+  "sqlite_cache_kib": 65536,
+  "runtime_seconds": 9.848943599999984,
+  "peak_working_set_bytes": 241340416,
+  "index_bytes": 54771712,
+  "event_fields": [
+    "ts",
+    "id.orig_h",
+    "id.orig_p",
+    "id.resp_h",
+    "id.resp_p",
+    "proto"
+  ],
+  "feature_fields": [
+    "proto",
+    "service",
+    "duration",
+    "orig_bytes",
+    "resp_bytes",
+    "orig_pkts",
+    "resp_pkts"
+  ]
+}

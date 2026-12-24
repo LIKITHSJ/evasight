@@ -745,3 +745,35 @@ in the development comparison. Held-out effective sample size was
 unchanged because evaluation retained the same weights. Capture-held-out
 generalization and operational detector effectiveness remain open.
 [Independent review record](../docs/phase10_acceptance.md).
+
+
+## Phase 10D operational validation
+
+In a separate descriptive diagnostic of 274,132 historical CIC-IDS2017 predictions, raw score margin recovered 515 of 878 benchmark disagreements at a 1% review budget, versus 232 for calibrated margin and 12 for fixed random ranking. The prior exposure and capture dependence limit inference. Independently adjudicated evasion labels were unavailable. [Protocol and results](../docs/phase10d_operational_validation_report.md).
+
+
+## Phase 10D adaptive follow-up
+
+The adaptive follow-up specifies a capture-held-out prediction-review study with independent intrusion labels and fixed review budgets. It adds a separate intake for independently confirmed evasion. Neither task has an eligible independent cohort. [Follow-up evidence](../docs/phase10d_followup_results.md).
+
+
+## Phase 10D dataset-native alternative
+
+A dataset-native feasibility audit found 28 published IoT-23 v2 capture files. The 20 malware-scenario files used one device family and the eight benign-scenario files represented three disjoint device families, one split into six files. These scenario metadata do not determine flow-level error rates. No model was fitted or evaluated. [Dataset-native evidence](../docs/phase10d_native_model_results.md).
+
+
+## Phase 10D executed dataset eligibility
+
+An executed IoT-23 v1 flow audit counted 1,211,383 records across ten complete published tables. Eight infected-device scenarios contained both labels, four met the prespecified support minimum, and seven independent groups were required. The native benchmark stopped before fitting. Published flow labels and evasion incident adjudication remain separate. [Executed benchmark evidence](../docs/phase10d_executed_benchmark_results.md).
+## Phase 10D benchmark feasibility addendum
+
+The licensed IoT-23 v1 expansion audited 30,423,390 original flows
+across 15 selected publisher tables. Nine captures satisfied initial
+class support. Collection context and a conditional host linkage
+yielded upper bounds of seven and six groups respectively, with zero
+verified independent groups. The data support an audit of class
+support and provenance in the selected laboratory captures. Held-out
+classification, calibration, explanation fidelity and prospective
+review performance were not estimated. Independently adjudicated
+evasion outcomes and comparable controls remain unavailable for
+operational evaluation. [Phase 10D disposition](../docs/PHASE10D_FINAL_DISPOSITION.md).
