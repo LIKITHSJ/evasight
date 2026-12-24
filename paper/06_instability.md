@@ -8,7 +8,11 @@ We take every attack flow that a calibrated XGBoost detector caught (score at le
 
 A defender sees only the flow that arrives. We therefore measure instability on that flow alone: we add 5% multiplicative noise to its numeric features 20 times, compute exact TreeSHAP values each time, and record how far they move from the original values (relative L1 distance, rank correlation and top-10 overlap). The score's own movement under the same noise is recorded too, because it needs no explanation.
 
-The primary measure was fixed before the runs: the gain in cross-fitted AUC, evaded against benign, from adding instability to the score and its jitter. The checks in the second table were added after we saw the first result.
+The planned measure was fixed before the runs: the gain in cross-fitted AUC, evaded against benign, from adding instability to the score and its jitter. The checks in the second table were added after we saw the first result.
+
+Our conclusion rests on one measure: this gain with near-copies kept together and the threshold chosen at a false-positive rate of 1% on validation, for the six UNSW-NB15 models. The plan for that run was written after the results at a threshold of 0.5 and before the run itself, but we singled out this measure as the main one only afterwards. Everything else is a check or a description. We do not correct for multiple comparisons. A correction would only widen the intervals, which cannot turn a missing gain into a clear one, but it does mean that single positive intervals among the many checks should not be read as findings.
+
+SHAP values, the jitter of the score and the matching all use the margin, the model output before calibration, while the threshold applies to the calibrated score. The calibrated score is a non-decreasing function of the margin, so a comparison that includes the margin already contains what the calibrated score can offer.
 
 ## Result of the planned test
 
@@ -29,8 +33,8 @@ Gain in AUC over the score and its jitter, with 95% intervals:
 | Comparison | Added to the score | Seed 0 | Seed 1 | Seed 2 |
 |---|---|---|---|---|
 | Evaded vs benign | instability | +0.011 (-0.012 to 0.032) | +0.008 (-0.014 to 0.028) | +0.029 (0.004 to 0.058) |
-| Missed vs benign | instability | +0.012 (-0.002 to 0.027) | +0.017 (0.005 to 0.029) | +0.026 (0.010 to 0.042) |
-| Evaded vs missed | instability | -0.006 (-0.053 to 0.024) | +0.019 (-0.043 to 0.088) | +0.089 (0.015 to 0.158) |
+| Missed vs benign | instability | +0.012 (0.000 to 0.024) | +0.018 (0.004 to 0.033) | +0.028 (0.012 to 0.043) |
+| Evaded vs missed | instability | +0.006 (-0.039 to 0.041) | +0.016 (-0.056 to 0.086) | +0.090 (0.007 to 0.168) |
 | Evaded vs benign | size of the SHAP values | +0.034 (0.008 to 0.063) | +0.028 (0.010 to 0.050) | +0.050 (0.018 to 0.085) |
 | Evaded vs benign | the 40 input features | +0.073 (0.024 to 0.131) | +0.068 (0.024 to 0.122) | +0.095 (0.036 to 0.161) |
 
@@ -42,9 +46,9 @@ Drift against the clean flow is no better. It follows the change in the model's 
 
 CIC-IDS2017 and CSE-CIC-IDS2018 have only 93 and 197 evaded flows at ε = 1.0, with one model each, so they can support the UNSW-NB15 result but not replace it.
 
-Instability adds nothing against benign flows (gain +0.001 and 0.000), because the score alone already separates evaded from benign flows (AUC 0.999 and 1.000). At the same score, evaded flows have less stable explanations than benign flows (AUC of relative instability 0.89 with 21 pairs and 0.86 with 192 pairs). This is the opposite direction to UNSW-NB15, and the jitter of the score shows it equally well (0.87 and 0.88).
+Instability adds nothing against benign flows (gain +0.001 and 0.000), because the score alone already separates evaded from benign flows (AUC 0.999 and 1.000). With near-copies kept together the gain is 0.000 for both. At the same score, evaded flows have less stable explanations than benign flows (AUC of relative instability 0.89 with 21 pairs and 0.86 with 192 pairs). This is the opposite direction to UNSW-NB15, and the jitter of the score shows it equally well (0.87 and 0.88).
 
-Compared with missed attacks at the same score, evaded flows first looked much more stable (0.28 and 0.29). The two groups contain different attacks: in CSE-CIC-IDS2018, 176 of the 197 evaded flows are NMAP port scans, against 5 of the 105 missed attacks. When we also match the attack class, the difference in CIC-IDS2017 disappears (0.52, interval 0.42 to 0.63, 34 pairs). In that comparison the rank measure is higher for evaded flows (0.64, 0.55 to 0.74), but so is the jitter of the score (0.72, 0.62 to 0.83), and the scores themselves are not perfectly matched (0.43). CSE-CIC-IDS2018 leaves 8 matched pairs, too few to test.
+Compared with missed attacks at the same score, evaded flows first looked much more stable (0.28 and 0.29). The two groups contain different attacks: in CSE-CIC-IDS2018, 176 of the 197 evaded flows are NMAP port scans, against 5 of the 105 missed attacks. When we also match the attack class, the difference in CIC-IDS2017 disappears (0.49, interval 0.38 to 0.61, 34 pairs). In that comparison the rank measure is higher for evaded flows (0.63, 0.54 to 0.73), but so is the jitter of the score (0.65, 0.55 to 0.75), and the scores themselves are not perfectly matched (0.43). The 34 pairs come from only 12 and 10 groups of near-copies. CSE-CIC-IDS2018 leaves 8 matched pairs, too few to test.
 
 ## MLP on UNSW-NB15
 
@@ -55,10 +59,11 @@ The attack rarely succeeds: 50, 106 and 59 flows evade at ε = 1.0 (0.27, 0.58 a
 | | Seed 0 | Seed 1 | Seed 2 |
 |---|---|---|---|
 | Gain from instability, evaded vs benign, groups kept together | +0.025 (-0.013 to 0.053) | +0.025 (0.005 to 0.053) | 0.000 (-0.017 to 0.019) |
+| Gain from instability, evaded vs missed, groups kept together | +0.073 (0.009 to 0.186) | +0.119 (0.049 to 0.169) | -0.001 (-0.034 to 0.041) |
 | Relative instability, evaded vs benign, same score | 0.77 | 0.76 | 0.68 |
-| Relative instability, evaded vs missed, same class and score | 0.65 (0.54 to 0.75) | 0.62 (0.55 to 0.68) | 0.60 (0.50 to 0.71) |
+| Relative instability, evaded vs missed, same class and score | 0.65 (0.55 to 0.75) | 0.62 (0.55 to 0.69) | 0.62 (0.51 to 0.71) |
 
-Here evaded flows are less stable than benign flows, the opposite of XGBoost on the same data. They also look slightly less stable than missed attacks of the same class and score in all three seeds. The intervals in the last row treat pairs as independent and are too narrow given the number of groups. We regard the MLP result at this threshold as inconclusive.
+Here evaded flows are less stable than benign flows, the opposite of XGBoost on the same data. They also look slightly less stable than missed attacks of the same class and score in all three seeds. This is the one place where instability appears to separate evasion from ordinary missed attacks, in two of three seeds. The evidence is thin. The intervals in the last row treat pairs as independent and are too narrow given the number of groups, the matched scores differ slightly (0.54 to 0.55), and the gain for seed 0 fell to +0.025 (-0.078 to 0.058) when all missed attacks were used instead of a sample. We regard the MLP result at this threshold as inconclusive, and it does not hold at the threshold below, where 12 to 21 times as many flows evade.
 
 ## A realistic threshold
 
@@ -71,7 +76,7 @@ At a threshold of 0.5 both detectors flag 21 to 31% of benign flows, which no op
 | XGBoost, seed 2 | 80.6% | 3,514 (23.0%) | +0.014 (-0.034 to 0.057) | +0.054 (-0.088 to 0.164) |
 | MLP, seed 0 | 73.6% | 1,073 (7.7%) | 0.000 (-0.001 to 0.000) | -0.001 (-0.004 to 0.002) |
 | MLP, seed 1 | 71.3% | 1,237 (9.1%) | 0.000 (-0.001 to 0.002) | 0.000 (-0.004 to 0.003) |
-| MLP, seed 2 | 73.3% | 890 (6.4%) | 0.000 (-0.001 to 0.001) | -0.001 (-0.004 to 0.001) |
+| MLP, seed 2 | 73.2% | 890 (6.4%) | 0.000 (-0.001 to 0.001) | -0.001 (-0.004 to 0.001) |
 
 Groups of near-copies are kept together, as in the checks above. No model shows a clear gain in either comparison. The two model types tell us different things. For the MLP the intervals are tight, but the score and its jitter already separate evaded from benign flows (AUC 0.987 to 0.989), so little could be added. For XGBoost there is room (AUC 0.90 to 0.91), but the intervals are wide and a gain of up to about 0.05 cannot be ruled out.
 
@@ -86,3 +91,7 @@ The MLP remains harder to evade than XGBoost, but the gap depends on the thresho
 ## Limits
 
 The second classifiers, including the one on input features, are trained on flows from the same attack and the same testbed, whose features carry known shortcuts, so their results are not an estimate of field performance. At a threshold of 0.5 there are about 210 to 270 distinct groups of evaded XGBoost flows per seed, and about 70% of these flows are Fuzzers. At the 1% threshold there are 290 to 650 groups per model. All seeds share one test set, so they are not independent samples of traffic. The noise level was not varied.
+
+A few comparisons use a random sample of missed attacks, and the noise added to a flow depends on its position in the sample. Repeating them moved the gains against missed attacks by up to 0.012 for XGBoost and up to 0.05 for the MLP at a threshold of 0.5, and the class-matched AUCs of the 34 CIC-IDS2017 pairs by up to 0.08. The gains against benign flows on UNSW-NB15 did not move.
+
+Result files, checksums of the models, splits and attacked flows, and the software versions are in `results/instability/`.

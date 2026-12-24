@@ -1,0 +1,210 @@
+{
+ "tag": "mlp_unsw_s2",
+ "attack_file": "artifacts/unsw_mlp_attack/mlp_unsw_s2/adv_eps1.0.parquet",
+ "features": 40,
+ "jittered_features": [
+  "dur",
+  "spkts",
+  "dpkts",
+  "sbytes",
+  "dbytes",
+  "rate",
+  "sload",
+  "dload",
+  "sloss",
+  "dloss",
+  "sinpkt",
+  "dinpkt",
+  "sjit",
+  "djit",
+  "tcprtt",
+  "synack",
+  "ackdat",
+  "smean",
+  "dmean",
+  "response_body_len",
+  "ct_srv_src",
+  "ct_dst_ltm",
+  "ct_src_dport_ltm",
+  "ct_dst_src_ltm",
+  "ct_src_ltm",
+  "ct_srv_dst"
+ ],
+ "sigma": 0.05,
+ "copies": 20,
+ "seed": 0,
+ "threshold": 0.8784404397010803,
+ "test_fpr": 0.0441744400213891,
+ "test_recall": 0.7324797133523027,
+ "counts": {
+  "detected": 13901,
+  "evaded": 890,
+  "evaded_used": 890,
+  "benign_passed": 32175,
+  "missed": 5077
+ },
+ "primary_evaded_vs_benign": {
+  "n_pos": 890,
+  "n_neg": 4450,
+  "auc": {
+   "score": 0.9895417245297311,
+   "score_jitter": 0.9897457391743466,
+   "score_jitter_shap": 0.989850397677061
+  },
+  "gain_over_score": 0.00030867314732985207,
+  "gain_over_score_ci": [
+   -0.000654393384673907,
+   0.0012237470016412287
+  ],
+  "gain_over_score_jitter": 0.00010465850271434984,
+  "gain_over_score_jitter_ci": [
+   -0.0006933183941421727,
+   0.0008864821360938467
+  ]
+ },
+ "evaded_vs_missed": {
+  "n_pos": 890,
+  "n_neg": 4450,
+  "auc": {
+   "score": 0.9390742330513824,
+   "score_jitter": 0.9382904936245423,
+   "score_jitter_shap": 0.941052013634642
+  },
+  "gain_over_score": 0.001977780583259592,
+  "gain_over_score_ci": [
+   -0.0010239963388460947,
+   0.004555292892311665
+  ],
+  "gain_over_score_jitter": 0.0027615200100996606,
+  "gain_over_score_jitter_ci": [
+   0.00012426461305390103,
+   0.0053409607372806615
+  ]
+ },
+ "matched_vs_benign": {
+  "margin": {
+   "n_pairs": 890,
+   "auc": 0.7342090645120565,
+   "ci": [
+    0.7173534275975256,
+    0.7530517295795985
+   ]
+  },
+  "margin_sd": {
+   "n_pairs": 890,
+   "auc": 0.4725766948617599,
+   "ci": [
+    0.446574580229769,
+    0.4969177187223835
+   ]
+  },
+  "shap_l1": {
+   "n_pairs": 890,
+   "auc": 0.4650018937002903,
+   "ci": [
+    0.43853067794470396,
+    0.4943129970963262
+   ]
+  },
+  "shap_l1_rel": {
+   "n_pairs": 890,
+   "auc": 0.46080166645625553,
+   "ci": [
+    0.4331963767201111,
+    0.489028247695998
+   ]
+  },
+  "shap_rank": {
+   "n_pairs": 890,
+   "auc": 0.47835437444767076,
+   "ci": [
+    0.44997154715313725,
+    0.5050526133064007
+   ]
+  },
+  "shap_top10": {
+   "n_pairs": 890,
+   "auc": 0.5637249084711528,
+   "ci": [
+    0.5373402821613432,
+    0.5870459222320413
+   ]
+  }
+ },
+ "matched_vs_missed": {
+  "margin": {
+   "n_pairs": 890,
+   "auc": 0.7132274965282162,
+   "ci": [
+    0.6972014581492237,
+    0.731644931195556
+   ]
+  },
+  "margin_sd": {
+   "n_pairs": 890,
+   "auc": 0.5035071329377603,
+   "ci": [
+    0.4762480747380381,
+    0.5301199659133948
+   ]
+  },
+  "shap_l1": {
+   "n_pairs": 890,
+   "auc": 0.516510541598283,
+   "ci": [
+    0.48959844085342763,
+    0.5436614379497539
+   ]
+  },
+  "shap_l1_rel": {
+   "n_pairs": 890,
+   "auc": 0.5100302992046459,
+   "ci": [
+    0.48229475445019576,
+    0.5367339982325464
+   ]
+  },
+  "shap_rank": {
+   "n_pairs": 890,
+   "auc": 0.49379181921474563,
+   "ci": [
+    0.4673287148087363,
+    0.5206470300467112
+   ]
+  },
+  "shap_top10": {
+   "n_pairs": 890,
+   "auc": 0.5559392753440222,
+   "ci": [
+    0.5322151085721499,
+    0.5800041819214745
+   ]
+  }
+ },
+ "evaded_more_unstable_than_own_clean": {
+  "margin_sd": 0.2876404494382023,
+  "shap_l1": 0.6325842696629214,
+  "shap_l1_rel": 0.7438202247191011,
+  "shap_rank": 0.44719101123595506,
+  "shap_top10": 0.4696629213483146
+ },
+ "drift": {
+  "changed_detected": 9896,
+  "evaded": 890,
+  "spearman_drift_margin_change": 0.911263142043112,
+  "auc_unmatched": 0.6708984272657179,
+  "matched_on_margin_change": {
+   "n_pairs": 890,
+   "auc": 0.5385469006438581,
+   "ci": [
+    0.5234742772377226,
+    0.553017958591087
+   ]
+  }
+ },
+ "deepshap_check": {
+  "flows": 40,
+  "median_rank_correlation": 0.9378048780487807,
+  "median_relative_l1": 0.19914899609930564
+ }
+}
