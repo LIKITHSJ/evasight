@@ -116,3 +116,8 @@ The proposed scope-limited development closure is pending independent
 review and Sharath's explicit approval. The acceptance matrix keeps the
 native and operational evidence gates open.
 [Final disposition](PHASE10D_FINAL_DISPOSITION.md).
+
+
+## Phase 10F
+
+Engineering checkpoint complete. Historical replay and independent acceptance remain open. See [recovery evidence](PHASE10F.md).

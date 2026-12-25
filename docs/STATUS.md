@@ -282,3 +282,8 @@ with qualified SHAP and LIME. Phase 10D adds offline intake and
 feasibility evidence. Scope-limited development closure is proposed
 pending independent review and Sharath's approval.
 [Acceptance matrix](PHASE10D_FINAL_DISPOSITION.md).
+
+
+## Phase 10F
+
+Engineering checkpoint complete. Historical replay and independent acceptance remain open. See [recovery evidence](PHASE10F.md).

@@ -393,3 +393,8 @@ The original and expansion receipts contain the per-file public sources,
 sizes and SHA-256 values. Verify an authorized durable backup against
 its manifest before using any files. The [portable handover](../docs/EVASIGHT_COLLABORATOR_HANDOVER.md)
 lists runtime artifacts, application commands and recovery paths.
+
+
+## Phase 10F
+
+Only 28/54 historical and 9/33 PR #57 inputs verified. See [recovery requirements](../docs/PHASE10F.md).
