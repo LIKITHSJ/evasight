@@ -130,3 +130,10 @@ Not covered here: models other than the CIC-IDS2017 MLP (Phase 10E), security te
 and authentication (10H), deployment and operating systems other than Windows (10I),
 browsers other than Edge, and Ctrl+C typed in the launcher window (the server's own
 shutdown is tested). Acceptance requires independent reproduction and author approval.
+
+### Phase 10G acceptance
+
+Sharath D T repeated the Python and Edge suites on 2026-12-26 at `89cf286`: 322 and
+12 passed, matching the recorded run. Sharath D T then accepted Phase 10G. The repeat used
+the same computer and Python environment, so it does not show portability to
+another machine. That remains with Phase 10I. Phase 10D stays scientifically open.
