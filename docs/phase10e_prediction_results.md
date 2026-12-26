@@ -41,3 +41,22 @@ and the tolerance is unchanged.
 - No UNSW-NB15 MLP qualified. That family stays locked.
 - `xgb_unsw` flags about one in five benign flows at 0.5. This must be shown wherever it is offered.
 - SHAP and LIME are not qualified for any of these detectors.
+
+## Use in the application
+
+Added on 26 December 2026 with Sharath's approval, for predictions only. The three detectors
+appear as "XGBoost (instability study)", each with 32 registered test records, 16 benign and
+16 attack.
+
+- `scripts/build_phase10e_release.py` copies the checksum-verified files into
+  `artifacts/phase10e_models` and writes `application/phase10e_release.json`. The different files
+  with the same names in `artifacts/` are untouched and stay locked.
+- Before each prediction the worker checks the model, calibrator and test split against their
+  SHA-256 and this evidence. The score must also match its registered value within 1e-6.
+- Registered attack scores equal the archived study scores within 1e-6. No archived scores exist
+  for benign records, so those were recorded from this qualified setup.
+- The UNSW-NB15 detector shows its false-alarm warning before and after a prediction, and in the
+  exported report.
+- SHAP and LIME requests for these detectors are refused.
+
+Checks: 342 Python tests, 3 frontend unit tests and 15 Edge tests passed.

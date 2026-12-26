@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 export type Operation = "predict" | "shap" | "lime";
 export type Original = { position: number; label: number; category: string };
 export type Capabilities = {
-  models: { id: string; dataset: string; label: string; state: string; reason: string }[];
+  models: {
+    id: string; dataset: string; label: string; state: string; reason: string;
+    methods: Record<Operation, string>; warning: string | null;
+  }[];
   methods: Record<Operation, string>;
   max_jobs: number;
   job_timeout_seconds: number;
@@ -17,7 +20,7 @@ type Explanation = {
   background: { count: number; train_sha256: string }; compute_seconds: number;
 };
 type Result = {
-  original: Original; raw: number; calibrated: number; threshold: number; prediction: number;
+  model?: string; warning?: string | null; original: Original; raw: number; calibrated: number; threshold: number; prediction: number;
   provenance: Record<string, string>; wall_seconds: number; peak_working_set_bytes: number;
   explanation?: Explanation;
 };

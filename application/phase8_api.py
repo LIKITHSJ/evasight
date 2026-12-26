@@ -26,9 +26,12 @@ from .phase8_guard import Cancelled, run_worker
 from .phase8_model import INPUTS, MODEL_ID, ROOT
 from .phase10b_release import qualified_shap
 from .phase10c_release import qualified_lime
+from .phase10e_models import load_release
+from .phase10e_models import model_state as released_state
 
 logger = logging.getLogger("evasight.execution")
 Operation = Literal["predict", "shap", "lime"]
+Runnable = Literal["cic2017-full-mlp", "cic2017-xgb-study", "cic2018-xgb-study", "unsw-xgb-study"]
 State = Literal["qualified", "partially qualified", "incompatible", "missing evidence", "disabled", "experimental"]
 JobState = Literal["running", "cancelling", "cancelled", "failed", "timed-out", "complete"]
 TestPosition = Annotated[int, Field(strict=True, ge=0, lt=274132)]
@@ -48,12 +51,18 @@ class Original(BaseModel):
         return value
 
 
+class Row(Original):
+    position: Annotated[int, Field(strict=True, ge=0)]
+
+
 class ModelCapability(BaseModel):
     id: str
     dataset: str
     label: str
     state: State
     reason: str
+    methods: dict[Operation, State]
+    warning: str | None = None
 
 
 class Capabilities(BaseModel):
@@ -64,14 +73,14 @@ class Capabilities(BaseModel):
 
 
 class Browse(BaseModel):
-    rows: list[Original]
+    rows: list[Row]
     total: int
 
 
 class Submission(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    model: Literal["cic2017-full-mlp"]
-    position: TestPosition
+    model: Runnable
+    position: Annotated[int, Field(strict=True, ge=0, lt=1210959)]
     operation: Operation
 
 
@@ -87,6 +96,7 @@ class Execution:
         self.root = root.resolve()
         file = self.root / "application/phase8_qualification.json"
         self.release = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+        self.study = load_release(self.root)
         self.worker = worker
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="evasight-worker")
         self.lock = threading.Lock()
@@ -129,26 +139,54 @@ class Execution:
             return "qualified", "Phase 10C anchor-weighted empirical LIME passed all frozen gates"
         return "qualified", "32 checksum-bound reference cases passed raw and calibrated parity"
 
+    def study_model(self, model_id):
+        return next((item for item in self.study.get("models", []) if item["id"] == model_id), None)
+
+    def state_of(self, model_id, operation="predict"):
+        if model_id == MODEL_ID:
+            return self.model_state(operation)
+        if operation != "predict":
+            return "disabled", f"{operation.upper()} is not qualified for this model"
+        model = self.study_model(model_id)
+        if model is None:
+            return "missing evidence", "Phase 10E release record unavailable"
+        return released_state(self.root, self.study, model)
+
+    def observations(self, model_id):
+        source = self.release if model_id == MODEL_ID else self.study_model(model_id)
+        return source["observations"]
+
     def capabilities(self):
+        methods = {method: self.model_state(method)[0] for method in ("predict", "shap", "lime")}
         state, detail = self.model_state()
+        study = []
+        for item in self.study.get("models", []):
+            status, reason = self.state_of(item["id"])
+            study.append(ModelCapability(
+                id=item["id"], dataset=item["dataset"], label=item["label"], state=status, reason=reason,
+                methods={"predict": status, "shap": "disabled", "lime": "disabled"}, warning=item["warning"],
+            ))
         return Capabilities(models=[
-            ModelCapability(id=MODEL_ID, dataset="cic2017", label="Full MLP", state=state, reason=detail),
-            *[ModelCapability(id=key, dataset=dataset, label=label, state=status, reason=reason)
+            ModelCapability(id=MODEL_ID, dataset="cic2017", label="Full MLP", state=state, reason=detail,
+                            methods=methods),
+            *study,
+            *[ModelCapability(id=key, dataset=dataset, label=label, state=status, reason=reason,
+                              methods=dict.fromkeys(("predict", "shap", "lime"), "disabled"))
               for key, dataset, label, status, reason in [
-                  ("cic2017-xgb", "cic2017", "XGBoost", "missing evidence", "No bound row-level parity record"),
+                  ("cic2017-xgb", "cic2017", "XGBoost (unverified file)", "missing evidence", "No bound row-level parity record"),
                   ("cic2018-mlp", "cic2018", "MLP", "partially qualified", "Schema checked; prediction lineage unresolved"),
                   ("cic2018-rerun", "cic2018", "MLP rerun", "partially qualified", "Separate checkpoint; no parity gate"),
-                  ("cic2018-xgb", "cic2018", "XGBoost", "missing evidence", "No bound row-level parity record"),
+                  ("cic2018-xgb", "cic2018", "XGBoost (unverified file)", "missing evidence", "No bound row-level parity record"),
                   ("unsw-mlp", "unsw", "Embedding MLP", "partially qualified", "Requires categorical parity"),
-                  ("unsw-xgb", "unsw", "XGBoost", "missing evidence", "No bound row-level parity record"),
+                  ("unsw-xgb", "unsw", "XGBoost (unverified file)", "missing evidence", "No bound row-level parity record"),
               ]],
-        ], methods={method: self.model_state(method)[0] for method in ("predict", "shap", "lime")})
+        ], methods=methods)
 
     def submit(self, request):
-        state, reason = self.model_state(request.operation)
+        state, reason = self.state_of(request.model, request.operation)
         if state not in {"qualified", "experimental"}:
             raise HTTPException(409, reason)
-        if not any(item["position"] == request.position for item in self.release["observations"]):
+        if not any(item["position"] == request.position for item in self.observations(request.model)):
             raise HTTPException(404, "Original is outside the qualified pool")
         with self.lock:
             if self.active is not None:
@@ -167,7 +205,9 @@ class Execution:
     def execute(self, job_id, request, cancel):
         status, result, detail = "complete", None, None
         try:
-            result = self.worker({"operation": request.operation, "position": request.position}, cancel=cancel)
+            result = self.worker(
+                {"model": request.model, "operation": request.operation, "position": request.position}, cancel=cancel,
+            )
         except Cancelled:
             status = "cancelled"
         except TimeoutError:
@@ -213,11 +253,12 @@ class Execution:
             q: Annotated[str, Query(max_length=48)] = "",
             offset: Annotated[int, Query(ge=0, le=32)] = 0,
             limit: Annotated[int, Query(ge=1, le=16)] = 8,
+            model: Runnable = MODEL_ID,
         ):
-            if self.model_state()[0] != "qualified":
+            if self.state_of(model)[0] != "qualified":
                 return Browse(rows=[], total=0)
             token = q.casefold().strip()
-            matches = [item for item in self.release["observations"] if
+            matches = [item for item in self.observations(model) if
                        token in item["category"].casefold() or token in str(item["position"])]
             return Browse(rows=matches[offset:offset + limit], total=len(matches))
 

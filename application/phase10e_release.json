@@ -1,0 +1,659 @@
+{
+ "evidence_sha256": "2aa3177850a680a9b9af25384ff4a6109a07a35223b91cd7ef495bb7edd8567b",
+ "packages": {
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "xgboost": "3.2.0",
+  "torch": "2.15.0",
+  "pandas": "3.1.1",
+  "pyarrow": "26.0.1"
+ },
+ "models": [
+  {
+   "id": "cic2017-xgb-study",
+   "tag": "xgb_improved",
+   "dataset": "cic2017",
+   "label": "XGBoost (instability study)",
+   "warning": null,
+   "files": {
+    "model": [
+     "artifacts/phase10e_models/xgb_improved.json",
+     "9e7d635cee5151d4b039f0e099f006cad2f0475908cbf67057e526c48e2cec71"
+    ],
+    "calibrator": [
+     "artifacts/phase10e_models/xgb_improved_cal.joblib",
+     "574b8308e6458006ab0662426b02863f0b5f2fac8ea7693b880a0a25a460e33a"
+    ],
+    "test": [
+     "data/processed/cic_ids2017_improved/test.parquet",
+     "0b4aa46229244bd0e7e5f2b8658150b0ec5f66b65984d95f0027f43997b75c8f"
+    ]
+   },
+   "observations": [
+    {
+     "position": 9235,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 12104,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 20133,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 26395,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 48606,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 58888,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 89185,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 124650,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 125115,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 152920,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 188244,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 208395,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 223639,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 230501,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 237719,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 247740,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 101286,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 102307,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 106051,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 109542,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 120031,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 167614,
+     "label": 1,
+     "category": "Infiltration - Portscan",
+     "calibrated": 0.9981667995452881
+    },
+    {
+     "position": 167859,
+     "label": 1,
+     "category": "Infiltration - Portscan",
+     "calibrated": 1.0
+    },
+    {
+     "position": 169877,
+     "label": 1,
+     "category": "Infiltration - Portscan",
+     "calibrated": 1.0
+    },
+    {
+     "position": 215077,
+     "label": 1,
+     "category": "Portscan",
+     "calibrated": 1.0
+    },
+    {
+     "position": 219266,
+     "label": 1,
+     "category": "Portscan",
+     "calibrated": 1.0
+    },
+    {
+     "position": 219621,
+     "label": 1,
+     "category": "Portscan",
+     "calibrated": 1.0
+    },
+    {
+     "position": 221574,
+     "label": 1,
+     "category": "Portscan",
+     "calibrated": 0.9991095066070557
+    },
+    {
+     "position": 222112,
+     "label": 1,
+     "category": "Portscan",
+     "calibrated": 1.0
+    },
+    {
+     "position": 240831,
+     "label": 1,
+     "category": "DDoS",
+     "calibrated": 1.0
+    },
+    {
+     "position": 248648,
+     "label": 1,
+     "category": "DDoS",
+     "calibrated": 1.0
+    },
+    {
+     "position": 252658,
+     "label": 1,
+     "category": "DDoS",
+     "calibrated": 1.0
+    }
+   ]
+  },
+  {
+   "id": "cic2018-xgb-study",
+   "tag": "xgb_cic2018_improved",
+   "dataset": "cic2018",
+   "label": "XGBoost (instability study)",
+   "warning": null,
+   "files": {
+    "model": [
+     "artifacts/phase10e_models/xgb_cic2018_improved.json",
+     "ad2b641546a612e201005bf1ce4100085e43ccd2876c7854accd581bea02bbd4"
+    ],
+    "calibrator": [
+     "artifacts/phase10e_models/xgb_cic2018_improved_cal.joblib",
+     "5eaed959d6710ae12621088a1ce036a86531cfb5106d438938518556aa3d8a40"
+    ],
+    "test": [
+     "data/processed/cic_ids2018_improved/test.parquet",
+     "1aced3e72fdf9dfbfe258210d3b688c887c618fd8f3bca04ca99f9c7cd30f97f"
+    ]
+   },
+   "observations": [
+    {
+     "position": 78990,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 153348,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 578960,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 590324,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 853086,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 854279,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 875323,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 895329,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 899946,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 917306,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 1001193,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 1013046,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 1103660,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 1104963,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 1114790,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 1179670,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 155483,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 174482,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 207674,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 246587,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 258315,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 300552,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 334574,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 343927,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 386715,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 420897,
+     "label": 1,
+     "category": "DoS Hulk",
+     "calibrated": 1.0
+    },
+    {
+     "position": 605606,
+     "label": 1,
+     "category": "DDoS-HOIC",
+     "calibrated": 1.0
+    },
+    {
+     "position": 624278,
+     "label": 1,
+     "category": "DDoS-HOIC",
+     "calibrated": 1.0
+    },
+    {
+     "position": 635145,
+     "label": 1,
+     "category": "DDoS-HOIC",
+     "calibrated": 1.0
+    },
+    {
+     "position": 704680,
+     "label": 1,
+     "category": "DDoS-HOIC",
+     "calibrated": 1.0
+    },
+    {
+     "position": 752298,
+     "label": 1,
+     "category": "DDoS-HOIC",
+     "calibrated": 1.0
+    },
+    {
+     "position": 1132659,
+     "label": 1,
+     "category": "Botnet Ares",
+     "calibrated": 1.0
+    }
+   ]
+  },
+  {
+   "id": "unsw-xgb-study",
+   "tag": "xgb_unsw",
+   "dataset": "unsw",
+   "label": "XGBoost (instability study)",
+   "warning": "High false-alarm rate: this model wrongly flagged 21.5% of normal test traffic, about 1 in 5 connections. Do not treat a malicious decision as confirmation of an attack.",
+   "files": {
+    "model": [
+     "artifacts/phase10e_models/xgb_unsw.json",
+     "543cb4e1ed5964057e7829671480a76ca4fa204658488b6a80f9d52797abc551"
+    ],
+    "calibrator": [
+     "artifacts/phase10e_models/xgb_unsw_cal.joblib",
+     "08588a71f80b7d47cd2c2da24e67f91f18d7fe4817ccebe1ca6740e1e1acf912"
+    ],
+    "test": [
+     "data/processed/unsw_nb15/test.parquet",
+     "0e2fb4e2c86ea85ab57557e11f8a72a84ea9a8a7adb6cbfcb1431c1ab8e26653"
+    ]
+   },
+   "observations": [
+    {
+     "position": 10470,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 13888,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 19369,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 19924,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 24833,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 24890,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.8364779949188232
+    },
+    {
+     "position": 25921,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.9545454382896423
+    },
+    {
+     "position": 26899,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.6352941393852234
+    },
+    {
+     "position": 38818,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 39661,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.6811594367027283
+    },
+    {
+     "position": 43779,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.09482758492231369
+    },
+    {
+     "position": 44357,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.48117154836654663
+    },
+    {
+     "position": 48419,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.0
+    },
+    {
+     "position": 48490,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.23170731961727142
+    },
+    {
+     "position": 48962,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.36000001430511475
+    },
+    {
+     "position": 51093,
+     "label": 0,
+     "category": "BENIGN",
+     "calibrated": 0.9852349162101746
+    },
+    {
+     "position": 918,
+     "label": 1,
+     "category": "Reconnaissance",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 1604,
+     "label": 1,
+     "category": "Exploits",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 2803,
+     "label": 1,
+     "category": "Fuzzers",
+     "calibrated": 0.48117154836654663
+    },
+    {
+     "position": 4213,
+     "label": 1,
+     "category": "Exploits",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 4636,
+     "label": 1,
+     "category": "Exploits",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 6161,
+     "label": 1,
+     "category": "Generic",
+     "calibrated": 1.0
+    },
+    {
+     "position": 7393,
+     "label": 1,
+     "category": "Generic",
+     "calibrated": 1.0
+    },
+    {
+     "position": 27264,
+     "label": 1,
+     "category": "Exploits",
+     "calibrated": 0.9995638728141785
+    },
+    {
+     "position": 28813,
+     "label": 1,
+     "category": "Fuzzers",
+     "calibrated": 0.48117154836654663
+    },
+    {
+     "position": 30049,
+     "label": 1,
+     "category": "Exploits",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 32060,
+     "label": 1,
+     "category": "Generic",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 32730,
+     "label": 1,
+     "category": "Generic",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 33124,
+     "label": 1,
+     "category": "Fuzzers",
+     "calibrated": 0.9090909361839294
+    },
+    {
+     "position": 35645,
+     "label": 1,
+     "category": "Exploits",
+     "calibrated": 0.9852349162101746
+    },
+    {
+     "position": 37363,
+     "label": 1,
+     "category": "Exploits",
+     "calibrated": 0.9991846680641174
+    },
+    {
+     "position": 38419,
+     "label": 1,
+     "category": "Fuzzers",
+     "calibrated": 0.84112149477005
+    }
+   ]
+  }
+ ]
+}

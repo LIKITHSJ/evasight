@@ -9,7 +9,7 @@ import sys
 from numbers import Real
 from time import perf_counter
 
-from .phase8_model import INPUTS, PARITY_ATOL, ROOT, THRESHOLD, Bundle, rows, trusted
+from .phase8_model import INPUTS, MODEL_ID, PARITY_ATOL, ROOT, THRESHOLD, Bundle, rows, trusted
 
 SETTINGS = {"shap": (1024, 4096), "lime": (1.0, 0.5)}
 SEEDS = (42, 43, 42)
@@ -361,8 +361,15 @@ def main():
         "phase10b-qualification", "phase10b-profile", "predict", "shap", "lime",
     }:
         raise ValueError("Unexpected operation")
-    bundle = Bundle()
-    if operation == "qualification":
+    released = request.get("model", MODEL_ID) != MODEL_ID
+    if released and operation != "predict":
+        raise ValueError("Only prediction is qualified for this model")
+    bundle = None if released else Bundle()
+    if released:
+        from .phase10e_models import predict
+
+        result = predict(request["model"], request["position"])
+    elif operation == "qualification":
         result = qualify(bundle)
     elif operation == "phase9-replay":
         from .phase9_replay import replay

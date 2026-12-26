@@ -407,13 +407,14 @@ function Prediction({ catalog }: { catalog: Catalog }) {
   const models = capabilities.value?.models.filter((item) => item.dataset === dataset) ?? [];
   const activeModel = models.find((item) => item.id === model) ?? models[0];
   const originals = useEvidence<{ rows: Original[]; total: number }>(
-    `/api/local/originals?q=${encodeURIComponent(q)}&offset=${offset}&limit=8`,
+    `/api/local/originals?q=${encodeURIComponent(q)}&offset=${offset}&limit=8&model=${models.some((item) => item.state === "qualified" && item.id === activeModel?.id) ? activeModel?.id : "cic2017-full-mlp"}`,
   );
   const jobs = useJob();
   const result = jobs.job?.result;
   const explanation = result?.explanation;
   const record = originals.value?.rows.find((item) => String(item.position) === selected);
-  const methods = capabilities.value?.methods;
+  const methods = activeModel?.methods;
+  const resultModel = capabilities.value?.models.find((item) => item.id === (result?.model ?? "cic2017-full-mlp"));
   const items: [string, number][] = explanation?.weights?.map(
     (weight, i): [string, number] => [explanation.features[i], weight],
   ).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12) ?? [];
@@ -427,14 +428,15 @@ function Prediction({ catalog }: { catalog: Catalog }) {
     <div className="grid">
       <Card title="Model and original" aside={<Badge>Offline</Badge>}>
         <div className="filters">
-          <Select label="Dataset" value={dataset} onChange={(value) => { setDataset(value); setModel(""); setSelected(""); }}>
+          <Select label="Dataset" value={dataset} onChange={(value) => { setDataset(value); setModel(""); setOffset(0); setSelected(""); }}>
             {catalog.datasets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </Select>
-          <Select label="Model" value={activeModel?.id ?? ""} onChange={(value) => { setModel(value); setSelected(""); }}>
+          <Select label="Model" value={activeModel?.id ?? ""} onChange={(value) => { setModel(value); setOffset(0); setSelected(""); }}>
             {models.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </Select>
         </div>
         {activeModel && <p><Badge warning={activeModel.state !== "qualified"}>{activeModel.state}</Badge> {activeModel.reason}</p>}
+        {activeModel?.warning && <Notice>{activeModel.warning}</Notice>}
         {activeModel?.state === "qualified" && <>
           <label className="select search">Search qualified originals
             <input type="search" value={q} maxLength={48} placeholder="Test position or category"
@@ -473,6 +475,8 @@ function Prediction({ catalog }: { catalog: Catalog }) {
     </div>
     {result && <Card title={`Prediction for test position ${result.original.position}`}
       aside={<a className="button secondary" href={`/api/local/jobs/${jobs.job?.id}/report`} download>Export JSON report</a>}>
+      {resultModel && <p>Model: {catalog.datasets.find((item) => item.id === resultModel.dataset)?.name} · {resultModel.label}</p>}
+      {result.warning && <Notice>{result.warning}</Notice>}
       <Stats items={[
         ["Model decision", result.prediction ? "Malicious" : "Benign", "Calibrated decision"],
         ["Dataset reference", result.original.label ? "Malicious" : "Benign", result.original.category],
