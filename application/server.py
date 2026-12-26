@@ -262,6 +262,8 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
     def document(document_id: str):
         if document_id not in DOCS:
             raise HTTPException(404, "Unknown document")
+        if not (root / DOCS[document_id]).is_file():
+            raise HTTPException(404, "Document file is missing")
         return FileResponse(root / DOCS[document_id], media_type="text/plain; charset=utf-8")
 
     if (dist / "assets").is_dir():

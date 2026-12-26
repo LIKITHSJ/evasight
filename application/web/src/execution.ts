@@ -51,7 +51,10 @@ export function useJob() {
         setJob(value);
         if (value.status === "running" || value.status === "cancelling") poll = setTimeout(refresh, 250);
       } catch (error) {
-        if (!controller.signal.aborted) setError((error as Error).message);
+        if (controller.signal.aborted) return;
+        // The job can no longer be followed, so release the page for a retry.
+        setError((error as Error).message);
+        setJob(undefined);
       }
     }
     poll = setTimeout(refresh, 200);

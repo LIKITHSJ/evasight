@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
 const screens = [
@@ -176,4 +177,72 @@ test("mobile navigation and missing evidence state", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Dataset explorer", level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "test-results/screenshots/mobile-datasets.png", fullPage: true });
+});
+
+async function choose(page: Page, request: APIRequestContext) {
+  const { rows } = await (await request.get("/api/local/originals")).json();
+  await page.goto("/predict");
+  await page.getByLabel("Original record").selectOption(String(rows[0].position));
+  return page.getByRole("button", { name: "Generate prediction" });
+}
+
+const id = "00000000-0000-4000-8000-000000000001";
+for (const [status, detail] of [
+  ["failed", "Worker failed an input, integrity or resource check. See the local log."],
+  ["timed-out", "The worker exceeded its wall-clock deadline"],
+]) {
+  test(`a ${status} job shows its reason and can be retried`, async ({ page, request }) => {
+    const run = await choose(page, request);
+    await page.route("**/api/local/jobs", (route) => route.fulfill({ status: 202, json: { id, status: "running" } }));
+    await page.route(`**/api/local/jobs/${id}`, (route) => route.fulfill({ json: { id, status, result: null, detail } }));
+    await run.click();
+    await expect(page.getByText(detail)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Export JSON report" })).toHaveCount(0);
+    await page.unrouteAll();
+    await expect(run).toBeEnabled();
+    await run.click();
+    await expect(page.getByRole("heading", { name: /^Prediction for test position/ })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText(detail)).toHaveCount(0);
+  });
+}
+
+test("a job lost by a restarted service does not lock the page", async ({ page, request }) => {
+  const run = await choose(page, request);
+  await page.route("**/api/local/jobs", (route) => route.fulfill({ status: 202, json: { id, status: "running" } }));
+  await run.click();
+  await expect(page.getByText("Job not found or expired")).toBeVisible();
+  await expect(run).toBeEnabled();
+  await expect(page.getByText("Computing in a guarded worker…")).toHaveCount(0);
+});
+
+test("a busy service and an unreachable service are reported", async ({ page, request }) => {
+  const run = await choose(page, request);
+  await page.route("**/api/local/jobs", (route) => route.fulfill({ status: 429, json: { detail: "The local worker is busy" } }));
+  await run.click();
+  await expect(page.getByText("The local worker is busy")).toBeVisible();
+  await expect(run).toBeEnabled();
+  await page.unrouteAll();
+  await page.route("**/api/local/jobs", (route) => route.abort());
+  await run.click();
+  await expect(page.getByText("Failed to fetch")).toBeVisible();
+  await expect(run).toBeEnabled();
+});
+
+test("altered evidence is refused on screen", async ({ page }) => {
+  await page.route("**/api/results/diagnostics", (route) => route.fulfill({ status: 409, json: { detail: "integrity-failed" } }));
+  await page.goto("/diagnostics");
+  await expect(page.getByText("The evidence file failed checksum verification.").first()).toBeVisible();
+});
+
+test("an unqualified model cannot be run", async ({ page, request }) => {
+  const capabilities = await (await request.get("/api/local/capabilities")).json();
+  capabilities.models[0].state = "incompatible";
+  capabilities.models[0].reason = "Installed ML packages differ from the qualification environment";
+  await page.route("**/api/local/capabilities", (route) => route.fulfill({ json: capabilities }));
+  await page.goto("/predict");
+  await expect(page.getByText(capabilities.models[0].reason)).toBeVisible();
+  await expect(page.getByLabel("Original record")).toHaveCount(0);
+  for (const name of ["Generate prediction", "Request SHAP", "Request LIME"]) {
+    await expect(page.getByRole("button", { name })).toBeDisabled();
+  }
 });

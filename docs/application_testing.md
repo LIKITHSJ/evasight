@@ -100,3 +100,33 @@ The failure was a real defect. Prediction, SHAP and LIME workers could not impor
 Ruff reports five style findings outside `application` (four import orders, one
 list comprehension). They were left unchanged. Model artifacts, the qualified SHAP and
 LIME methods and all acceptance thresholds were not modified.
+
+### Phase 10G coverage matrix
+
+Rerun after the coverage review: 322 Python tests, 3 frontend unit tests and
+12 Edge tests passed with none skipped. Ruff on `application`, ESLint,
+TypeScript and the production build passed. The Edge run used the application
+started by `start_evasight.ps1`.
+
+| Area | Covered by |
+| --- | --- |
+| Real prediction through the API, and archived parity on all 32 originals | `test_phase10g.py`, Edge |
+| Feature order, missing columns, nonfinite values, positions out of range | `test_phase10g.py` |
+| Damaged, missing or mismatched model files | `test_phase10g.py` |
+| Missing evidence and wrong package versions, per method | `test_phase10g.py`, Edge |
+| Malformed requests, cross-origin requests, size limits | `test_phase8.py`, `test_phase10g.py` |
+| Timeout, cancellation, memory limit, busy worker, retry, job expiry | `test_phase8.py`, `test_phase10g.py`, Edge |
+| SHAP and LIME quality gates and bound release evidence | `test_phase10b_shap.py`, `test_phase10c_*.py`, `test_qualification_gate.py`, Edge |
+| Altered, oversized or missing evidence files | `test_api.py`, `test_phase10g.py`, Edge |
+| JSON and CSV exports, formula-like cells, nonfinite table values | `test_api.py`, `test_phase10g.py`, Edge |
+| Launcher checks, startup, shutdown, occupied port | `test_launcher.py`, `test_phase10g.py` |
+| Datasets, splits, models and historical research workflows | `tests/` |
+
+The review found two more defects, both fixed. A missing report document returned
+HTTP 500 and now returns 404. If the service restarted during a job, the page stayed
+on "Computing" with its buttons disabled. It now shows the error and allows a retry.
+
+Not covered here: models other than the CIC-IDS2017 MLP (Phase 10E), security testing
+and authentication (10H), deployment and operating systems other than Windows (10I),
+browsers other than Edge, and Ctrl+C typed in the launcher window (the server's own
+shutdown is tested). Acceptance requires independent reproduction and author approval.
