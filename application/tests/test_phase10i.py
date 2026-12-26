@@ -133,3 +133,17 @@ def test_worker_ends_when_the_application_dies(monkeypatch):
     while phase8_guard.resident_bytes(worker) and time.monotonic() < deadline:
         time.sleep(0.2)
     assert not phase8_guard.resident_bytes(worker)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows measures each process separately")
+def test_worker_is_not_charged_for_the_memory_of_its_parent():
+    code = ("from application.phase8_guard import run_worker\n"
+            "from application.phase10e_models import ROOT, load_release\n"
+            "ballast = bytearray(1200 * 1024**2)\nballast[::4096] = b'x' * len(ballast[::4096])\n"
+            "model = load_release(ROOT)['models'][2]\n"
+            "result = run_worker({'model': model['id'], 'operation': 'predict',\n"
+            "                     'position': model['observations'][0]['position']}, memory=1024**3)\n"
+            "print(result['peak_working_set_bytes'])\n")
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    assert 50 * 1024**2 < int(done.stdout) < 1024**3

@@ -353,12 +353,19 @@ def interactive(operation, position, bundle):
     return result
 
 
-def peak_bytes():
-    if os.name != "nt":
-        import resource
+def highest_resident():
+    import resource
 
-        used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        return used if sys.platform == "darwin" else used * 1024
+    used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return used if sys.platform == "darwin" else used * 1024
+
+
+def peak_bytes(inherited=0):
+    if os.name != "nt":
+        # A new process can start with the peak of its parent. Only growth beyond that is its own.
+        # Below it, the parent's regular measurements apply.
+        used = highest_resident()
+        return used if used > inherited else 0
     from ctypes import wintypes
 
     from scripts.run_phase6_guarded_diagnostics import ProcessMemory
@@ -382,7 +389,9 @@ def stop_with_parent(parent):
 
 
 def main():
+    inherited = 0
     if os.name != "nt":
+        inherited = highest_resident()
         threading.Thread(target=stop_with_parent, args=(os.getppid(),), daemon=True).start()
     for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[key] = "2"
@@ -424,7 +433,7 @@ def main():
         result = profile(bundle, request["candidate"])
     else:
         result = interactive(operation, request["position"], bundle)
-    result["worker_peak_bytes"] = peak_bytes()
+    result["worker_peak_bytes"] = peak_bytes(inherited)
     print(json.dumps(result, allow_nan=False))
 
 

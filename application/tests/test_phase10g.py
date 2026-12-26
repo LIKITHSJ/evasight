@@ -1,6 +1,7 @@
 """Phase 10G regression: real inference, unavailable capabilities, damaged evidence, limits and recovery."""
 
 import json
+import os
 import signal
 import socket
 import subprocess
@@ -161,6 +162,7 @@ def test_package_problems_disable_only_what_needs_them(monkeypatch, package, aff
         return "0.0.0"
 
     monkeypatch.setattr(phase8_api.importlib.metadata, "version", version)
+    monkeypatch.setattr(phase8_api, "blocked", lambda *_: None)  # tested in test_phase10i.py
     execution = Execution(ROOT)
     found = {op: execution.model_state(op)[0] for op in ("predict", "shap", "lime")}
     execution.close()
@@ -388,6 +390,8 @@ def test_server_starts_stops_cleanly_and_releases_the_port(local_source):
         output, _ = process.communicate(timeout=20)
         assert "Application shutdown complete" in output
         with socket.socket() as probe:
+            if os.name != "nt":  # Closed connections keep the port in a waiting state for a while.
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             probe.bind(("127.0.0.1", port))
     finally:
         if process.poll() is None:

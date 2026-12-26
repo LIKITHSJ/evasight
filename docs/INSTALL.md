@@ -1,59 +1,51 @@
 # Install and look after Evasight
 
-For one person on one Windows computer. Evasight has no logins, so do not share it over a network.
+[START_HERE.md](../START_HERE.md) has the short version. Each person runs Evasight on their own
+computer. It has no logins, so do not share a running copy over a network.
 
-## You need
+In the commands below, use `python3.13` on a Mac and `py -3.13` or `python` on Windows.
 
-- 64-bit Windows 10 or 11
-- [Python 3.13](https://www.python.org/downloads/), 64-bit
-- [Node.js](https://nodejs.org/) 22 or later
-- About 3 GB of free space
-- The project folder, and the 21 data and model files (374 MB). They are not in Git. Copy them from
-  another Evasight folder or a backup, and check that the dataset licences allow it.
+## Two ways to get the project
 
-## Install
+- **Complete copy (zip).** Has the code, the web page and the 21 data and model files. Nothing else is needed.
+- **Git copy.** Has only the code. Also install Node.js, and give a folder that has the data files, such
+  as a complete copy or a backup:
 
-In PowerShell, in the project folder, with the path of the folder that has the data files:
+  `python run_evasight.py install --data-from "FOLDER"`
 
-```powershell
-powershell -NoProfile -File .\install_evasight.ps1 -DataFrom "D:\Evasight-backup"
-```
+## Commands
 
-It creates `.venv`, installs exact package versions, copies the data files and checks everything by
-SHA-256. It never overwrites a different file. It is safe to run again, without `-DataFrom` once the
-data files are in place.
+| Command | What it does |
+|---|---|
+| `run_evasight.py install` | Sets up everything. Safe to repeat |
+| `run_evasight.py start` | Starts Evasight. Add `--port 8766` if the port is in use |
+| `run_evasight.py check` | Checks the files and repeats the self-check |
+| `run_evasight.py share FILE.zip` | Makes a complete copy for another person. Needs a Git copy |
 
-## Start and stop
+On Windows, `start_evasight.ps1` also still works.
 
-```powershell
-.\start_evasight.ps1
-```
+## The self-check
 
-Open http://127.0.0.1:8765. Press **Ctrl+C** in PowerShell to stop. Port already in use means that
-another copy is running: stop it, or start with `-Port 8766`.
+The models were qualified on one Windows computer. Other processors can round numbers differently,
+so on a Mac each feature stays locked until the self-check reproduces the recorded results there.
+It runs during installation, and again with `check`. Repeat it after changing Python or a package.
 
-## Back up
+## Share
 
-```powershell
-.\.venv\Scripts\python.exe -m application.app_data backup "D:\Evasight-backup"
-```
+`share` includes the committed code, the web page and the data files. It leaves out Git history,
+unfinished changes and other research files. **Check the dataset licences before you pass it on.**
 
-This saves the application's data and models. It does not save code, papers or other research files.
+## Back up and repair
 
-## Repair
+The Python of Evasight is `.venv\Scripts\python.exe` on Windows and `.venv/bin/python` on a Mac.
 
-1. Find the problem: `.\.venv\Scripts\python.exe -m application.app_data check`
-2. Rename a file reported as "different". Nothing overwrites it for you.
-3. Restore: `.\.venv\Scripts\python.exe -m application.app_data copy "D:\Evasight-backup"`
-4. If packages are damaged, rename `.venv` and run the installer again.
+1. Back up the data and models: `<that Python> -m application.app_data backup "FOLDER"`
+2. Find damaged files: `run_evasight.py check`
+3. Rename a file reported as "different". Nothing overwrites it for you. Then run
+   `run_evasight.py install --data-from "FOLDER"`
+4. If packages are damaged, rename `.venv` and install again.
 
-## Go back to an earlier version
+## Go back to an earlier version (Git copy)
 
-Commit or copy your own changes first. Stop Evasight, then:
-
-```powershell
-git switch --detach <commit>
-.\start_evasight.ps1
-```
-
-Return with `git switch <branch>`. Data files do not change between versions.
+Commit or copy your own changes and stop Evasight. Run `git switch --detach <commit>`, then start
+Evasight. Return with `git switch <branch>`.
