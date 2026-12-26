@@ -1,6 +1,7 @@
 # Phase 10I: installation and local operation
 
-**Status, 26 December 2026:** ready for Sharath's acceptance. Independent review by Likhith is still to come.
+**Status, 26 December 2026:** accepted by Sharath with the limits below, including that no Mac has been
+tried yet. Independent review by Likhith is still open.
 
 Each person runs Evasight on their own computer (see [Phase 10H](PHASE10H.md)). Public hosting, HTTPS, DNS and online
 monitoring were not built. They are **deferred, not met**. The guide is [INSTALL.md](INSTALL.md).
