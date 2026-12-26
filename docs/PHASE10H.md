@@ -1,6 +1,7 @@
 # Phase 10H: security for local use
 
-**Status, 26 December 2026:** ready for Sharath's acceptance. Independent review by Likhith is still to come.
+**Status, 26 December 2026:** accepted by Sharath with the limits below. Independent review by
+Likhith is still open.
 
 ## Scope decision
 
