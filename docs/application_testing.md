@@ -85,7 +85,7 @@ are recorded separately in the [acceptance register](phase10_acceptance.md).
 
 ## Phase 10G regression, 2026-12-26
 
-Baseline at `3e39896`, then a full rerun with the fixes. Independent review is pending.
+Baseline at `658d326`, then a full rerun with the fixes. Independent review is pending.
 
 | Check | Before fixes | After fixes |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ shutdown is tested). Acceptance requires independent reproduction and author app
 
 ### Phase 10G acceptance
 
-Sharath D T repeated the Python and Edge suites on 2026-12-26 at `89cf286`: 322 and
+Sharath D T repeated the Python and Edge suites on 2026-12-26 at `2549087`: 322 and
 12 passed, matching the recorded run. Sharath D T then accepted Phase 10G. The repeat used
 the same computer and Python environment, so it does not show portability to
 another machine. That remains with Phase 10I. Phase 10D stays scientifically open.

@@ -1,7 +1,7 @@
 # Phase 10E SHAP qualification results
 
 Run on 26 December 2026 under the [protocol](phase10e_shap_protocol.md) frozen in commit
-`884acd3`. Full values are in
+`3023f0f`. Full values are in
 [phase10e_shap_qualification.json](audit/phase10e_shap_qualification.json). A repeat run gave an
 identical file. Nothing was unlocked in the application by this run.
 

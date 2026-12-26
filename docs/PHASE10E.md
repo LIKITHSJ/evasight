@@ -28,7 +28,7 @@ These models are also decided, and stay locked:
 |---|---|---|
 | Schema, preprocessing, score and threshold parity, class order, calibration | Met for the released models | [Prediction results](phase10e_prediction_results.md) |
 | Missing or changed files lock the model | Met | `application/tests/test_phase10e_models.py` |
-| Rules frozen before the results | Met | Commits `1de0c7e` and `884acd3` |
+| Rules frozen before the results | Met | Commits `e1296c4` and `3023f0f` |
 | Separate numerical, fidelity, replay, coverage and resource checks for explanations | Met for SHAP | [SHAP results](phase10e_shap_results.md) |
 | Capture-held-out performance only with verified independent data | None reported, because no such data exists | Phase 10D stays open |
 | Existing model and browser regression | Met | 349 Python, 3 frontend unit and 15 Edge tests passed |

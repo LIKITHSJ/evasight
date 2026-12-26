@@ -1,7 +1,7 @@
 # Phase 10E prediction qualification results
 
 Run on 26 December 2026 under the [protocol](phase10e_prediction_protocol.md) frozen in
-commit `1de0c7e`. Full values are in [phase10e_predictions.json](audit/phase10e_predictions.json).
+commit `e1296c4`. Full values are in [phase10e_predictions.json](audit/phase10e_predictions.json).
 A repeat run gave an identical file. Nothing was unlocked in the application.
 
 | Detector | Largest score difference | False-positive rate at 0.5 | Recall at 0.5 | Calibration refit difference | Result |
