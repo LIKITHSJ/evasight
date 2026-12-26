@@ -8,6 +8,7 @@ Started with Sharath's approval on the same day.
 | Item | Where |
 |---|---|
 | Final paper, complete draft | [evasight_paper.md](../paper/evasight_paper.md), with PDF and Word copies beside it |
+| IEEE conference layout of the same paper | `paper/evasight_paper_ieee.pdf` and `.docx`, made by `scripts/build_ieee.py` |
 | Build and check script | `scripts/build_paper.py` |
 | Detector scores, recomputed from verified files | [phase10j_detectors.json](audit/phase10j_detectors.json), `scripts/measure_paper_detectors.py` |
 | Outputs of the Phase 10F rerun | `results/instability_replay/` (`fpr1`, `thr0.5`, and `tiesafe` for ties kept together) |

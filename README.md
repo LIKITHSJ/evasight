@@ -2,7 +2,9 @@
 
 **Do explanations of a network intrusion detector stay stable under constrained flow-feature evasion?**
 
-Evasight investigates whether SHAP and LIME explanations of flow-based intrusion detectors stay stable under aggregate flow-feature transformations motivated by packet padding and delay. Aggregate flow-feature consistency does not establish packet-level realism. Explanation instability is not yet a validated evasion detector.
+Evasight investigates whether SHAP and LIME explanations of flow-based intrusion detectors stay stable under aggregate flow-feature transformations motivated by packet padding and delay. Aggregate flow-feature consistency does not establish packet-level realism.
+
+**Answer so far: largely negative.** Once the detector's score is known, explanation instability gave no clear extra sign of evasion in any of six UNSW-NB15 models. For XGBoost, a gain of up to about 0.05 in AUC cannot be ruled out. The study is retrospective, uses testbed traffic and does not replay packets. Read the draft paper: [PDF](paper/evasight_paper.pdf), [IEEE layout](paper/evasight_paper_ieee.pdf).
 
 ![Threat model](paper/figures/threat_model.png)
 
@@ -11,7 +13,10 @@ Evasight investigates whether SHAP and LIME explanations of flow-based intrusion
 - **Constrained flow-feature transformations** for CICFlowMeter features (CIC-IDS2017, CSE-CIC-IDS2018) and Argus/Zeek features (UNSW-NB15). The historical padding- and delay-inspired transformations use budgets relative to each flow, flow-meter timeouts measured from the data (120 s and 5 s for CICFlowMeter, 60 s for Argus), validity rules that clean traffic satisfies, and feature controllability tables (`configs/`).
 - **Leak-aware splits**: conflicting labels dropped, duplicate feature vectors removed, no feature vector in two partitions, per-class time blocks for the CIC datasets, and metadata such as the capture day kept out of the model.
 - **Calibrated XGBoost baselines** and a gated attack runner.
-- **Explanation stability analysis** with SHAP and LIME is in progress.
+- **Explanation instability study** with SHAP on eight detectors ([analysis](paper/06_instability.md), [results](results/instability)). LIME instability was not tested.
+- **MLP detector** for CIC-IDS2017 with checked SHAP and LIME explanations.
+- **Local application** for predictions and explanations on registered test records.
+- **Draft paper**, with tables and main numbers checked against the saved results by `scripts/build_paper.py`.
 
 ## Previously reported historical XGBoost results
 
@@ -81,55 +86,44 @@ Likhith (threat model, data, attacks) and Sharath (models, explanations, evaluat
 
 ## Status
 
-Phase 6 completed a bounded original-flow explanation-quality study. No archived
-pair qualified for independent confirmatory evaluation. See the
-[quality results](docs/phase6_explanation_quality_results.md) and
-[decision register](docs/phase6_research_decision_register.md).
+As of 26 December 2026. Independent review by Likhith is still open for Phases 10E to 10J.
 
-## Local research application
+| Phase | What it covers | State |
+|---|---|---|
+| 1 to 9 | Data, models, attacks, pilot study, first application | Done, using past data only |
+| 10A to 10C | SHAP and LIME checks for the CIC-IDS2017 MLP | Done |
+| 10D | Validation on independent operational data | **Open.** [No suitable data was found](docs/phase10d_operational_validation_report.md) |
+| [10E](docs/PHASE10E.md) | Three XGBoost models added to the application | Accepted by Sharath |
+| [10F](docs/PHASE10F.md) | Rerun of the instability study on a second computer | Accepted by Sharath, with limits |
+| [10G](docs/application_testing.md) | Regression and browser tests | Accepted by Sharath |
+| [10H](docs/PHASE10H.md) | Security for local use | Accepted by Sharath, with limits |
+| [10I](docs/PHASE10I.md) | Installation on Windows and Mac | Accepted by Sharath. Not yet tried on a real Mac |
+| [10J](docs/PHASE10J.md) | Final paper and release | Prepared, waiting for both authors |
 
-Use Python 3.11+ with the repository `.venv` and Node.js 22+. From the repository root:
+The full log is in [docs/STATUS.md](docs/STATUS.md).
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r application/requirements.txt
-npm.cmd --prefix application/web ci
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\start_evasight.ps1
+## Local application
+
+Each person runs Evasight on their own computer. It has no logins, so do not share a running copy over a network.
+
+| Dataset | Model | Prediction | SHAP | LIME |
+|---|---|---|---|---|
+| CIC-IDS2017 | MLP | Yes | Yes | Yes |
+| CIC-IDS2017 | XGBoost | Yes | Yes | No |
+| CSE-CIC-IDS2018 | XGBoost | Yes | Yes | No |
+| UNSW-NB15 | XGBoost | Yes, but it wrongly flags about 21% of benign test flows | Yes, with a caution | No |
+
+You need Python 3.13 and, for a Git copy, Node.js and a folder with the data and model files, which are not in Git.
+Use `python3.13` on a Mac and `py -3.13` on Windows:
+
+```text
+py -3.13 run_evasight.py install --data-from "FOLDER"
+py -3.13 run_evasight.py start
 ```
 
-Open **http://127.0.0.1:8765**. Press Ctrl+C in the terminal to stop. Use a
-process-scoped execution policy as shown if Windows requires one for the local
-script. For manual startup:
+Then open **http://127.0.0.1:8765**. A complete copy (zip) already has the data, so `install` alone is enough.
+See [START_HERE.md](START_HERE.md) for the short version, the [installation guide](docs/INSTALL.md) and the
+[user guide](docs/application_user_guide.md).
 
-```powershell
-npm.cmd --prefix application/web run build
-.\.venv\Scripts\python.exe -B -m uvicorn application.server:app --host 127.0.0.1 --port 8765 --limit-concurrency 16
-```
-
-See the [user guide](docs/application_user_guide.md),
-[architecture](docs/application_architecture.md) and [API](docs/application_api.md)
-for evidence files and troubleshooting. The application serves verified saved
-evidence and recorded summaries. Classification and explanation execution
-remain outside the local viewer.
-
-The retrospective Phase 5 SHAP analysis is complete. Its supplied analytical evidence was
-independently accepted for exploratory interpretation. Prospective validation, incremental
-value beyond model scores, and the corrected-cohort paired LIME comparison remain open.
-The [working manuscript](paper/manuscript.md) and [revision 2 protocol](docs/phase5_exploratory_protocol_v2.md)
-record the findings and reproducibility steps. Generated analysis outputs and figures are kept
-in local versioned artifact directories and are available in the review package.
-
-## Local research application
-
-The localhost application provides offline classification for 32 verified
-CIC-IDS2017 originals. Qualified Permutation SHAP and anchor-weighted
-empirical-neighborhood LIME explain raw positive-class probability.
-Phase 10C received final independent approval. Each LIME result shows
-held-out weighted R? and anchor error and flags failed quality checks.
-Run `start_evasight.cmd` and open `http://127.0.0.1:8765`. See the
-[release guide](docs/phase8_release_readiness.md) for setup and artifact handoff
-and the [user guide](docs/application_user_guide.md) for the workflow.
-
-
-## Phase 10D operational validation
-
-Phase 10D evaluated historical classification-failure screening and found no qualifying independent evasion cohort. The localhost explainers retain their Phase 10C qualification. [Phase 10D report](docs/phase10d_operational_validation_report.md).
+The results show that the models reproduce their original behaviour on registered test records. They do not show
+how the models would perform on new or live traffic.
