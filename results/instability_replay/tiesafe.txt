@@ -1,0 +1,295 @@
+
+===== mlp_unsw_s0
+group key: ['proto', 'service', 'state', 'spkts', 'dpkts', 'dbytes', 'dmean', 'dttl', 'swin', 'dwin', 'trans_depth']
+threshold 0.8889, benign FPR 4.66%
+class mix (%):
+                evaded  missed
+cat                           
+Analysis           0.5     0.4
+Backdoor           0.7     0.3
+DoS                5.2     3.3
+Exploits          31.9    12.3
+Fuzzers           16.4    73.3
+Generic            4.1     1.4
+Reconnaissance    36.9     7.7
+Shellcode          4.3     1.3
+Worms              0.1     0.1
+
+evaded vs benign: 862 vs 4310 flows, 293 and 555 distinct groups
+  score+jitter   AUC 0.9927  TPR@1%FPR 0.803
+  +instability   AUC 0.9918  TPR@1%FPR 0.811  gain -0.0009 [-0.0033, +0.0005]
+  +SHAP size     AUC 0.9916  TPR@1%FPR 0.774  gain -0.0011 [-0.0025, +0.0002]
+  +raw features  AUC 0.9971  TPR@1%FPR 0.935  gain +0.0044 [+0.0024, +0.0066]
+
+missed (never attacked) vs benign: 4310 vs 4310 flows, 735 and 555 distinct groups
+  score+jitter   AUC 0.8777  TPR@1%FPR 0.051
+  +instability   AUC 0.8829  TPR@1%FPR 0.048  gain +0.0052 [+0.0007, +0.0088]
+  +SHAP size     AUC 0.8869  TPR@1%FPR 0.045  gain +0.0092 [-0.0089, +0.0286]
+  +raw features  AUC 0.9652  TPR@1%FPR 0.623  gain +0.0876 [+0.0370, +0.1324]
+
+evaded vs missed: 862 vs 4310 flows, 293 and 735 distinct groups
+  score+jitter   AUC 0.9428  TPR@1%FPR 0.206
+  +instability   AUC 0.9423  TPR@1%FPR 0.189  gain -0.0004 [-0.0021, +0.0032]
+  +SHAP size     AUC 0.9442  TPR@1%FPR 0.227  gain +0.0014 [-0.0021, +0.0056]
+  +raw features  AUC 0.9853  TPR@1%FPR 0.713  gain +0.0426 [+0.0282, +0.0559]
+  Analysis: 2 pairs
+  Backdoor: 2 pairs
+  DoS: 30 pairs
+  Exploits: 145 pairs
+  Fuzzers: 133 pairs
+  Generic: 16 pairs
+  Reconnaissance: 135 pairs
+  Shellcode: 20 pairs
+evaded vs missed, same class and same score (0.5 = no difference):
+  margin       {'n_pairs': 483, 'auc': 0.5400683272678952, 'ci': [0.532508069390327, 0.5477130297613688]}
+  margin_sd    {'n_pairs': 483, 'auc': 0.45482641701923365, 'ci': [0.4236778202144122, 0.4903170530972312]}
+  shap_l1_rel  {'n_pairs': 483, 'auc': 0.5499359163955437, 'ci': [0.5150136740266366, 0.5814214343582423]}
+  shap_rank    {'n_pairs': 483, 'auc': 0.4745208732516321, 'ci': [0.4394570146899339, 0.5077641359001067]}
+  shap_top10   {'n_pairs': 483, 'auc': 0.5367805597349211, 'ci': [0.5049567274925093, 0.5684238219547428]}
+  distinct groups: 193 and 182
+
+===== mlp_unsw_s1
+group key: ['proto', 'service', 'state', 'spkts', 'dpkts', 'dbytes', 'dmean', 'dttl', 'swin', 'dwin', 'trans_depth']
+threshold 0.9082, benign FPR 3.50%
+class mix (%):
+                evaded  missed
+cat                           
+Analysis           0.8     1.0
+Backdoor           0.5     0.3
+DoS                7.2     3.3
+Exploits          30.8    12.7
+Fuzzers           12.1    69.9
+Generic            6.2     2.1
+Reconnaissance    37.0     9.0
+Shellcode          5.2     1.6
+Worms              0.2     0.1
+
+evaded vs benign: 1016 vs 5080 flows, 300 and 603 distinct groups
+  score+jitter   AUC 0.9889  TPR@1%FPR 0.680
+  +instability   AUC 0.9882  TPR@1%FPR 0.656  gain -0.0006 [-0.0034, +0.0005]
+  +SHAP size     AUC 0.9885  TPR@1%FPR 0.682  gain -0.0004 [-0.0016, +0.0007]
+  +raw features  AUC 0.9975  TPR@1%FPR 0.936  gain +0.0086 [+0.0044, +0.0132]
+
+missed (never attacked) vs benign: 5080 vs 5080 flows, 841 and 603 distinct groups
+  score+jitter   AUC 0.8684  TPR@1%FPR 0.056
+  +instability   AUC 0.8779  TPR@1%FPR 0.057  gain +0.0095 [+0.0046, +0.0134]
+  +SHAP size     AUC 0.8832  TPR@1%FPR 0.046  gain +0.0148 [-0.0001, +0.0355]
+  +raw features  AUC 0.9615  TPR@1%FPR 0.585  gain +0.0931 [+0.0479, +0.1390]
+
+evaded vs missed: 1016 vs 5080 flows, 300 and 841 distinct groups
+  score+jitter   AUC 0.9359  TPR@1%FPR 0.144
+  +instability   AUC 0.9369  TPR@1%FPR 0.178  gain +0.0010 [-0.0016, +0.0043]
+  +SHAP size     AUC 0.9410  TPR@1%FPR 0.168  gain +0.0051 [+0.0024, +0.0089]
+  +raw features  AUC 0.9867  TPR@1%FPR 0.736  gain +0.0508 [+0.0337, +0.0728]
+  Analysis: 6 pairs
+  Backdoor: 2 pairs
+  DoS: 50 pairs
+  Exploits: 203 pairs
+  Fuzzers: 110 pairs
+  Generic: 42 pairs
+  Reconnaissance: 209 pairs
+  Shellcode: 33 pairs
+evaded vs missed, same class and same score (0.5 = no difference):
+  margin       {'n_pairs': 655, 'auc': 0.5244775945457725, 'ci': [0.5190025056814871, 0.5294915797447701]}
+  margin_sd    {'n_pairs': 655, 'auc': 0.5481894994464191, 'ci': [0.5195381970747626, 0.5777746052094865]}
+  shap_l1_rel  {'n_pairs': 655, 'auc': 0.5999650370025057, 'ci': [0.5736401142124585, 0.6285698385874947]}
+  shap_rank    {'n_pairs': 655, 'auc': 0.47274634345317873, 'ci': [0.4416249635802109, 0.5039470019229648]}
+  shap_top10   {'n_pairs': 655, 'auc': 0.5303304003263212, 'ci': [0.5029032107686032, 0.5558739292582018]}
+  distinct groups: 224 and 230
+
+===== mlp_unsw_s2
+group key: ['proto', 'service', 'state', 'spkts', 'dpkts', 'dbytes', 'dmean', 'dttl', 'swin', 'dwin', 'trans_depth']
+threshold 0.9143, benign FPR 4.29%
+class mix (%):
+                evaded  missed
+cat                           
+Analysis           0.0     0.2
+Backdoor           0.6     0.3
+DoS                8.0     3.3
+Exploits          29.3    11.5
+Fuzzers           20.7    73.2
+Generic            5.2     1.9
+Reconnaissance    31.3     7.9
+Shellcode          4.9     1.5
+Worms              0.0     0.1
+
+evaded vs benign: 840 vs 4200 flows, 273 and 552 distinct groups
+  score+jitter   AUC 0.9885  TPR@1%FPR 0.762
+  +instability   AUC 0.9879  TPR@1%FPR 0.752  gain -0.0006 [-0.0015, -0.0000]
+  +SHAP size     AUC 0.9867  TPR@1%FPR 0.640  gain -0.0018 [-0.0065, +0.0023]
+  +raw features  AUC 0.9941  TPR@1%FPR 0.812  gain +0.0056 [+0.0027, +0.0104]
+
+missed (never attacked) vs benign: 4200 vs 4200 flows, 672 and 552 distinct groups
+  score+jitter   AUC 0.8685  TPR@1%FPR 0.032
+  +instability   AUC 0.8694  TPR@1%FPR 0.030  gain +0.0008 [-0.0028, +0.0049]
+  +SHAP size     AUC 0.8701  TPR@1%FPR 0.041  gain +0.0015 [-0.0153, +0.0209]
+  +raw features  AUC 0.9610  TPR@1%FPR 0.584  gain +0.0925 [+0.0459, +0.1426]
+
+evaded vs missed: 840 vs 4200 flows, 273 and 672 distinct groups
+  score+jitter   AUC 0.9405  TPR@1%FPR 0.243
+  +instability   AUC 0.9396  TPR@1%FPR 0.242  gain -0.0009 [-0.0060, +0.0017]
+  +SHAP size     AUC 0.9402  TPR@1%FPR 0.301  gain -0.0003 [-0.0052, +0.0036]
+  +raw features  AUC 0.9817  TPR@1%FPR 0.614  gain +0.0412 [+0.0282, +0.0562]
+  Backdoor: 3 pairs
+  DoS: 31 pairs
+  Exploits: 139 pairs
+  Fuzzers: 131 pairs
+  Generic: 33 pairs
+  Reconnaissance: 108 pairs
+  Shellcode: 25 pairs
+evaded vs missed, same class and same score (0.5 = no difference):
+  margin       {'n_pairs': 470, 'auc': 0.5428881846989588, 'ci': [0.5338631733816207, 0.5525937075599819]}
+  margin_sd    {'n_pairs': 470, 'auc': 0.5055998189225894, 'ci': [0.4721465595291987, 0.539246378451788]}
+  shap_l1_rel  {'n_pairs': 470, 'auc': 0.5558714350384789, 'ci': [0.516542666364871, 0.5921279990946129]}
+  shap_rank    {'n_pairs': 470, 'auc': 0.51324581258488, 'ci': [0.47605002263467633, 0.5489460728836577]}
+  shap_top10   {'n_pairs': 470, 'auc': 0.5727274784970575, 'ci': [0.5312626188320507, 0.6094337935717518]}
+  distinct groups: 183 and 168
+
+===== xgb_unsw
+group key: ['proto', 'service', 'state', 'spkts', 'dpkts', 'dbytes', 'dmean', 'dttl', 'swin', 'dwin', 'trans_depth']
+threshold 0.9032, benign FPR 5.18%
+class mix (%):
+                evaded  missed
+cat                           
+Analysis           0.1     1.6
+Backdoor           0.5     0.1
+DoS                5.5     2.2
+Exploits          17.0     9.9
+Fuzzers           25.9    82.6
+Generic            5.4     0.8
+Reconnaissance    42.2     1.5
+Shellcode          3.2     1.2
+Worms              0.1     0.0
+
+evaded vs benign: 3211 vs 16055 flows, 579 and 1134 distinct groups
+  score+jitter   AUC 0.9072  TPR@1%FPR 0.139
+  +instability   AUC 0.9232  TPR@1%FPR 0.019  gain +0.0159 [-0.0301, +0.0513]
+  +SHAP size     AUC 0.9534  TPR@1%FPR 0.161  gain +0.0462 [+0.0069, +0.0796]
+  +raw features  AUC 0.9871  TPR@1%FPR 0.706  gain +0.0799 [+0.0213, +0.1292]
+
+missed (never attacked) vs benign: 3559 vs 16055 flows, 480 and 1134 distinct groups
+  score+jitter   AUC 0.8715  TPR@1%FPR 0.076
+  +instability   AUC 0.8747  TPR@1%FPR 0.061  gain +0.0032 [-0.0144, +0.0159]
+  +SHAP size     AUC 0.8809  TPR@1%FPR 0.056  gain +0.0094 [+0.0013, +0.0213]
+  +raw features  AUC 0.9574  TPR@1%FPR 0.628  gain +0.0859 [+0.0439, +0.1235]
+
+evaded vs missed: 3211 vs 3559 flows, 579 and 480 distinct groups
+  score+jitter   AUC 0.5507  TPR@1%FPR 0.014
+  +instability   AUC 0.5889  TPR@1%FPR 0.012  gain +0.0382 [-0.0731, +0.1255]
+  +SHAP size     AUC 0.6914  TPR@1%FPR 0.014  gain +0.1407 [+0.0522, +0.1787]
+  +raw features  AUC 0.9091  TPR@1%FPR 0.450  gain +0.3584 [+0.1599, +0.4452]
+  Analysis: 1 pairs
+  Backdoor: 4 pairs
+  DoS: 77 pairs
+  Exploits: 318 pairs
+  Fuzzers: 833 pairs
+  Generic: 24 pairs
+  Reconnaissance: 54 pairs
+  Shellcode: 40 pairs
+evaded vs missed, same class and same score (0.5 = no difference):
+  margin       {'n_pairs': 1351, 'auc': 0.5006196577801568, 'ci': [0.49993296628700074, 0.5013405030459659]}
+  margin_sd    {'n_pairs': 1351, 'auc': 0.4720521191912561, 'ci': [0.4504377737027319, 0.49015771413668957]}
+  shap_l1_rel  {'n_pairs': 1351, 'auc': 0.4577232863668166, 'ci': [0.43844654643515973, 0.4766400933376653]}
+  shap_rank    {'n_pairs': 1351, 'auc': 0.4872879754065443, 'ci': [0.4661452081168047, 0.5106102492273453]}
+  shap_top10   {'n_pairs': 1351, 'auc': 0.5302931019652083, 'ci': [0.5070852196552599, 0.5523027737766963]}
+  distinct groups: 413 and 316
+
+===== xgb_unsw40_s1
+group key: ['proto', 'service', 'state', 'spkts', 'dpkts', 'dbytes', 'dmean', 'dttl', 'swin', 'dwin', 'trans_depth']
+threshold 0.9213, benign FPR 4.95%
+class mix (%):
+                evaded  missed
+cat                           
+Analysis           0.2     1.6
+Backdoor           0.5     0.1
+DoS                6.0     2.4
+Exploits          19.0    10.2
+Fuzzers           25.4    82.3
+Generic            3.4     0.8
+Reconnaissance    42.1     1.4
+Shellcode          3.4     1.1
+Worms              0.2     0.0
+
+evaded vs benign: 2939 vs 14695 flows, 619 and 1072 distinct groups
+  score+jitter   AUC 0.9127  TPR@1%FPR 0.150
+  +instability   AUC 0.9108  TPR@1%FPR 0.038  gain -0.0019 [-0.0446, +0.0350]
+  +SHAP size     AUC 0.9380  TPR@1%FPR 0.116  gain +0.0253 [+0.0062, +0.0451]
+  +raw features  AUC 0.9852  TPR@1%FPR 0.670  gain +0.0725 [+0.0218, +0.1095]
+
+missed (never attacked) vs benign: 3587 vs 14695 flows, 482 and 1072 distinct groups
+  score+jitter   AUC 0.8726  TPR@1%FPR 0.038
+  +instability   AUC 0.8784  TPR@1%FPR 0.038  gain +0.0058 [+0.0008, +0.0101]
+  +SHAP size     AUC 0.8804  TPR@1%FPR 0.032  gain +0.0077 [-0.0013, +0.0172]
+  +raw features  AUC 0.9572  TPR@1%FPR 0.658  gain +0.0846 [+0.0366, +0.1276]
+
+evaded vs missed: 2939 vs 3587 flows, 619 and 482 distinct groups
+  score+jitter   AUC 0.5928  TPR@1%FPR 0.015
+  +instability   AUC 0.6309  TPR@1%FPR 0.008  gain +0.0382 [-0.0640, +0.1122]
+  +SHAP size     AUC 0.6715  TPR@1%FPR 0.027  gain +0.0788 [+0.0260, +0.1202]
+  +raw features  AUC 0.9294  TPR@1%FPR 0.470  gain +0.3366 [+0.1878, +0.3953]
+  Analysis: 2 pairs
+  Backdoor: 4 pairs
+  DoS: 84 pairs
+  Exploits: 320 pairs
+  Fuzzers: 747 pairs
+  Generic: 29 pairs
+  Reconnaissance: 50 pairs
+  Shellcode: 33 pairs
+  Worms: 1 pairs
+evaded vs missed, same class and same score (0.5 = no difference):
+  margin       {'n_pairs': 1270, 'auc': 0.5002269204538409, 'ci': [0.49946033542067086, 0.5010656116312232]}
+  margin_sd    {'n_pairs': 1270, 'auc': 0.48983321966643933, 'ci': [0.4667103354206708, 0.5125846611693224]}
+  shap_l1_rel  {'n_pairs': 1270, 'auc': 0.45214334428668856, 'ci': [0.4299455948911897, 0.4768257641515283]}
+  shap_rank    {'n_pairs': 1270, 'auc': 0.44681133362266723, 'ci': [0.4243497349494699, 0.470006959513919]}
+  shap_top10   {'n_pairs': 1270, 'auc': 0.48564201128402257, 'ci': [0.46291681908363813, 0.5104415106330212]}
+  distinct groups: 426 and 310
+
+===== xgb_unsw40_s2
+group key: ['proto', 'service', 'state', 'spkts', 'dpkts', 'dbytes', 'dmean', 'dttl', 'swin', 'dwin', 'trans_depth']
+threshold 0.9292, benign FPR 4.56%
+class mix (%):
+                evaded  missed
+cat                           
+Analysis           0.7     1.5
+Backdoor           0.4     0.1
+DoS                6.1     2.5
+Exploits          17.6    10.5
+Fuzzers           24.2    81.0
+Generic            7.8     1.0
+Reconnaissance    39.9     1.8
+Shellcode          3.1     1.4
+Worms              0.2     0.1
+
+evaded vs benign: 3496 vs 17480 flows, 645 and 1158 distinct groups
+  score+jitter   AUC 0.8934  TPR@1%FPR 0.074
+  +instability   AUC 0.9082  TPR@1%FPR 0.031  gain +0.0147 [-0.0339, +0.0595]
+  +SHAP size     AUC 0.9439  TPR@1%FPR 0.150  gain +0.0504 [+0.0116, +0.0850]
+  +raw features  AUC 0.9812  TPR@1%FPR 0.573  gain +0.0878 [+0.0266, +0.1440]
+
+missed (never attacked) vs benign: 3715 vs 17480 flows, 513 and 1158 distinct groups
+  score+jitter   AUC 0.8675  TPR@1%FPR 0.037
+  +instability   AUC 0.8709  TPR@1%FPR 0.041  gain +0.0034 [-0.0106, +0.0132]
+  +SHAP size     AUC 0.8794  TPR@1%FPR 0.058  gain +0.0119 [-0.0000, +0.0237]
+  +raw features  AUC 0.9564  TPR@1%FPR 0.600  gain +0.0889 [+0.0422, +0.1312]
+
+evaded vs missed: 3496 vs 3715 flows, 645 and 513 distinct groups
+  score+jitter   AUC 0.5264  TPR@1%FPR 0.009
+  +instability   AUC 0.5814  TPR@1%FPR 0.011  gain +0.0550 [-0.0850, +0.1586]
+  +SHAP size     AUC 0.6781  TPR@1%FPR 0.012  gain +0.1517 [+0.0532, +0.2113]
+  +raw features  AUC 0.8970  TPR@1%FPR 0.215  gain +0.3706 [+0.2089, +0.4582]
+  Analysis: 2 pairs
+  Backdoor: 2 pairs
+  DoS: 91 pairs
+  Exploits: 350 pairs
+  Fuzzers: 845 pairs
+  Generic: 37 pairs
+  Reconnaissance: 66 pairs
+  Shellcode: 49 pairs
+  Worms: 1 pairs
+evaded vs missed, same class and same score (0.5 = no difference):
+  margin       {'n_pairs': 1443, 'auc': 0.5004809703354403, 'ci': [0.49987054862314734, 0.5011144440458369]}
+  margin_sd    {'n_pairs': 1443, 'auc': 0.45954926620207287, 'ci': [0.44081837714893846, 0.47784842254696724]}
+  shap_l1_rel  {'n_pairs': 1443, 'auc': 0.41921787451932985, 'ci': [0.4008381082185656, 0.4406724171796937]}
+  shap_rank    {'n_pairs': 1443, 'auc': 0.44927936092177256, 'ci': [0.4293288951033234, 0.4699558866398783]}
+  shap_top10   {'n_pairs': 1443, 'auc': 0.47152982184167214, 'ci': [0.44809250718814125, 0.4945643808689547]}
+  distinct groups: 437 and 337

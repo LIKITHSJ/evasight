@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 import numpy as np
 import pytest
 
@@ -9,7 +11,7 @@ from evasight.models.load import deep_contribs
 def net():
     rng = np.random.default_rng(0)
     sizes = [5, 16, 8, 1]
-    return [(rng.normal(size=(b, a)), rng.normal(size=b)) for a, b in zip(sizes, sizes[1:])]
+    return [(rng.normal(size=(b, a)), rng.normal(size=b)) for a, b in pairwise(sizes)]
 
 
 def logit(X, layers):

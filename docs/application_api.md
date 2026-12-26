@@ -43,3 +43,18 @@ registered original positions and return local execution state.
 Use model ID `cic2017-full-mlp` and operation `predict`, `shap` or `lime`. Check the
 local OpenAPI schema for query parameters and response fields. SHAP and LIME
 results include experimental status and per-result quality measurements.
+
+## Capability readiness
+
+GET /api/health is a liveness check. GET /api/readiness returns 200 only
+when the local viewer and inference are both ready.
+
+| Endpoint | Returns 200 when |
+| --- | --- |
+| GET /api/readiness/viewer | The frontend build and all catalog evidence are available and the evidence hashes verify. |
+| GET /api/readiness/inference | The local model capability is qualified, the observation registry is valid with unique positions, and the bound checkpoint, preprocessor and original test partition verify. |
+| GET /api/readiness/shared | Reserved for shared deployment readiness. The local application returns 503. |
+
+A capability whose checks fail returns 503. Inference readiness checks the
+registered local inputs without deserializing the model or running a job.
+Viewer status can be healthy while inference is unavailable.

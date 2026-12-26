@@ -34,3 +34,8 @@ ledgers are maintained alongside them. The manuscript is not submission-ready.
 The original outline's white-box threat-model note is superseded: the implemented search uses
 attack-score access and does not read model parameters or gradients. Remaining authorship,
 citation and evidence questions are listed in `open_questions.md`.
+
+
+## Phase 10D operational validation
+
+Report the Phase 10D historical failure-screening diagnostic separately from the planned capture-held-out operational evasion study. [Phase 10D report](../docs/phase10d_operational_validation_report.md).

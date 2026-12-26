@@ -1,0 +1,56 @@
+{
+  "release": "1.0.0",
+  "doi": "10.5281/zenodo.4743746",
+  "license": "CC BY 4.0",
+  "free_start_bytes": 244265504768,
+  "free_end_bytes": 239287459840,
+  "planning_required_bytes": 28373135070,
+  "reserve_bytes": 8000000000,
+  "index_allowance_bytes": 12000000000,
+  "authorized_flow_bytes": 6000000000,
+  "planned_flow_bytes": 4186567535,
+  "flow_bytes_transferred_this_run": 3593073519,
+  "seconds": 983.1590697000001,
+  "captures": {
+    "CTU-IoT-Malware-Capture-60-1": {
+      "size": 467559811,
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-60-1/bro/conn.log.labeled",
+      "sha256": "4e15902f6c39b1fad60605e667761b10c0c9866beb514aa6320b7baf108ea7c0",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-60-1/README.md",
+      "readme_bytes": 1873,
+      "readme_sha256": "6ab25ea8b2cc2d95b19c5b9f477d81c4a8e9ae0e04c3cf489d1e8461e3ce2fba"
+    },
+    "CTU-IoT-Malware-Capture-48-1": {
+      "size": 531738215,
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-48-1/bro/conn.log.labeled",
+      "sha256": "9f69946243df93c199876c0783cb4b5fb188e6d2325c593858f2db8fb5fa847f",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-48-1/README.md",
+      "readme_bytes": 1522,
+      "readme_sha256": "fd8035f10bc57f4fe6114ade18eaae7de26b9385f1b9ed67ccedd1b3a51e7f83"
+    },
+    "CTU-IoT-Malware-Capture-49-1": {
+      "size": 853630635,
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-49-1/bro/conn.log.labeled",
+      "sha256": "12e12cd6d01cb0f2b5330c217069ab4de103aa2044a97dd60d8af5f0d3cfa54f",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-49-1/README.md",
+      "readme_bytes": 1582,
+      "readme_sha256": "7554343f0f2e2eceaf06f000e911a1c0bc5b4b07ccf14529a9c1f67d3b8eafdd"
+    },
+    "CTU-IoT-Malware-Capture-9-1": {
+      "size": 993459767,
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/bro/conn.log.labeled",
+      "sha256": "b2749ab394d6a8f96dab5f9aa0e848c9c5b85ad4a6fa3034040d718de56c918b",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-9-1/README.md",
+      "readme_bytes": 1806,
+      "readme_sha256": "4faafd766fb8f0637df8b704ab9fd69ca4bb041d41158c83aee123b088b25fb4"
+    },
+    "CTU-IoT-Malware-Capture-35-1": {
+      "size": 1340179107,
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-35-1/bro/conn.log.labeled",
+      "sha256": "dde3ac95a8dfe9c3308d92c9eb9ac75612e2ad1a34341f15351f525933f2df3a",
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-35-1/README.md",
+      "readme_bytes": 1526,
+      "readme_sha256": "62e48b0391f2ea036c3cf197a6d88fcf81f0f2e07d9c38533ee931c4a0579cd8"
+    }
+  }
+}

@@ -32,6 +32,8 @@ const phases = [
   ["Phase 4R", "Corrected paired SHAP", "Retrospective pilot"],
   ["Phase 5", "Exploratory stability analysis", "Revision 2"],
   ["Phase 6", "Original-flow explainability", "Development evidence"],
+  ["Phase 10B", "Permutation SHAP", "Qualified for the CIC-IDS2017 MLP"],
+  ["Phase 10C", "Anchor-weighted empirical LIME", "Qualified for the CIC-IDS2017 MLP"],
 ];
 
 function Card({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
@@ -91,6 +93,8 @@ function Select({ label, value, onChange, children }: {
 function Overview({ catalog }: { catalog: Catalog }) {
   const diagnostic = useEvidence<Document<Diagnostics>>("/api/results/diagnostics");
   const ledger = useEvidence<Document<Ledger>>("/api/results/ledger");
+  const capabilities = useEvidence<Capabilities>("/api/local/capabilities");
+  const methods = capabilities.value?.methods;
   const results = diagnostic.value?.data.methods;
   const residual = results && median(distinct(results.shap.records).map((record) => Math.abs(record.residual ?? NaN)));
   const quality = results && distinct(results.lime.records).filter((record) => passes(record, "lime")).length;
@@ -103,13 +107,19 @@ function Overview({ catalog }: { catalog: Catalog }) {
           <a className="button secondary" href="/reports">Research reports</a></div>
       </div>
       <div className="hero-data">
-        <div className="hero-data-head"><Activity size={18} /><strong>Explanation quality</strong><span>PHASE 6</span></div>
+        <div className="hero-data-head"><Activity size={18} /><strong>Explanation methods now</strong><span>CURRENT</span></div>
+        {methods ? <>
+          <div className="hero-measure"><span>SHAP · Phase 10B</span><Badge warning={methods.shap !== "qualified"}>{methods.shap}</Badge></div>
+          <div className="hero-measure"><span>LIME · Phase 10C</span><Badge warning={methods.lime !== "qualified"}>{methods.lime}</Badge></div>
+        </> : <State error={capabilities.error} />}
+        <small>CIC-IDS2017 MLP · registered original flows only</small>
+        <div className="hero-data-head historical"><FlaskConical size={18} /><strong>Earlier explanation trial</strong><span>HISTORICAL · PHASE 6</span></div>
         {results ? <>
           <div className="hero-measure"><span>SHAP median absolute residual</span><b>{number(residual, 4)}</b></div>
           <div className="hero-measure"><span>LIME joint quality passes</span><b>{quality} / {distinct(results.lime.records).length}</b></div>
           <div className="hero-measure"><span>Development originals</span><b>{results.shap.registry.development_ids.length}</b></div>
         </> : <State error={diagnostic.error} />}
-        <small>Frozen CIC-IDS2017 MLP · original validation flows</small>
+        <small>Earlier SHAP and LIME settings on original validation flows. Kept as recorded.</small>
       </div>
     </section>
     <Stats items={[
@@ -397,13 +407,14 @@ function Prediction({ catalog }: { catalog: Catalog }) {
   const models = capabilities.value?.models.filter((item) => item.dataset === dataset) ?? [];
   const activeModel = models.find((item) => item.id === model) ?? models[0];
   const originals = useEvidence<{ rows: Original[]; total: number }>(
-    `/api/local/originals?q=${encodeURIComponent(q)}&offset=${offset}&limit=8`,
+    `/api/local/originals?q=${encodeURIComponent(q)}&offset=${offset}&limit=8&model=${models.some((item) => item.state === "qualified" && item.id === activeModel?.id) ? activeModel?.id : "cic2017-full-mlp"}`,
   );
   const jobs = useJob();
   const result = jobs.job?.result;
   const explanation = result?.explanation;
   const record = originals.value?.rows.find((item) => String(item.position) === selected);
-  const methods = capabilities.value?.methods;
+  const methods = activeModel?.methods;
+  const resultModel = capabilities.value?.models.find((item) => item.id === (result?.model ?? "cic2017-full-mlp"));
   const items: [string, number][] = explanation?.weights?.map(
     (weight, i): [string, number] => [explanation.features[i], weight],
   ).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12) ?? [];
@@ -417,14 +428,15 @@ function Prediction({ catalog }: { catalog: Catalog }) {
     <div className="grid">
       <Card title="Model and original" aside={<Badge>Offline</Badge>}>
         <div className="filters">
-          <Select label="Dataset" value={dataset} onChange={(value) => { setDataset(value); setModel(""); setSelected(""); }}>
+          <Select label="Dataset" value={dataset} onChange={(value) => { setDataset(value); setModel(""); setOffset(0); setSelected(""); }}>
             {catalog.datasets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </Select>
-          <Select label="Model" value={activeModel?.id ?? ""} onChange={(value) => { setModel(value); setSelected(""); }}>
+          <Select label="Model" value={activeModel?.id ?? ""} onChange={(value) => { setModel(value); setOffset(0); setSelected(""); }}>
             {models.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </Select>
         </div>
         {activeModel && <p><Badge warning={activeModel.state !== "qualified"}>{activeModel.state}</Badge> {activeModel.reason}</p>}
+        {activeModel?.warning && <Notice>{activeModel.warning}</Notice>}
         {activeModel?.state === "qualified" && <>
           <label className="select search">Search qualified originals
             <input type="search" value={q} maxLength={48} placeholder="Test position or category"
@@ -463,6 +475,8 @@ function Prediction({ catalog }: { catalog: Catalog }) {
     </div>
     {result && <Card title={`Prediction for test position ${result.original.position}`}
       aside={<a className="button secondary" href={`/api/local/jobs/${jobs.job?.id}/report`} download>Export JSON report</a>}>
+      {resultModel && <p>Model: {catalog.datasets.find((item) => item.id === resultModel.dataset)?.name} · {resultModel.label}</p>}
+      {result.warning && <Notice>{result.warning}</Notice>}
       <Stats items={[
         ["Model decision", result.prediction ? "Malicious" : "Benign", "Calibrated decision"],
         ["Dataset reference", result.original.label ? "Malicious" : "Benign", result.original.category],
@@ -481,20 +495,29 @@ function Prediction({ catalog }: { catalog: Catalog }) {
       aside={<Badge warning={!explanation.quality_pass || explanation.state !== "qualified"}>
         {explanation.quality_pass ? "Within per-result thresholds" : "Unreliable · quality gate failed"}</Badge>}>
       {explanation.state === "experimental" && <Notice>Experimental configuration. This setting did not qualify across the diagnostic cohort.</Notice>}
-      <p>Raw explained output {number(explanation.explained_probability, 6)} · seed {explanation.seed} ·
+      {explanation.caution && <Notice>{explanation.caution}</Notice>}
+      {explanation.algorithm === "tree" ? <>
+        <p>Exact TreeSHAP · log-odds output {number(explanation.explained_output, 4)} · base value
+          {" "}{number(explanation.base_value, 4)} · completeness residual {number(explanation.residual, 6)}</p>
+        <p>Positive weights push towards malicious, negative towards benign. These weights are in log-odds before
+          calibration, not probability. Do not compare their size with SHAP weights of the Full MLP.</p>
+      </> : <><p>Raw explained output {number(explanation.explained_probability, 6)} · seed {explanation.seed} ·
         computation {number(explanation.compute_seconds, 3)} s</p>
-      {explanation.method === "shap" ? <p>Expected output {number(explanation.base_value, 6)} · completeness residual
-        {" "}{number(explanation.residual, 6)} · {explanation.setting} integration draws</p>
-        : <p>Fitted R² {number(explanation.fitted_r2)} · held-out R² {number(explanation.heldout_r2)} · anchor error
-          {" "}{number(explanation.anchor_error, 5)} · kernel multiplier {explanation.setting}</p>}
+      {explanation.method === "shap" ? <p>{explanation.algorithm === "permutation" ? "Permutation SHAP · " : ""}
+        Expected raw output {number(explanation.base_value, 6)} · completeness residual
+        {" "}{number(explanation.residual, 6)} · {explanation.setting}
+        {explanation.algorithm === "permutation" ? " antithetic permutation budget" : " integration draws"}</p>
+        : <p>Anchor-weighted empirical LIME · raw positive-class probability ·
+          held-out weighted R² {number(explanation.heldout_r2)} · anchor error
+          {" "}{number(explanation.anchor_error, 5)} · anchor fitting weight {number((explanation.setting ?? 0) * 100, 0)}%</p>}</>}
       <Bars signed items={items} />
       <Table items={items.map(([feature, weight]) => ({ feature, weight,
         value: explanation.values[explanation.features.indexOf(feature)] }))} columns={[
         ["feature", "Feature"], ["value", "Original value"], ["weight", "Signed weight"],
       ]} />
-      <details className="provenance"><summary>Training reference</summary>
+      {explanation.background && <details className="provenance"><summary>Training reference</summary>
         <p>{explanation.background.count} train-only rows · SHA-256 <code>{explanation.background.train_sha256}</code></p>
-      </details>
+      </details>}
     </Card>}
   </>;
 }

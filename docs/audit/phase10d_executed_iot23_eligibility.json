@@ -1,0 +1,30 @@
+{
+  "release": "IoT-23 1.0.0",
+  "selected_max_flow_file_bytes": 150000000,
+  "head_only_additional_flow_table_sizes": {
+    "CTU-IoT-Malware-Capture-7-1": 1581263847,
+    "CTU-IoT-Malware-Capture-9-1": 993459767,
+    "CTU-IoT-Malware-Capture-17-1": 8139370158,
+    "CTU-IoT-Malware-Capture-33-1": 7867920121,
+    "CTU-IoT-Malware-Capture-35-1": 1340179107,
+    "CTU-IoT-Malware-Capture-36-1": 1787852355,
+    "CTU-IoT-Malware-Capture-39-1": 10885361439,
+    "CTU-IoT-Malware-Capture-48-1": 531738215,
+    "CTU-IoT-Malware-Capture-49-1": 853630635,
+    "CTU-IoT-Malware-Capture-52-1": 3070319722,
+    "CTU-IoT-Malware-Capture-60-1": 467559811
+  },
+  "other_http_results": {
+    "CTU-IoT-Malware-Capture-43-1/bro/conn.log.labeled": 404,
+    "CTU-Honeypot-Capture-7-1/bro/conn.log.labeled": 404,
+    "CTU-Honeypot-Capture-7-1/Somfy-01/bro/conn.log.labeled": 200,
+    "CTU-Honeypot-Capture-7-1/Somfy-02/bro/conn.log.labeled": 404
+  },
+  "group_gate": {
+    "minimum_per_class_before_attrition": 100,
+    "required_groups": {"development": 2, "validation": 2, "evaluation": 3},
+    "mixed_scenarios_before_support_filter": 8,
+    "scenarios_passing_class_support_before_independence_review": 4,
+    "state": "benchmark_eligibility_failed"
+  }
+}

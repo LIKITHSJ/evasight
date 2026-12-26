@@ -322,3 +322,83 @@ execution inputs still verify. Historical reproducibility remains open while
 local release acceptance stands. The original closure run remains on record.
 Eleven additional rejection-only checks passed during reconciliation.
 See the [artifact reconciliation](../docs/phase8_historical_artifact_reconciliation.md) and [regression coverage](../docs/phase8_historical_regression_coverage.md).
+
+## Phase 10B original-flow SHAP
+
+The [frozen numerical protocol](../docs/phase10b_protocol.md) and
+[qualification report](../docs/phase10b_shap_qualification.md) link immutable
+input hashes, ordered features, full-frame training sample positions, prior-use
+exclusions, software versions and the frozen qualification evidence. The
+development comparison and selected setting were recorded before qualification.
+The published historical Phase 8 and 9 records remain available for comparison.
+
+## Phase 10C LIME qualification
+
+Use the workspace Python and LIME 0.2.0.1. Set OMP_NUM_THREADS and
+OPENBLAS_NUM_THREADS to 2. Run the development comparisons via
+`python -m application.phase10c_lime <candidate>`. The freeze and
+single qualification execution use `python -m application.phase10c_qualify
+freeze` and `python -m application.phase10c_qualify qualify`, respectively.
+The runners create evidence exclusively. For reproducibility use a
+separate checkout with the output paths available, retaining the original
+evidence and the fixture tests in this checkout. Preserve the frozen
+configuration and ledger when reproducing the historical result.
+[Protocol](../docs/phase10c_protocol.md).
+
+## Phase 10C anchor-weighting follow-up
+
+The versioned runner is `python -m application.phase10c_followup`.
+Use OMP_NUM_THREADS=2 and OPENBLAS_NUM_THREADS=2. Run development,
+confirmation, freeze and qualification in that order in an isolated
+reproduction checkout. Output files are created exclusively. Consult
+the frozen record for the exact cohort and source hashes. Each
+qualification payload retains ordered reference identifiers and ordered
+fit and holdout membership SHA-256 hashes computed over little-endian
+64-bit training row identifiers. The attempted fits include the anchor
+separately from the training-member hash.
+[Protocol](../docs/phase10c_followup_v1_protocol.md).
+
+
+The approved follow-up archive hash and the scope of independent
+verification are recorded in the [Phase 10 acceptance register](../docs/phase10_acceptance.md).
+Verification of the recorded arithmetic and provenance was independent
+of local execution of the experiments.
+
+
+## Phase 10D operational validation
+
+Run python -m scripts.audit_phase10d_operational in a reproduction checkout where the exclusive output path is absent. The aggregate JSON binds the source, protocol, historical score cache, test data and prior-use ledger. [Protocol](../docs/phase10d_operational_validation_protocol.md).
+
+
+## Phase 10D adaptive follow-up
+
+For prospective intake, use python -m scripts.validate_phase10d_intake_v2 MANIFEST EVIDENCE_DIRECTORY inside the authorized environment. A successful metadata check remains provisional until supporting records are verified. The original command is retained in the historical review archives. [Prospective protocol](../docs/phase10d_followup_protocol.md).
+
+
+## Phase 10D dataset-native alternative
+
+Run python -m scripts.audit_phase10d_native_metadata against the IoT-23 v2 provider README. The versioned result records the exact input digest. The audit reads metadata only. [Protocol proposal](../docs/phase10d_native_model_protocol.md).
+
+
+## Phase 10D executed dataset eligibility
+
+Retrieve the versioned labeled-flow files and README paths from the executed audit, verify sizes and SHA-256, and run python -m scripts.audit_phase10d_iot23_flows on the downloaded directory. Name local files as capture.conn.log.labeled and capture.README.md. [Protocol](../docs/phase10d_executed_benchmark_protocol.md).
+## Phase 10D handover reproduction
+
+Review the saved aggregates without opening the raw flow tables.
+From the repository root, reproduce the eligibility result with
+`python -m scripts.assess_phase10d_expanded_groups docs/audit/phase10d_expanded_flow_audit.json docs/audit/phase10d_expanded_group_context.json`.
+Compare the JSON with the [versioned eligibility record](../docs/audit/phase10d_expanded_group_eligibility_v1.json).
+The original and expansion receipts contain the per-file public sources,
+sizes and SHA-256 values. Verify an authorized durable backup against
+its manifest before using any files. The [portable handover](../docs/EVASIGHT_COLLABORATOR_HANDOVER.md)
+lists runtime artifacts, application commands and recovery paths.
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](../docs/phase10d_evidence_resolution_2026-12-24.md).
+
+
+## Phase 10F
+
+Only 28/54 historical and 9/33 PR #57 inputs verified. See [recovery requirements](../docs/PHASE10F.md).

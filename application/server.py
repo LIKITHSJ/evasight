@@ -2,6 +2,7 @@
 
 import csv
 import io
+import ipaddress
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,15 +12,16 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
-from starlette.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, TypeAdapter
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .evidence import ROOT, ArtifactStatus, Catalog, EvidenceUnavailable, Registry
-from .phase8_api import Execution
+from .phase8_api import Execution, Original
+from .phase8_model import trusted
 
 VERSION = "0.2.0-rc.1"
 DIST = ROOT / "application/web/dist"
+OBSERVATION_REGISTRY = TypeAdapter(list[Original])
 PAGES = frozenset({
     "datasets", "performance", "shap", "lime", "stability", "diagnostics", "reports", "methodology", "predict",
 })
@@ -55,6 +57,17 @@ class Document(BaseModel):
     data: dict
 
 
+def local_client(request):
+    """There are no logins, so only this computer may connect, however the server was started."""
+    host = request.client.host if request.client else ""
+    if host == "testclient":  # Starlette's in-process test client. Network peers always have an IP address.
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 def cell(value):
     if value in ("", "NA"):
         return None
@@ -81,19 +94,20 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
     )
     app.include_router(execution.router())
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
-    app.add_middleware(
-        CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-        allow_methods=["GET"], allow_headers=["Accept"],
-    )
 
     @app.middleware("http")
     async def local_response_headers(request: Request, call_next):
-        response = await call_next(request)
+        if local_client(request):
+            response = await call_next(request)
+        else:
+            logger.warning("remote_client_refused")
+            response = JSONResponse({"detail": "Evasight accepts connections from this computer only"}, status_code=403)
         if request.url.path.startswith("/api/local/"):
             response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
             "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
@@ -110,17 +124,59 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
     def health():
         return Health(mode="local-research" if execution.model_state()[0] == "qualified" else "read-only")
 
-    @app.get("/api/readiness")
-    def readiness():
+    def readiness_response(ready, **details):
+        return JSONResponse({"ready": ready, **details}, status_code=200 if ready else 503,
+                            headers={"Cache-Control": "no-store"})
+
+    def viewer_status():
         evidence = {key: registry.status(key).state for key in registry.artifacts}
         frontend = all((dist / path).is_file() for path in ("index.html", "assets/main.js", "assets/main.css"))
-        ready = frontend and bool(evidence) and all(state == "verified" for state in evidence.values())
-        return JSONResponse(
-            {"ready": ready, "frontend": frontend, "evidence": evidence,
-             "prediction": execution.model_state()[0]},
-            status_code=200 if ready else 503,
-            headers={"Cache-Control": "no-store"},
+        return frontend and bool(evidence) and all(state == "verified" for state in evidence.values()), frontend, evidence
+
+    def prediction_status():
+        try:
+            state, _ = execution.model_state()
+        except (KeyError, TypeError):
+            return "integrity-failed"
+        if state == "qualified":
+            records = execution.release.get("observations")
+            if records is None or records == []:
+                return "missing evidence"
+            try:
+                observations = OBSERVATION_REGISTRY.validate_python(records, strict=True)
+                if len({record.position for record in observations}) != len(observations):
+                    return "integrity-failed"
+                for key in ("model", "scaler", "test"):
+                    trusted(key, execution.root)
+            except FileNotFoundError:
+                return "missing evidence"
+            except (OSError, ValueError):
+                return "integrity-failed"
+        return state
+
+    @app.get("/api/readiness")
+    def readiness():
+        viewer, frontend, evidence = viewer_status()
+        prediction = prediction_status()
+        inference = prediction == "qualified"
+        return readiness_response(
+            viewer and inference, frontend=frontend, evidence=evidence, prediction=prediction,
+            viewer=viewer, inference=inference, shared=False,
         )
+
+    @app.get("/api/readiness/viewer")
+    def viewer_readiness():
+        ready, frontend, evidence = viewer_status()
+        return readiness_response(ready, frontend=frontend, evidence=evidence)
+
+    @app.get("/api/readiness/inference")
+    def inference_readiness():
+        prediction = prediction_status()
+        return readiness_response(prediction == "qualified", prediction=prediction)
+
+    @app.get("/api/readiness/shared")
+    def shared_readiness():
+        return readiness_response(False, reason="Shared deployment is not supported.")
 
     @app.get("/api/catalog", response_model=Catalog)
     def catalog():
@@ -218,6 +274,8 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
     def document(document_id: str):
         if document_id not in DOCS:
             raise HTTPException(404, "Unknown document")
+        if not (root / DOCS[document_id]).is_file():
+            raise HTTPException(404, "Document file is missing")
         return FileResponse(root / DOCS[document_id], media_type="text/plain; charset=utf-8")
 
     if (dist / "assets").is_dir():

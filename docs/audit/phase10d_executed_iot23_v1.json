@@ -1,0 +1,533 @@
+{
+  "release": "1.0.0",
+  "doi": "10.5281/zenodo.4743746",
+  "licence": "CC BY 4.0",
+  "event_identity_fields": [
+    "ts",
+    "id.orig_h",
+    "id.orig_p",
+    "id.resp_h",
+    "id.resp_p",
+    "proto"
+  ],
+  "candidate_features": [
+    "proto",
+    "service",
+    "duration",
+    "orig_bytes",
+    "resp_bytes",
+    "orig_pkts",
+    "resp_pkts"
+  ],
+  "captures": {
+    "CTU-Honeypot-Capture-4-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Benign": 452
+      },
+      "detailed_labels": {
+        "-": 452
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {},
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-Honeypot-Capture-4-1",
+      "bytes": 61653,
+      "sha256": "aebe40ea0e03b120265a5c7bc140dd9b0d3fe2fce65559e84776b7dd5360e71e",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-4-1/bro/conn.log.labeled",
+      "readme_sha256": "640e713a2864cd3c6b0343518375fde49fed0b10f266c939cc96c1b81e3c0a30",
+      "readme_bytes": 2821,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-4-1/README.md"
+    },
+    "CTU-Honeypot-Capture-5-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Benign": 1374
+      },
+      "detailed_labels": {
+        "-": 1374
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 93
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-Honeypot-Capture-5-1",
+      "bytes": 182147,
+      "sha256": "f36db06e7d6ba7364e932a5b003f75835e004b320d70019e8a2f0ba8685d9262",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-5-1/bro/conn.log.labeled",
+      "readme_sha256": "b970d43aef87cd87ae9906e0da32d5a1b4bc53df8015d166248a4231487af368",
+      "readme_bytes": 311,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-Honeypot-Capture-5-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-1-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Malicious": 539473,
+        "Benign": 469275
+      },
+      "detailed_labels": {
+        "PartOfAHorizontalPortScan": 539465,
+        "-": 469275,
+        "C&C": 8
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 394676,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 401628
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-1-1",
+      "bytes": 148305428,
+      "sha256": "953e8c27a9b2fcfc2776aa136baf9249e6dde4cf752b9192ac7ca0e63b86e232",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-1-1/bro/conn.log.labeled",
+      "readme_sha256": "27b932e5777c5b457eafc2f9cd8db3792527e509b31b123dfdf70d6e0c86fcfa",
+      "readme_bytes": 1745,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-1-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-20-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Benign": 3193,
+        "Malicious": 16
+      },
+      "detailed_labels": {
+        "-": 3193,
+        "C&C-Torii": 16
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 72,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 815,
+        "CTU-IoT-Malware-Capture-1-1.conn.log.labeled": 532
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-20-1",
+      "bytes": 419604,
+      "sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/bro/conn.log.labeled",
+      "readme_sha256": "67a196f4c4203865df1e5ffe767551590d611d60aaab1b2df0ff865cfaee3e3c",
+      "readme_bytes": 1786,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-20-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-21-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Benign": 3272,
+        "Malicious": 14
+      },
+      "detailed_labels": {
+        "-": 3272,
+        "C&C-Torii": 14
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 144,
+        "CTU-IoT-Malware-Capture-20-1.conn.log.labeled": 1039,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 1017,
+        "CTU-IoT-Malware-Capture-1-1.conn.log.labeled": 41
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-21-1",
+      "bytes": 428943,
+      "sha256": "b63db259aead078f50fc150aa97ace4d1f69576e1245334962759d978ce437eb",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/bro/conn.log.labeled",
+      "readme_sha256": "bfbafe60b85f7425f888ebfb5a2c37cc5beb9eb2a98cb76bc17e4f5b52143c0b",
+      "readme_bytes": 1787,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-21-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-3-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Malicious": 151567,
+        "Benign": 4536
+      },
+      "detailed_labels": {
+        "PartOfAHorizontalPortScan": 145597,
+        "-": 4536,
+        "C&C": 8,
+        "Attack": 5962
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-IoT-Malware-Capture-1-1.conn.log.labeled": 11936,
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 73933,
+        "CTU-IoT-Malware-Capture-20-1.conn.log.labeled": 3,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 11,
+        "CTU-IoT-Malware-Capture-21-1.conn.log.labeled": 1
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-3-1",
+      "bytes": 24383537,
+      "sha256": "9851009bbca03e15089fa1a356dd4b5eee4a98161a51703626058a0b507f50d0",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/bro/conn.log.labeled",
+      "readme_sha256": "426f8ce8680c2593815f6d8bdc4f1f9cf183210a26d9459f135d4d100e91558f",
+      "readme_bytes": 3663,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-3-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-34-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "det_label"
+      ],
+      "labels": {
+        "Benign": 1923,
+        "Malicious": 21222
+      },
+      "detailed_labels": {
+        "-": 1923,
+        "C&C": 6706,
+        "PartOfAHorizontalPortScan": 122,
+        "DDoS": 14394
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 2741,
+        "CTU-IoT-Malware-Capture-1-1.conn.log.labeled": 356,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 824,
+        "CTU-IoT-Malware-Capture-20-1.conn.log.labeled": 57,
+        "CTU-IoT-Malware-Capture-21-1.conn.log.labeled": 16,
+        "CTU-IoT-Malware-Capture-3-1.conn.log.labeled": 1
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-34-1",
+      "bytes": 2926718,
+      "sha256": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/bro/conn.log.labeled",
+      "readme_sha256": "940e8778cba292b4c9d2f8b7e10d77976c8eccfc8b6b8bfa79faa53230203f7f",
+      "readme_bytes": 1596,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-34-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-42-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Malicious": 6,
+        "Benign": 4420
+      },
+      "detailed_labels": {
+        "FileDownload": 3,
+        "C&C-FileDownload": 3,
+        "-": 4420
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-IoT-Malware-Capture-34-1.conn.log.labeled": 145,
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 483,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 509,
+        "CTU-IoT-Malware-Capture-1-1.conn.log.labeled": 127,
+        "CTU-IoT-Malware-Capture-20-1.conn.log.labeled": 51,
+        "CTU-IoT-Malware-Capture-21-1.conn.log.labeled": 35,
+        "CTU-IoT-Malware-Capture-3-1.conn.log.labeled": 1
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-42-1",
+      "bytes": 585829,
+      "sha256": "269fa1b22d9a37e159cf41b81a213a0032d21306f5d39b4c20cb0d211b04e8aa",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/bro/conn.log.labeled",
+      "readme_sha256": "3b3ca5b655db82a93e7f69fcbba76bb9de3f4fff3ea2938726062abe4ff889b3",
+      "readme_bytes": 1528,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-42-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-44-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Malicious": 26,
+        "Benign": 211
+      },
+      "detailed_labels": {
+        "C&C-FileDownload": 11,
+        "C&C": 14,
+        "-": 211,
+        "DDoS": 1
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 9,
+        "CTU-IoT-Malware-Capture-34-1.conn.log.labeled": 11,
+        "CTU-IoT-Malware-Capture-1-1.conn.log.labeled": 26,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 73,
+        "CTU-IoT-Malware-Capture-20-1.conn.log.labeled": 22,
+        "CTU-IoT-Malware-Capture-21-1.conn.log.labeled": 4,
+        "CTU-IoT-Malware-Capture-42-1.conn.log.labeled": 4
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-44-1",
+      "bytes": 31179,
+      "sha256": "12cd99bcda78140dd5f31cf3d786642f150e42e0ebc3599190f35314e406f71f",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-44-1/bro/conn.log.labeled",
+      "readme_sha256": "296294529a47ffe3d52dcc8787c694ddd20b097e0c9966a53c097c622b2a6910",
+      "readme_bytes": 1527,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-44-1/README.md"
+    },
+    "CTU-IoT-Malware-Capture-8-1": {
+      "schema": [
+        "ts",
+        "uid",
+        "id.orig_h",
+        "id.orig_p",
+        "id.resp_h",
+        "id.resp_p",
+        "proto",
+        "service",
+        "duration",
+        "orig_bytes",
+        "resp_bytes",
+        "conn_state",
+        "local_orig",
+        "local_resp",
+        "missed_bytes",
+        "history",
+        "orig_pkts",
+        "orig_ip_bytes",
+        "resp_pkts",
+        "resp_ip_bytes",
+        "tunnel_parents",
+        "label",
+        "detailed-label"
+      ],
+      "labels": {
+        "Benign": 2181,
+        "Malicious": 8222
+      },
+      "detailed_labels": {
+        "-": 2181,
+        "C&C": 8222
+      },
+      "cross_capture_event_rows_by_first_seen_capture": {},
+      "cross_capture_feature_rows_by_first_seen_capture": {
+        "CTU-IoT-Malware-Capture-44-1.conn.log.labeled": 19,
+        "CTU-IoT-Malware-Capture-34-1.conn.log.labeled": 763,
+        "CTU-IoT-Malware-Capture-1-1.conn.log.labeled": 1302,
+        "CTU-IoT-Malware-Capture-21-1.conn.log.labeled": 48,
+        "CTU-Honeypot-Capture-5-1.conn.log.labeled": 6168,
+        "CTU-Honeypot-Capture-4-1.conn.log.labeled": 17,
+        "CTU-IoT-Malware-Capture-42-1.conn.log.labeled": 184,
+        "CTU-IoT-Malware-Capture-20-1.conn.log.labeled": 188,
+        "CTU-IoT-Malware-Capture-3-1.conn.log.labeled": 1
+      },
+      "within_capture_exact_event_duplicate_rows": 0,
+      "original_scenario": "CTU-IoT-Malware-Capture-8-1",
+      "bytes": 1431000,
+      "sha256": "4877ca8f0f01902fbd18d28b7d06cb3d0be082355b7f2c8862c9deef1782eb8a",
+      "url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/bro/conn.log.labeled",
+      "readme_sha256": "1788755a075f580c3628e4698ba4dad699f91c058dede73bae3f480bb5cba840",
+      "readme_bytes": 1688,
+      "readme_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/IndividualScenarios/CTU-IoT-Malware-Capture-8-1/README.md"
+    }
+  },
+  "unique_exact_events": 1211383,
+  "unique_model_feature_vectors": 46751
+}

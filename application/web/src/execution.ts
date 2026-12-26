@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 export type Operation = "predict" | "shap" | "lime";
 export type Original = { position: number; label: number; category: string };
 export type Capabilities = {
-  models: { id: string; dataset: string; label: string; state: string; reason: string }[];
+  models: {
+    id: string; dataset: string; label: string; state: string; reason: string;
+    methods: Record<Operation, string>; warning: string | null;
+  }[];
   methods: Record<Operation, string>;
   max_jobs: number;
   job_timeout_seconds: number;
@@ -11,12 +14,13 @@ export type Capabilities = {
 type Explanation = {
   method: "shap" | "lime"; state: string; features: string[]; values: number[];
   weights: number[] | null; quality_pass: boolean; explained_probability: number;
-  seed: number; setting: number; base_value?: number; residual?: number;
+  seed?: number; setting?: number; explained_output?: number; caution?: string | null; base_value?: number; residual?: number;
+  algorithm?: string; output?: string; qualification_sha256?: string;
   fitted_r2?: number; heldout_r2?: number | null; anchor_error?: number;
-  background: { count: number; train_sha256: string }; compute_seconds: number;
+  background?: { count: number; train_sha256: string }; compute_seconds: number;
 };
 type Result = {
-  original: Original; raw: number; calibrated: number; threshold: number; prediction: number;
+  model?: string; warning?: string | null; original: Original; raw: number; calibrated: number; threshold: number; prediction: number;
   provenance: Record<string, string>; wall_seconds: number; peak_working_set_bytes: number;
   explanation?: Explanation;
 };
@@ -50,7 +54,10 @@ export function useJob() {
         setJob(value);
         if (value.status === "running" || value.status === "cancelling") poll = setTimeout(refresh, 250);
       } catch (error) {
-        if (!controller.signal.aborted) setError((error as Error).message);
+        if (controller.signal.aborted) return;
+        // The job can no longer be followed, so release the page for a retry.
+        setError((error as Error).message);
+        setJob(undefined);
       }
     }
     poll = setTimeout(refresh, 200);
