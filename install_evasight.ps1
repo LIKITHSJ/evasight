@@ -20,6 +20,9 @@ try {
         foreach ($item in $candidates) {
             # The WindowsApps entries only open the Store.
             if ($item -like '*\WindowsApps\*' -or -not (Test-Path -LiteralPath $item -PathType Leaf)) { continue }
+            # Skip the Python of another project's environment, which could be deleted later.
+            & $item -c 'import sys; sys.exit(sys.prefix != sys.base_prefix)'
+            if ($LASTEXITCODE -ne 0) { continue }
             & $item -c $check
             if ($LASTEXITCODE -eq 0) { $base = $item; break }
         }
@@ -44,7 +47,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Web package installation failed.' }
 
     Write-Host '4/4 Checking data and model files'
-    $action = if ($DataFrom) { @('copy', $DataFrom) } else { @('check') }
+    [string[]]$action = if ($DataFrom) { @('copy', $DataFrom) } else { @('check') }
     & $own -B -m application.app_data @action
     if ($LASTEXITCODE -ne 0) { throw 'Data files are incomplete. Run again with -DataFrom and an Evasight or backup folder.' }
 
