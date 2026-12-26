@@ -61,3 +61,20 @@ All 41 outstanding historical digests are resolved. The 79 distinct values satis
 All 2,486,278 ordered CIC2018 source and timestamp pairs match. Re-encoding the previous local copy once as a pandas table with Snappy and no index reproduced the exact registered digest. Original CIC2017 metadata adds three historical fields to the locally matching source and time projection. The three UNSW MLP pairs establish training seeds 0, 1, 2 and best epochs 50, 49, 50. No training was needed.
 
 All 14 producer summaries agree with the committed JSON. The corresponding archived tables are present, and all 56 recorded differences pass arithmetic checks. Clean holdout replay matched eight fixed operating points. The six validation-selected operating points diverged under independent replay. Exact file recovery passes. Full scientific replay remains open. The nine Phase 8 bindings, 44 IoT backup files, 32 prediction references, release explanations and 20 selected regression tests passed with four deprecation warnings. Independent review remains required. Phase 10D remains scientifically open. Evidence: C:/Evasight_Research_Backup/Phase10F/recovered-ce03906/review/CONTINUE.md.
+
+### Phase 10F acceptance from 0f1d086
+
+Sharath D T accepted Phase 10F on 2026-12-26 with the two limitations below. This closes artifact recovery and historical replay. It does not close Phase 10D, which remains scientifically open, and it does not validate operational evasion detection. Phase 10G has not started and awaits separate approval.
+
+The earlier 0/6 result for validation-selected cutoffs is superseded, and its record is kept. That replay used scipy 1.17.1, while the producer used 1.18.1 (`results/instability/environment.json`). Linear interpolation in `interp1d` differs between the versions, and float32 rounding splits tied calibrated scores. With scipy 1.18.1 all six cutoffs match exactly.
+
+The unmodified `run_stability.py` and `check_gain.py` were then rerun for all 14 archived configurations on hash-verified inputs, with no training or attack generation. Group counts match in 12 of 14. At the 1% setting `xgb_unsw` differs by one benign and one evaded flow, and `xgb_unsw40_s2` by one evaded flow. The cause of these rows is unproven. Platform rounding is suspected (macOS arm64 against Windows x86-64).
+
+On the main measure (gain from instability, evaded against benign, near-copies grouped, 1% validation false-positive rate), four of six models match to four decimals. `xgb_unsw` moves from +0.0129 to +0.0160 and `xgb_unsw40_s2` from +0.0141 to +0.0129. The published conclusion of no clear gain holds for all six.
+
+Accepted limitations:
+
+1. The 1% cutoff depends on last-digit rounding of tied scores. In a post hoc check with ties kept together, evasion rates for MLP seeds 0, 1 and 2 move from 7.7%, 9.1% and 6.4% to 6.3%, 7.6% and 6.1%, and for XGBoost from 21.0%, 19.1% and 23.0% to 20.8%, 19.1% and 22.9%. No model gains a clear benefit from instability. Archived results are unchanged.
+2. The recovered files do not prove the original command lines or code checkout.
+
+A limitation note for `paper/06_instability.md` is pending review by Likhith and has not been applied. Evidence: C:/Evasight_Research_Backup/Phase10F/replay-0f1d086/RESULTS.md.
