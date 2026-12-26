@@ -27,3 +27,11 @@ The 3.13.5 research venv passed 20 tests with four deprecation warnings. The che
 The CIC2017 v2 XGB pair remains first priority. Verified splits and src/evasight/models/gbdt.py support a prospective independent baseline with validation-based isotonic calibration. The default seed of zero needs run confirmation, along with the producing revision and environment. No historical equivalence is established. CIC2018 v1 lacks verified splits. UNSW variants need run-specific feature order, preprocessing, seeds and calibration provenance. Historical observation files require original exports. No retraining or substitute observations.
 
 Targeted evidence resides in C:/Evasight_Research_Backup/Phase10F/target-1b07148. Independent review, scientific acceptance and historical replay remain open. Phase 10D remains scientifically open.
+
+### Phase 10F controlled reproduction from 231dcba
+
+All 87 references reconcile to 79 unique requirements. Coverage remains 35 verified and 44 open. Nine independently generated outputs missed their historical digests. The CIC2017 source/time table matched the local divergent file on all 2,099,971 rows and bytes. The v2 bundle at 7f26f8c contains trainer revision 30cdfa7. Its default seed is zero. The exact invocation, environment and producing commit remain unconfirmed. Verified training features reproduce the reported width of 79.
+
+Independent UNSW-NB15 checks used verified train, validation and test partitions with no threshold or parameter selection on test. For seeds 0/1/2 the 40-feature mean calibrated AUC was 0.964851 and benign FPR at 0.5 ranged from 23.46% to 25.92%. STATUS reports 0.9647 and 21.4% to 23.4%. The 42-feature independent fit gave 0.965378 and 24.48% against the older 0.9661 and 25.4%. All four models preserved feature order and reproduced their own probabilities exactly after reload. Original paired predictions remain unavailable. Neither comparison establishes historical equivalence.
+
+Twenty regression tests passed with four warnings. Independent PR #57 replay remains blocked on 20 inputs. Review reproduction-231dcba in the permanent Phase 10F directory before approving larger fits or reprocessing. Historical acceptance and Phase 10D scientific acceptance remain open.
