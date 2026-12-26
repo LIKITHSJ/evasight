@@ -1,0 +1,60 @@
+# Phase 10J: final paper and release
+
+**Status, 26 December 2026:** paper and release candidate prepared. Not accepted, not published.
+Started with Sharath's approval on the same day.
+
+## What was made
+
+| Item | Where |
+|---|---|
+| Final paper, complete draft | [evasight_paper.md](../paper/evasight_paper.md), with PDF and Word copies beside it |
+| Build and check script | `scripts/build_paper.py` |
+| Detector scores, recomputed from verified files | [phase10j_detectors.json](audit/phase10j_detectors.json), `scripts/measure_paper_detectors.py` |
+| Outputs of the Phase 10F rerun | `results/instability_replay/` (`fpr1`, `thr0.5`, and `tiesafe` for ties kept together) |
+| Tests that the paper still matches the evidence | `tests/test_paper.py` |
+
+`paper/manuscript.md` and the section files are unchanged. They remain the working record.
+
+## What changed from the working draft
+
+- The draft reported the 24-flow pilot as its main result and did not include Likhith's instability study
+  (`paper/06_instability.md`), which answers the research question directly. The study is now the
+  main result, and the pilot is a short case study.
+- The answer is mostly negative and is stated that way: no clear gain from instability in any of the six
+  UNSW-NB15 models. A gain of up to about 0.05 cannot be ruled out for XGBoost.
+- The Phase 10F rerun and its rounding problem are reported.
+- One result was added from the existing files. At the 1% threshold, the *size* of the SHAP values adds
+  to the score for the XGBoost models. It is reported as an unplanned observation, not as a finding.
+- Phase and pull-request history was left out. The application appears only where its checks support the paper.
+- Older numbers with unresolved sources were not used: the 42-feature UNSW-NB15 results, the
+  duplicate counts and the CIC-IDS2018 sampling fraction.
+
+## Roadmap requirements
+
+| Requirement | Status |
+|---|---|
+| Claims checked against the correct data | Met for all four tables and the 21 statements the script checks. Other statements were checked by reading |
+| Tables and figures rebuilt from evidence | Met. Figure 2 needs the pilot observations, which are not in Git |
+| Installation, restart, restore and rollback | Met for local use in [Phase 10I](PHASE10I.md). There is no public site |
+| Citations final | **Open**, see below |
+| Author names, order and approval | **Open**, needs both authors in writing ([authorship.md](authorship.md)) |
+| Independent scientific and operational review | **Open**, Likhith |
+| Permission to publish | **Open**. Nothing was pushed, merged or published |
+
+## Before submission
+
+1. **Both authors:** agree names and order, read the paper, and approve it in writing.
+2. **Likhith:** check that sections 5 and 6 describe the study correctly, including the size observation.
+3. **Citations:** [8] and [9] were read only as an abstract and a project page. [12] was added from memory and has not
+   been looked up. Check every entry at its source. The literature search is not complete.
+4. **Dataset licences:** check them before sharing data or models.
+5. **Code licence:** the repository has none, so others have no stated right to reuse the code. Both authors choose one.
+6. **Venue:** choose one, then apply its template and rules on length and AI assistance.
+
+## Release and rollback
+
+The release is the local application plus the paper. Make the copy with
+`python run_evasight.py share FILE.zip`, which uses committed files only. To go back, keep the
+previous zip, or use the previous commit in a Git copy. Data files are checked by SHA-256 on installation.
+
+Phase 10D stays scientifically open. This phase makes no claim about detecting evasion in operation.
