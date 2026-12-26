@@ -2,6 +2,7 @@
 
 import csv
 import io
+import ipaddress
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -12,7 +13,6 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, TypeAdapter
-from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .evidence import ROOT, ArtifactStatus, Catalog, EvidenceUnavailable, Registry
@@ -57,6 +57,17 @@ class Document(BaseModel):
     data: dict
 
 
+def local_client(request):
+    """There are no logins, so only this computer may connect, however the server was started."""
+    host = request.client.host if request.client else ""
+    if host == "testclient":  # Starlette's in-process test client. Network peers always have an IP address.
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 def cell(value):
     if value in ("", "NA"):
         return None
@@ -83,19 +94,20 @@ def create_app(root: Path = ROOT, dist: Path = DIST):
     )
     app.include_router(execution.router())
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
-    app.add_middleware(
-        CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-        allow_methods=["GET"], allow_headers=["Accept"],
-    )
 
     @app.middleware("http")
     async def local_response_headers(request: Request, call_next):
-        response = await call_next(request)
+        if local_client(request):
+            response = await call_next(request)
+        else:
+            logger.warning("remote_client_refused")
+            response = JSONResponse({"detail": "Evasight accepts connections from this computer only"}, status_code=403)
         if request.url.path.startswith("/api/local/"):
             response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
             "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
