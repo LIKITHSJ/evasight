@@ -18,7 +18,7 @@ Unzip the folder. Open PowerShell (Windows) or Terminal (Mac), go into the folde
 |---|---|
 | `py -3.13 run_evasight.py install` | `python3.13 run_evasight.py install` |
 
-This downloads about 1 GB and ends with a self-check: nine lines that should all say PASS.
+This needs internet and about 2 GB of space. It ends with a self-check: nine lines that should all say PASS.
 A feature that says FAIL stays locked, and everything else works.
 
 ## 3. Start it
