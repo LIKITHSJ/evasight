@@ -495,7 +495,13 @@ function Prediction({ catalog }: { catalog: Catalog }) {
       aside={<Badge warning={!explanation.quality_pass || explanation.state !== "qualified"}>
         {explanation.quality_pass ? "Within per-result thresholds" : "Unreliable · quality gate failed"}</Badge>}>
       {explanation.state === "experimental" && <Notice>Experimental configuration. This setting did not qualify across the diagnostic cohort.</Notice>}
-      <p>Raw explained output {number(explanation.explained_probability, 6)} · seed {explanation.seed} ·
+      {explanation.caution && <Notice>{explanation.caution}</Notice>}
+      {explanation.algorithm === "tree" ? <>
+        <p>Exact TreeSHAP · log-odds output {number(explanation.explained_output, 4)} · base value
+          {" "}{number(explanation.base_value, 4)} · completeness residual {number(explanation.residual, 6)}</p>
+        <p>Positive weights push towards malicious, negative towards benign. These weights are in log-odds before
+          calibration, not probability. Do not compare their size with SHAP weights of the Full MLP.</p>
+      </> : <><p>Raw explained output {number(explanation.explained_probability, 6)} · seed {explanation.seed} ·
         computation {number(explanation.compute_seconds, 3)} s</p>
       {explanation.method === "shap" ? <p>{explanation.algorithm === "permutation" ? "Permutation SHAP · " : ""}
         Expected raw output {number(explanation.base_value, 6)} · completeness residual
@@ -503,15 +509,15 @@ function Prediction({ catalog }: { catalog: Catalog }) {
         {explanation.algorithm === "permutation" ? " antithetic permutation budget" : " integration draws"}</p>
         : <p>Anchor-weighted empirical LIME ? raw positive-class probability ?
           held-out weighted R? {number(explanation.heldout_r2)} ? anchor error
-          {" "}{number(explanation.anchor_error, 5)} ? anchor fitting weight {number(explanation.setting * 100, 0)}%</p>}
+          {" "}{number(explanation.anchor_error, 5)} ? anchor fitting weight {number((explanation.setting ?? 0) * 100, 0)}%</p>}</>}
       <Bars signed items={items} />
       <Table items={items.map(([feature, weight]) => ({ feature, weight,
         value: explanation.values[explanation.features.indexOf(feature)] }))} columns={[
         ["feature", "Feature"], ["value", "Original value"], ["weight", "Signed weight"],
       ]} />
-      <details className="provenance"><summary>Training reference</summary>
+      {explanation.background && <details className="provenance"><summary>Training reference</summary>
         <p>{explanation.background.count} train-only rows · SHA-256 <code>{explanation.background.train_sha256}</code></p>
-      </details>
+      </details>}
     </Card>}
   </>;
 }

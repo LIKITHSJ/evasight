@@ -28,3 +28,19 @@ Coverage also passed: every value was finite and no row was all zero.
 - A correct explanation does not make a correct decision. The UNSW-NB15 detector still flags about
   one in five benign flows.
 - LIME was not tested for these detectors and stays locked.
+
+## Use in the application
+
+SHAP was turned on for the three detectors on 26 December 2026 with Sharath's approval.
+
+- The application checks this evidence by SHA-256 before each explanation. If it is missing or
+  changed, SHAP locks and predictions keep working.
+- Each result is checked for completeness (1e-4) and labelled if it fails.
+- The page states that weights are in log-odds and must not be compared in size with the MLP's.
+  The UNSW-NB15 detector also shows a caution about its ranking.
+- Resource gate: one explanation per detector in the guarded worker took 1.3 to 1.4 seconds and
+  at most 763 MiB, against limits of 30 seconds and 2 GiB.
+- On all 96 registered originals the application's values equal the qualified calculation within
+  1e-6 and the separate calculation within 1e-4.
+
+Checks: 348 Python tests, 3 frontend unit tests and 15 Edge tests passed. LIME stays locked.

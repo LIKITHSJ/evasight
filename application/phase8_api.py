@@ -26,7 +26,7 @@ from .phase8_guard import Cancelled, run_worker
 from .phase8_model import INPUTS, MODEL_ID, ROOT
 from .phase10b_release import qualified_shap
 from .phase10c_release import qualified_lime
-from .phase10e_models import load_release
+from .phase10e_models import load_release, shap_state
 from .phase10e_models import model_state as released_state
 
 logger = logging.getLogger("evasight.execution")
@@ -145,12 +145,13 @@ class Execution:
     def state_of(self, model_id, operation="predict"):
         if model_id == MODEL_ID:
             return self.model_state(operation)
-        if operation != "predict":
-            return "disabled", f"{operation.upper()} is not qualified for this model"
+        if operation == "lime":
+            return "disabled", "LIME is not qualified for this model"
         model = self.study_model(model_id)
         if model is None:
             return "missing evidence", "Phase 10E release record unavailable"
-        return released_state(self.root, self.study, model)
+        check = shap_state if operation == "shap" else released_state
+        return check(self.root, self.study, model)
 
     def observations(self, model_id):
         source = self.release if model_id == MODEL_ID else self.study_model(model_id)
@@ -164,7 +165,8 @@ class Execution:
             status, reason = self.state_of(item["id"])
             study.append(ModelCapability(
                 id=item["id"], dataset=item["dataset"], label=item["label"], state=status, reason=reason,
-                methods={"predict": status, "shap": "disabled", "lime": "disabled"}, warning=item["warning"],
+                methods={"predict": status, "shap": self.state_of(item["id"], "shap")[0], "lime": "disabled"},
+                warning=item["warning"],
             ))
         return Capabilities(models=[
             ModelCapability(id=MODEL_ID, dataset="cic2017", label="Full MLP", state=state, reason=detail,

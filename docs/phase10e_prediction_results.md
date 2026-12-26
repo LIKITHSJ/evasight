@@ -44,7 +44,7 @@ and the tolerance is unchanged.
 
 ## Use in the application
 
-Added on 26 December 2026 with Sharath's approval, for predictions only. The three detectors
+Added on 26 December 2026 with Sharath's approval, at first for predictions only. The three detectors
 appear as "XGBoost (instability study)", each with 32 registered test records, 16 benign and
 16 attack.
 
@@ -57,6 +57,7 @@ appear as "XGBoost (instability study)", each with 32 registered test records, 1
   for benign records, so those were recorded from this qualified setup.
 - The UNSW-NB15 detector shows its false-alarm warning before and after a prediction, and in the
   exported report.
-- SHAP and LIME requests for these detectors are refused.
+- LIME requests for these detectors are refused. SHAP was added later, see the
+  [SHAP results](phase10e_shap_results.md).
 
 Checks: 342 Python tests, 3 frontend unit tests and 15 Edge tests passed.

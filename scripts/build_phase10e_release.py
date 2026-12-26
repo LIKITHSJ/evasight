@@ -20,6 +20,7 @@ from application.phase8_model import PARITY_ATOL
 from application.phase10e_models import (
     EVIDENCE,
     RELEASE,
+    SHAP_EVIDENCE,
     Detector,
     verified,
     verified_bytes,
@@ -33,6 +34,12 @@ MODELS = {
 UNSW_WARNING = (
     "High false-alarm rate: this model wrongly flagged 21.5% of normal test traffic, about 1 in 5 connections. "
     "Do not treat a malicious decision as confirmation of an attack."
+)
+
+# 21 of 232 test rows failed the fidelity comparison in docs/phase10e_shap_results.md.
+UNSW_SHAP_CAUTION = (
+    "Use this ranking with care: in about 1 in 11 test records, the 10 top-ranked features mattered no more to this "
+    "model than 10 random ones."
 )
 
 
@@ -88,7 +95,12 @@ def main():
             ],
         })
         print(tag, "installed; decisions", int((scores >= 0.5).sum()), "of 32 malicious; attack score gap", gap)
+    shap = (ROOT / SHAP_EVIDENCE).read_bytes().replace(b"\r\n", b"\n")
+    if not all(json.loads(shap)["results"][model_id]["passed"] for model_id in MODELS):
+        raise SystemExit("A model did not pass the SHAP gates")
     release = {"evidence_sha256": hashlib.sha256(content).hexdigest(), "packages": report["packages"],
+               "shap": {"evidence_sha256": hashlib.sha256(shap).hexdigest(),
+                        "cautions": {"unsw-xgb-study": UNSW_SHAP_CAUTION}},
                "models": released}
     (ROOT / RELEASE).write_text(json.dumps(release, indent=1) + "\n", encoding="utf-8", newline="\n")
 

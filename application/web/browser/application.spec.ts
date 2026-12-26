@@ -248,21 +248,25 @@ test("an unqualified model cannot be run", async ({ page, request }) => {
 });
 
 for (const [dataset, id] of [["cic2017", "cic2017-xgb-study"], ["cic2018", "cic2018-xgb-study"], ["unsw", "unsw-xgb-study"]]) {
-  test(`${id} predicts, shows its warning and keeps explanations locked`, async ({ page, request }) => {
+  test(`${id} predicts, explains with SHAP and keeps LIME locked`, async ({ page, request }) => {
     const { rows } = await (await request.get(`/api/local/originals?model=${id}`)).json();
     await page.goto("/predict");
     await page.getByLabel("Dataset", { exact: true }).selectOption(dataset);
     await page.getByLabel("Model", { exact: true }).selectOption(id);
     await page.getByLabel("Original record").selectOption(String(rows[0].position));
     await expect(page.getByText(/High false-alarm rate/)).toHaveCount(dataset === "unsw" ? 1 : 0);
-    for (const name of ["Request SHAP", "Request LIME"]) {
-      await expect(page.getByRole("button", { name })).toBeDisabled();
-    }
+    await expect(page.getByRole("button", { name: "Request LIME" })).toBeDisabled();
     await page.getByRole("button", { name: "Generate prediction" }).click();
     await expect(page.getByRole("heading", { name: `Prediction for test position ${rows[0].position}` }))
       .toBeVisible({ timeout: 30000 });
     await expect(page.getByText(/^Model: .*XGBoost \(instability study\)$/)).toBeVisible();
     await expect(page.getByText(/High false-alarm rate/)).toHaveCount(dataset === "unsw" ? 2 : 0);
+    await page.getByRole("button", { name: "Request SHAP" }).click();
+    await expect(page.getByRole("heading", { name: "SHAP explanation" })).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText(/^Exact TreeSHAP · log-odds output/)).toBeVisible();
+    await expect(page.getByText(/Do not compare their size with SHAP weights of the Full MLP/)).toBeVisible();
+    await expect(page.getByText(/Use this ranking with care/)).toHaveCount(dataset === "unsw" ? 1 : 0);
+    await expect(page.getByText("Within per-result thresholds")).toBeVisible();
     await page.screenshot({ path: `test-results/screenshots/${id}.png`, fullPage: true });
     // Another model must not inherit the selected record.
     await page.getByLabel("Dataset", { exact: true }).selectOption(dataset === "unsw" ? "cic2018" : "unsw");

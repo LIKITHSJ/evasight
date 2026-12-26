@@ -1,10 +1,15 @@
-"""Phase 10E: three prediction-only study models, bound to their files, evidence and originals."""
+"""Phase 10E: three study models with predictions and SHAP, bound to their files, evidence and originals."""
 
 import copy
+import hashlib
+import json
+import math
 import os
 import shutil
 import time
 
+import numpy as np
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
@@ -14,14 +19,18 @@ from application.phase8_guard import run_worker
 from application.phase8_model import MODEL_ID, PARITY_ATOL, ROOT
 from application.phase10e_models import (
     EVIDENCE,
+    SHAP_EVIDENCE,
     Detector,
+    explain,
     load_release,
     model_state,
     read_row,
+    shap_state,
     verified_bytes,
     verify_evidence,
 )
 from application.server import create_app
+from scripts.qualify_phase10e_shap import contributions, independent
 
 URL = "/api/local/jobs"
 HEADERS = {"X-Evasight-Local": "1"}
@@ -52,25 +61,36 @@ def test_release_holds_only_the_three_approved_models():
 
 @windows
 @each_model
-def test_real_prediction_and_locked_explanations(model_id):
+def test_real_prediction_and_shap_with_lime_locked(model_id):
     item = MODELS[model_id]
     expected = item["observations"][-1]
     body = {"model": model_id, "position": expected["position"], "operation": "predict"}
     with TestClient(create_app()) as client:
         capability = next(row for row in client.get("/api/local/capabilities").json()["models"] if row["id"] == model_id)
-        assert capability["methods"] == {"predict": "qualified", "shap": "disabled", "lime": "disabled"}
+        assert capability["methods"] == {"predict": "qualified", "shap": "qualified", "lime": "disabled"}
         listed = client.get(f"/api/local/originals?model={model_id}&q={expected['position']}").json()["rows"]
         assert {key: expected[key] for key in ("position", "label", "category")} in listed
-        for operation in ("shap", "lime"):
-            refused = client.post(URL, json={**body, "operation": operation}, headers=HEADERS)
-            assert refused.status_code == 409 and "not qualified for this model" in refused.json()["detail"]
-        job = client.post(URL, json=body, headers=HEADERS).json()
-        deadline = time.monotonic() + 40
-        while job["status"] == "running" and time.monotonic() < deadline:
-            time.sleep(0.05)
-            job = client.get(f"{URL}/{job['id']}").json()
-    assert job["status"] == "complete", job
-    result = job["result"]
+        refused = client.post(URL, json={**body, "operation": "lime"}, headers=HEADERS)
+        assert refused.status_code == 409 and "not qualified for this model" in refused.json()["detail"]
+        results = {}
+        for operation in ("predict", "shap"):
+            job = client.post(URL, json={**body, "operation": operation}, headers=HEADERS).json()
+            deadline = time.monotonic() + 40
+            while job["status"] == "running" and time.monotonic() < deadline:
+                time.sleep(0.05)
+                job = client.get(f"{URL}/{job['id']}").json()
+            assert job["status"] == "complete", job
+            results[operation] = job["result"]
+    result = results["shap"]
+    assert "explanation" not in results["predict"]
+    assert result["raw"] == results["predict"]["raw"]
+    explanation = result["explanation"]
+    assert (explanation["algorithm"], explanation["output"], explanation["quality_pass"]) == ("tree", "log_odds", True)
+    assert ("1 in 11" in (explanation["caution"] or "")) == (model_id == "unsw-xgb-study")
+    assert len(explanation["weights"]) == len(explanation["features"]) == len(explanation["values"])
+    total = explanation["base_value"] + sum(explanation["weights"])
+    assert 1 / (1 + math.exp(-total)) == pytest.approx(result["raw"], abs=1e-4)
+    assert result["wall_seconds"] < 30
     assert result["calibrated"] == pytest.approx(expected["calibrated"], abs=PARITY_ATOL)
     assert (result["model"], result["warning"]) == (model_id, item["warning"])
     assert result["provenance"]["model"] == item["files"]["model"][1]
@@ -78,10 +98,10 @@ def test_real_prediction_and_locked_explanations(model_id):
 
 
 @windows
-def test_worker_refuses_an_explanation_for_a_prediction_only_model():
+def test_worker_refuses_lime_for_a_study_model():
     position = MODELS["unsw-xgb-study"]["observations"][0]["position"]
     with pytest.raises(RuntimeError, match="Worker failed"):
-        run_worker({"model": "unsw-xgb-study", "operation": "shap", "position": position})
+        run_worker({"model": "unsw-xgb-study", "operation": "lime", "position": position})
 
 
 @pytest.mark.parametrize("model_id", ["cic2017-xgb", "cic2018-xgb", "unsw-xgb", "unsw-mlp", "cic2018-mlp"])
@@ -113,6 +133,56 @@ def test_registered_scores_replay_by_feature_name(model_id):
     assert detector.scores(frame[detector.features[::-1]])[0][0] == raw[0]
     with pytest.raises(KeyError):
         detector.scores(frame.drop(columns=detector.features[0]))
+
+
+
+@each_model
+def test_every_registered_original_uses_the_qualified_shap_calculation(model_id):
+    item = MODELS[model_id]
+    content = [verified_bytes(ROOT / path, digest) for path, digest in
+               (item["files"]["model"], item["files"]["calibrator"])]
+    detector = Detector(*content)
+    positions = [row["position"] for row in item["observations"]]
+    frame = pd.read_parquet(ROOT / item["files"]["test"][0], columns=detector.features).iloc[positions]
+    values, qualified, _ = contributions(detector, frame)
+    reference = independent(json.loads(content[0]), values, detector.trees)
+    raw = detector.scores(frame)[0]
+    for row in range(len(frame)):
+        result = explain(detector, frame.iloc[[row]], float(raw[row]), "digest", None)
+        json.dumps(result, allow_nan=False)
+        assert result["quality_pass"] is True
+        shown = [*result["weights"], result["base_value"]]
+        np.testing.assert_allclose(shown, qualified[row], rtol=0, atol=PARITY_ATOL)
+        np.testing.assert_allclose(shown, reference[row], rtol=0, atol=1e-4)
+
+
+def test_shap_locks_alone_when_its_evidence_is_altered_or_missing(monkeypatch):
+    item = MODELS["unsw-xgb-study"]
+    altered = {**RELEASE, "shap": {**RELEASE["shap"], "evidence_sha256": "0" * 64}}
+    if os.name == "nt":
+        assert shap_state(ROOT, RELEASE, item)[0] == "qualified"
+        assert shap_state(ROOT, altered, item)[0] == "disabled"
+        assert shap_state(ROOT, {key: RELEASE[key] for key in RELEASE if key != "shap"}, item)[0] == "disabled"
+        assert model_state(ROOT, altered, item)[0] == "qualified"
+        monkeypatch.setattr(phase10e_models, "SHAP_EVIDENCE", "docs/audit/absent.json")
+        assert shap_state(ROOT, RELEASE, item)[0] == "missing evidence"
+
+
+@pytest.mark.parametrize("change", ["passed", "gate"])
+def test_a_failed_shap_gate_is_never_released(tmp_path, change):
+    report = json.loads((ROOT / SHAP_EVIDENCE).read_bytes())
+    result = report["results"]["unsw-xgb-study"]
+    if change == "passed":
+        result["passed"] = False
+    else:
+        result["gates"]["fidelity"] = False
+    content = json.dumps(report).encode()
+    (tmp_path / "docs/audit").mkdir(parents=True)
+    (tmp_path / SHAP_EVIDENCE).write_bytes(content)
+    release = {"shap": {"evidence_sha256": hashlib.sha256(content).hexdigest()}}
+    phase10e_models.verify_shap(tmp_path, release, "cic2017-xgb-study")
+    with pytest.raises(ValueError, match="does not qualify"):
+        phase10e_models.verify_shap(tmp_path, release, "unsw-xgb-study")
 
 
 def test_altered_model_and_position_outside_the_split_are_refused(tmp_path):

@@ -362,13 +362,11 @@ def main():
     }:
         raise ValueError("Unexpected operation")
     released = request.get("model", MODEL_ID) != MODEL_ID
-    if released and operation != "predict":
-        raise ValueError("Only prediction is qualified for this model")
     bundle = None if released else Bundle()
     if released:
-        from .phase10e_models import predict
+        from .phase10e_models import run
 
-        result = predict(request["model"], request["position"])
+        result = run(request["model"], request["position"], operation)
     elif operation == "qualification":
         result = qualify(bundle)
     elif operation == "phase9-replay":

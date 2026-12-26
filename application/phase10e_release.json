@@ -9,6 +9,12 @@
   "pandas": "3.1.1",
   "pyarrow": "26.0.1"
  },
+ "shap": {
+  "evidence_sha256": "6ca37d9fac288accbb9ee94c928bba4eab7994edac0379b627d1d8823e5d867a",
+  "cautions": {
+   "unsw-xgb-study": "Use this ranking with care: in about 1 in 11 test records, the 10 top-ranked features mattered no more to this model than 10 random ones."
+  }
+ },
  "models": [
   {
    "id": "cic2017-xgb-study",
