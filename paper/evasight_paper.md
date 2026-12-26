@@ -31,7 +31,7 @@ The answer is largely negative. We report it with the checks that produced it, b
 
 **Explanation methods.** SHAP [2] assigns each feature a contribution to one prediction. For tree ensembles it can be computed exactly [12]. LIME [3] fits a simple local model around one prediction. The two outputs have different meanings and we do not compare their sizes.
 
-**Explanations as a sign of evasion.** Fidel et al. [7] train a detector on SHAP values of a neural network to recognise adversarial images. Maseno et al. [8] measure how SHAP attributions drift between original and perturbed inputs of recurrent intrusion detectors. We measure instability on the received flow alone, because the original is not available to a defender. Gopal and Chandanala [9] compare the drift of TreeSHAP under constrained and unconstrained attacks and find that it follows the change in the model output. Amisi Fataki and Kasengedia Motumbe [10] study the stability and manipulability of SHAP and LIME on the same three datasets, with an attacker who changes the explanation while the alert is still raised. Our attacker suppresses the alert.
+**Explanations as a sign of evasion.** Fidel et al. [7] train a detector on SHAP values of a neural network to recognise adversarial images. Maseno et al. [8] measure how SHAP attributions drift between original and perturbed inputs of recurrent intrusion detectors, and report that drift is a useful, though imperfect, extra signal of an attack. We measure instability on the received flow alone, because the original is not available to a defender. Gopal and Chandanala [9] compare the drift of TreeSHAP under constrained and unconstrained attacks and find that it closely follows the change in the model output. Amisi Fataki and Kasengedia Motumbe [10] study the stability and manipulability of SHAP and LIME on the same three datasets, with an attacker who changes the explanation while the alert is still raised. Our attacker suppresses the alert.
 
 **Dataset quality.** Liu et al. [4] document errors in CIC-IDS2017 and CSE-CIC-IDS2018 and provide improved versions, which we use. Sarhan et al. [11] report that a single time-to-live feature nearly matches the full feature set on UNSW-NB15. Such shortcuts limit what any result on these datasets says about real networks.
 
@@ -65,7 +65,7 @@ Having access to scores is a strong assumption in favour of the attacker. We do 
 
 *False-positive rate and recall use calibrated scores. FPR: share of benign flows flagged.*
 
-We use the improved releases of CIC-IDS2017 and CSE-CIC-IDS2018 [4] and the official UNSW-NB15 release [5]. The two CIC datasets are divided into training, validation and test blocks by time within each class. UNSW-NB15 keeps its official test set, and validation rows come from its training set. Feature vectors with conflicting labels are removed, and no identical vector appears in two partitions.
+We use the improved releases of CIC-IDS2017 and CSE-CIC-IDS2018 [4] and the official UNSW-NB15 training and test sets [5]. The two CIC datasets are divided into training, validation and test blocks by time within each class. UNSW-NB15 keeps its official test set, and validation rows come from its training set. Feature vectors with conflicting labels are removed, and no identical vector appears in two partitions.
 
 The main detector is XGBoost [6], with scores calibrated by isotonic regression on the validation partition. UNSW-NB15 is the main test bed because it is the only dataset with enough evasions, and we train three XGBoost models with different seeds on it. We also train a neural network (multilayer perceptron, MLP) on UNSW-NB15 with three seeds. The MLP uses the validation partition both to stop training and to calibrate.
 
@@ -81,7 +81,7 @@ These checks work on aggregate features. They do not prove that a real packet se
 
 ### 5.2 Instability of the received flow
 
-For each received flow we add 5% multiplicative noise to its numeric features 20 times and explain each noisy copy. For XGBoost we use exact TreeSHAP values. For the MLP we use DeepSHAP with 64 training rows as reference, which involves no sampling. Both explain the model output before calibration, which we call the margin.
+For each received flow we add 5% multiplicative noise to its numeric features 20 times and explain each noisy copy. For XGBoost we use exact TreeSHAP values. For the MLP we use DeepSHAP [2] with 64 training rows as reference, which involves no sampling. Both explain the model output before calibration, which we call the margin.
 
 We summarise how far the copies move from the original explanation in three ways: relative L1 distance, rank correlation of absolute values, and overlap of the ten largest features. We also record how much the margin itself moves under the same noise. We call this the jitter of the score. It needs no explanation, so it belongs in the baseline.
 
@@ -208,6 +208,8 @@ These checks show that the calculations are right. They do not show that the det
 
 **Why instability adds little.** SHAP values sum to the margin, so much of their movement is movement of the margin. The jitter of the margin measures that directly and more cheaply. What remains depends on the model and dataset, and even its direction changes between them.
 
+**How this fits with earlier work.** Maseno et al. [8] report that explanation drift helps to detect attacks, while we find no clear gain from instability. The two studies ask different questions. They compare an input with its original, use gradient-based attacks on recurrent networks and study another dataset. We use only the received flow and ask what is left once the score is known. We have not tested their setting, so our result does not contradict theirs. Our finding that drift follows the change in the margin agrees with Gopal and Chandanala [9].
+
 **What nearly misled us.** Three ordinary choices made a weak signal look clear: treating near-identical flows as independent, using a feature that carried the size of the explanation as well as its instability, and comparing evaded flows only with benign ones. Each is easy to make on public intrusion datasets. We suggest that studies proposing explanation-based detection report the score and its jitter as a baseline, keep near-copies together, and include unmodified missed attacks as a control.
 
 **What this means in practice.** Explanations can still help an analyst to understand an alert. Our results give no support for using their instability as an evasion alarm.
@@ -234,24 +236,24 @@ The datasets are available from their publishers. The repository contains the co
 
 [1] F. Pierazzi, F. Pendlebury, J. Cortellazzi and L. Cavallaro, "Intriguing Properties of Adversarial ML Attacks in the Problem Space," *IEEE Symposium on Security and Privacy*, pp. 1332–1349, 2020. doi:10.1109/SP40000.2020.00073
 
-[2] S. M. Lundberg and S.-I. Lee, "A Unified Approach to Interpreting Model Predictions," *Advances in Neural Information Processing Systems 30*, 2017.
+[2] S. M. Lundberg and S.-I. Lee, "A Unified Approach to Interpreting Model Predictions," *Advances in Neural Information Processing Systems 30*, 2017. arXiv:1705.07874
 
 [3] M. T. Ribeiro, S. Singh and C. Guestrin, "'Why Should I Trust You?' Explaining the Predictions of Any Classifier," *ACM SIGKDD*, pp. 1135–1144, 2016. doi:10.1145/2939672.2939778
 
-[4] L. Liu, G. Engelen, T. Lynar, D. Essam and W. Joosen, "Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018," *IEEE Conference on Communications and Network Security*, pp. 254–262, 2022.
+[4] L. Liu, G. Engelen, T. Lynar, D. Essam and W. Joosen, "Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018," *IEEE Conference on Communications and Network Security*, pp. 254–262, 2022. doi:10.1109/CNS56114.2022.9947235
 
-[5] N. Moustafa and J. Slay, "UNSW-NB15 dataset," UNSW Canberra. https://research.unsw.edu.au/projects/unsw-nb15-dataset
+[5] N. Moustafa and J. Slay, "UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set)," *Military Communications and Information Systems Conference (MilCIS)*, pp. 1–6, 2015. doi:10.1109/MilCIS.2015.7348942
 
 [6] T. Chen and C. Guestrin, "XGBoost: A Scalable Tree Boosting System," *ACM SIGKDD*, pp. 785–794, 2016. doi:10.1145/2939672.2939785
 
-[7] G. Fidel, R. Bitton and A. Shabtai, "When Explainability Meets Adversarial Learning: Detecting Adversarial Examples using SHAP Signatures," *IJCNN*, 2020. arXiv:1909.03418
+[7] G. Fidel, R. Bitton and A. Shabtai, "When Explainability Meets Adversarial Learning: Detecting Adversarial Examples using SHAP Signatures," *International Joint Conference on Neural Networks (IJCNN)*, pp. 1–8, 2020. doi:10.1109/IJCNN48605.2020.9207637
 
-[8] E. M. Maseno, Y. Sun and Z. Wang, "Detecting adversarial evasion in deep learning intrusion detection systems using explainable AI," *International Journal of Information Security*, 25:4, 2026. doi:10.1007/s10207-026-01299-x
+[8] E. M. Maseno, Y. Sun and Z. Wang, "Detecting adversarial evasion in deep learning intrusion detection systems using explainable AI," *International Journal of Information Security*, vol. 25, no. 4, article 125, 2026. doi:10.1007/s10207-026-01299-x
 
-[9] J. Gopal and S. Chandanala, "Do Explanations Survive Realistic Attacks?" Unpublished, 2026. github.com/SnigChan21/realistic-attacks-shap-ids
+[9] J. Gopal and S. Chandanala, "SHAP Stability of Intrusion Detectors Under Constraint-Satisfying Versus Unconstrained Feature-Space Adversarial Perturbations," manuscript under review, 2026. Code and results, release v2.0: https://github.com/SnigChan21/realistic-attacks-shap-ids
 
 [10] C. Amisi Fataki and P. Kasengedia Motumbe, "How Reliable Are SHAP and LIME Explanations for Network Intrusion Detection? Stability, Faithfulness and Manipulability," arXiv:2612.24426, 2026.
 
-[11] M. Sarhan, S. Layeghy and M. Portmann, "Feature Analysis for Machine Learning-based IoT Intrusion Detection," arXiv:2108.12732, 2022.
+[11] M. Sarhan, S. Layeghy and M. Portmann, "Feature Analysis for Machine Learning-based IoT Intrusion Detection," arXiv:2108.12732, 2021.
 
 [12] S. M. Lundberg et al., "From local explanations to global understanding with explainable AI for trees," *Nature Machine Intelligence*, 2, pp. 56–67, 2020. doi:10.1038/s42256-019-0138-9

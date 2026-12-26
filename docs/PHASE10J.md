@@ -36,7 +36,7 @@ Started with Sharath's approval on the same day.
 | Claims checked against the correct data | Met for all four tables and the 21 statements the script checks. Other statements were checked by reading |
 | Tables and figures rebuilt from evidence | Met. Figure 2 needs the pilot observations, which are not in Git |
 | Installation, restart, restore and rollback | Met for local use in [Phase 10I](PHASE10I.md). There is no public site |
-| Citations final | **Open**, see below |
+| Citations final | All 12 checked online on 26 December 2026. Two points remain, see below |
 | Author names, order and approval | **Open**, needs both authors in writing ([authorship.md](authorship.md)) |
 | Independent scientific and operational review | **Open**, Likhith |
 | Permission to publish | **Open**. Nothing was pushed, merged or published |
@@ -45,8 +45,8 @@ Started with Sharath's approval on the same day.
 
 1. **Both authors:** agree names and order, read the paper, and approve it in writing.
 2. **Likhith:** check that sections 5 and 6 describe the study correctly, including the size observation.
-3. **Citations:** [8] and [9] were read only as an abstract and a project page. [12] was added from memory and has not
-   been looked up. Check every entry at its source. The literature search is not complete.
+3. **Citations:** read [8] in full, because only its abstract could be opened. [9] is under review: check its title and
+   status again just before submission. The wider literature search is not complete.
 4. **Dataset licences:** check them before sharing data or models.
 5. **Code licence:** the repository has none, so others have no stated right to reuse the code. Both authors choose one.
 6. **Venue:** choose one, then apply its template and rules on length and AI assistance.
@@ -56,5 +56,20 @@ Started with Sharath's approval on the same day.
 The release is the local application plus the paper. Make the copy with
 `python run_evasight.py share FILE.zip`, which uses committed files only. To go back, keep the
 previous zip, or use the previous commit in a Git copy. Data files are checked by SHA-256 on installation.
+
+## Citation check, 26 December 2026
+
+Titles, authors, venues, pages and DOIs were compared with Crossref, arXiv or the publisher page. All 12
+works exist. Crossref lists no correction or retraction for the eight it covers.
+
+| Reference | Result |
+|---|---|
+| [1], [2], [3], [6], [12] | Correct. An arXiv number was added to [2] |
+| [4], [7] | Correct. DOIs added, and pages for [7] |
+| [5] | Replaced the dataset web page, which could not be opened, by the 2015 paper that introduces the dataset |
+| [8] | Volume, issue and article number corrected. Its abstract reports that drift is **useful**, so sections 2 and 9 now say so and explain how our question differs |
+| [9] | The authors changed the title in their second release, now used here. `paper/02_related_work.md` still has the old one |
+| [10] | Correct. The abstract supports what we say |
+| [11] | Year corrected to 2021. The text supports the claim about the time-to-live features |
 
 Phase 10D stays scientifically open. This phase makes no claim about detecting evasion in operation.
