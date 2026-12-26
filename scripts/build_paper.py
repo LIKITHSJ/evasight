@@ -181,14 +181,17 @@ def pilot_claims(groups):
     yield "started {} to {} above it".format(*span((x for x, _ in others), ".2f"))
 
 
-def figures(d, groups):
+def figures(d, groups, ieee=False):
+    """With ieee, draw at the width of one IEEE column in 8 pt Times New Roman."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                          "svg.hashsalt": "evasight", "font.family": "DejaVu Sans"})
+    if ieee:
+        plt.rcParams.update({"font.size": 8, "font.family": "Times New Roman"})
     blue, orange, grey = "#1f5fa8", "#c8560b", "#8a8a8a"
-    fig, ax = plt.subplots(figsize=(6.4, 3.1))
+    fig, ax = plt.subplots(figsize=(3.45, 2.1) if ieee else (6.4, 3.1))
     for i, tag in enumerate((*XGB, *MLP)):
         p = d["run1"][tag]["primary_evaded_vs_benign"]
         naive = (p["gain_over_score_jitter"], *p["gain_over_score_jitter_ci"])
@@ -201,11 +204,11 @@ def figures(d, groups):
     ax.set_yticks(range(6), [NAME[t] for t in (*XGB, *MLP)])
     ax.invert_yaxis()
     ax.set_xlabel("Gain in AUC from adding explanation instability")
-    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, fontsize=8)
-    save(fig, "fig1_gain")
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.4 if ieee else 0.45, 1.0), ncol=1 if ieee else 2, fontsize=8)
+    save(fig, "fig1_gain" + "_ieee" * ieee)
     if groups is None:
         return
-    fig, ax = plt.subplots(figsize=(5.6, 3.1))
+    fig, ax = plt.subplots(figsize=(3.45, 2.0) if ieee else (5.6, 3.1))
     for name, color, mark, label in (("unchanged", grey, "x", "Could not be changed (13)"),
                                      ("changed_non_evaded", blue, "o", "Changed, still detected (7)"),
                                      ("evaded", orange, "s", "Evaded (4)")):
@@ -213,7 +216,7 @@ def figures(d, groups):
     ax.set_xlabel("Starting score above the threshold of 0.5")
     ax.set_ylabel("Mean absolute change\nin SHAP values")
     ax.legend(frameon=False, fontsize=8)
-    save(fig, "fig2_pilot")
+    save(fig, "fig2_pilot" + "_ieee" * ieee)
 
 
 def save(fig, name):
