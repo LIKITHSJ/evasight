@@ -106,16 +106,32 @@ validation and operational detector effectiveness remain open.
 Phase 10D is open. The primary cohort eligibility gate is unmet. No primary outcomes were opened and no operational detector was promoted. The measured secondary diagnostic is historical classification-failure screening. [Evidence](phase10d_operational_validation_report.md).
 
 The expanded IoT-23 v1 audit yields seven candidate collection contexts
-after exact-event and gateway grouping, or six under the conditional
-host-reuse linkage. Zero independent groups are verified against the
-seven-group requirement. No partitions were assigned. Independent
-review of the expanded work is pending.
+after exact-event and gateway grouping, reduced to six because the publisher
+READMEs indicate the same device for captures 34 and 60. Zero independent groups
+are verified against the seven-group requirement.
+
+No partitions or model evaluations were performed. The 30-million-flow
+audit was not repeated. [Provenance assessment](audit/phase10d_iot23_provenance_assessment_v1.json),
+[group eligibility v3](audit/phase10d_expanded_group_eligibility_v3.json).
+
+TON_IoT remains a public lead for a separate dataset-native intrusion
+classification study, not an eligible replacement cohort. Public aggregate
+support does not establish the required per-group class support or
+independent capture/session IDs. Its labels do not identify independently
+adjudicated evasion. No TON_IoT tables were acquired or inspected.
+[Dataset comparison](phase10d_public_dataset_alternatives_assessment.md).
 [Expanded benchmark results](phase10d_expanded_benchmark_results.md).
 
 The proposed scope-limited development closure is pending independent
 review and Sharath's explicit approval. The acceptance matrix keeps the
 native and operational evidence gates open.
 [Final disposition](PHASE10D_FINAL_DISPOSITION.md).
+
+
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](phase10d_evidence_resolution_2026-12-24.md).
 
 
 ## Phase 10F

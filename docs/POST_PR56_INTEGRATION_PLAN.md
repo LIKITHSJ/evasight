@@ -12,18 +12,18 @@ Before fetching, a preservation ZIP was created in the user temp directory with 
 
 ## GitHub and branch stack
 
-PR #50 merged to main as merge commit `bf0a280...`; PR #56 merged as `ef6501...`. PRs #51â€“#55 are open, stacked, and each currently requests review from `LIKITHSJ`. PR #17 is an additional open dataset-decision PR against main with `CHANGES_REQUESTED`. PR #56 has no submitted reviews/comments and zero check runs/status contexts. Exact PR metadata and description are in [the independent review](LIKITH_PR56_INDEPENDENT_REVIEW.md) and the evidence archive.
+PR #50 merged to main as merge commit `bf0a280...`; PR #56 merged as `ef6501...`. PRs #51–#55 are open, stacked, and each currently requests review from `LIKITHSJ`. PR #17 is an additional open dataset-decision PR against main with `CHANGES_REQUESTED`. PR #56 has no submitted reviews/comments and zero check runs/status contexts. Exact PR metadata and description are in [the independent review](LIKITH_PR56_INDEPENDENT_REVIEW.md) and the evidence archive.
 
-| PR | GitHub base â†’ head | Base SHA â†’ head SHA | State |
+| PR | GitHub base → head | Base SHA → head SHA | State |
 | --- | --- | --- | --- |
-| #50 | `main` â†’ `sharath-full-mlp-explainability` | `66e7aae...` â†’ `2d6515e...` | Merged as `bf0a280...` |
-| #51 | `sharath-full-mlp-explainability` â†’ `sharath-phase5-statistical-analysis` | `2d6515e...` â†’ `3eaf3c8...` | Open |
-| #52 | `sharath-phase5-statistical-analysis` â†’ `sharath-phase6-prospective-validation` | `3eaf3c8...` â†’ `38a4805...` | Open |
-| #53 | `sharath-phase6-prospective-validation` â†’ `sharath-phase7-application-development` | `38a4805...` â†’ `5c0c179...` | Open |
-| #54 | `sharath-phase7-application-development` â†’ `sharath-phase8-final-application-release` | `5c0c179...` â†’ `f65d560...` | Open |
-| #55 | `sharath-phase8-final-application-release` â†’ `sharath-phase9-production-qualification` | `f65d560...` â†’ `e9870cc...` | Open |
-| Phase 10 local/remote | Phase 9 â†’ `sharath-phase10-completion` | head `f2dce3f...`; three approved 10Aâ€“C commits after Phase 9 | Existing dirty worktree; no PR made here |
-| #56 | `main` â†’ `likhith/feat-instability-test` | `bf0a280...` â†’ `dea853c...` | Merged as `ef6501...` |
+| #50 | `main` → `sharath-full-mlp-explainability` | `66e7aae...` → `2d6515e...` | Merged as `bf0a280...` |
+| #51 | `sharath-full-mlp-explainability` → `sharath-phase5-statistical-analysis` | `2d6515e...` → `3eaf3c8...` | Open |
+| #52 | `sharath-phase5-statistical-analysis` → `sharath-phase6-prospective-validation` | `3eaf3c8...` → `38a4805...` | Open |
+| #53 | `sharath-phase6-prospective-validation` → `sharath-phase7-application-development` | `38a4805...` → `5c0c179...` | Open |
+| #54 | `sharath-phase7-application-development` → `sharath-phase8-final-application-release` | `5c0c179...` → `f65d560...` | Open |
+| #55 | `sharath-phase8-final-application-release` → `sharath-phase9-production-qualification` | `f65d560...` → `e9870cc...` | Open |
+| Phase 10 local/remote | Phase 9 → `sharath-phase10-completion` | head `f2dce3f...`; three approved 10A–C commits after Phase 9 | Existing dirty worktree; no PR made here |
+| #56 | `main` → `likhith/feat-instability-test` | `bf0a280...` → `dea853c...` | Merged as `ef6501...` |
 
 Current main is 11 commits ahead and Phase 10 is 22 commits ahead by graph count; merge base is PR #50 head `2d6515e...`. This reflects PR #56 on main and Sharath's later phase chain.
 
@@ -44,7 +44,7 @@ This is for a future authorized integration window, not an action to perform now
 2. Review PR #51 against its current Phase 4 base and confirm the diff is only Phase 5. Discuss overlap in `STATUS.md` and paper text with Likhith.
 3. Integrate the stack in order: #51, then #52, #53, #54 and #55, each against its current parent. After each preceding PR is merged, inspect the next GitHub diff and evidence before proceeding. Do not retarget all PRs together.
 4. Reconcile current main/PR #56 content during Phase 5/6 documentation review. The Git merge simulation is clean, but edits should preserve both histories and research meanings. Do not reapply PR #56 code or reset to main.
-5. After Phase 9 is integrated/reviewed, compare Phase 10's base and head against the updated Phase 9. Preserve Phase 10Aâ€“C commits and qualified bindings. If the published Phase 10 branch needs a new parent, use a reviewed merge or a new continuation branch; do not rebase/force-push published history.
+5. After Phase 9 is integrated/reviewed, compare Phase 10's base and head against the updated Phase 9. Preserve Phase 10A–C commits and qualified bindings. If the published Phase 10 branch needs a new parent, use a reviewed merge or a new continuation branch; do not rebase/force-push published history.
 6. Run phase-specific tests in an isolated integrated checkout, inspect bindings and manifests, and obtain explicit authorization for any push, PR-base change or PR creation. No merge is automatic.
 
 An alternative is to merge current main into the earliest open Phase 5 head. That would add PR #56 ancestry to that published branch and needs review/authorization. Since current bases are valid and merge simulations are clean, do not take that route without approval.
@@ -55,8 +55,8 @@ An alternative is to merge current main into the earliest open Phase 5 head. Tha
 - Active app validation: 87 Python tests passed, three frontend tests passed, lint and build passed, and all four Edge tests passed. Phase 8 preflight and evidence-bound Phase 10B/C SHAP/LIME bindings passed. LIME/SHAP guarded wall times were 3.747/7.951 seconds and peak working sets 1,374,584,832/1,395,621,888 bytes in the final clean Edge run on localhost port 8766. An earlier retry on port 8765 hit a stale listener and was discarded.
 - Merged-main safe test subset: 55 passed, zero skipped. The `test_split` cases used already available processed data from the active workspace. It includes all nine PR-added tests. Historical perturbation/UNSW perturbation/search-gate files were not executed. The PR's reported 160 passed/four skipped was not independently reproduced. Ruff finds `RUF007` in `tests/test_load.py`; PR whitespace check passes.
 - No exact PR result outputs exist. No `summary.json`/`instability.parquet` is present. Current local model paths do not satisfy the new loader's per-seed contracts; only one XGBoost bundle and an MLP bundle under a different directory name are present. Do not infer reproduction from the Markdown tables.
-- PR #56 selects its threshold on validation benign scores, but reports 4.1â€“5.5% test FPR. The second-stage classifier uses cross-validation within a test-derived cohort, which is not a sealed external evaluation. SHAP contributions and the `margin`/`margin_sd` features are raw-margin values while the operating score is calibrated probability; interpretation remains unresolved.
-- Main-to-Phase 5â€“10 merge simulations returned no textual conflicts, but STATUS/paper overlaps need semantic review. PR #56 does not touch qualified application implementation. No integration, base update, commit or push occurred.
+- PR #56 selects its threshold on validation benign scores, but reports 4.1–5.5% test FPR. The second-stage classifier uses cross-validation within a test-derived cohort, which is not a sealed external evaluation. SHAP contributions and the `margin`/`margin_sd` features are raw-margin values while the operating score is calibrated probability; interpretation remains unresolved.
+- Main-to-Phase 5–10 merge simulations returned no textual conflicts, but STATUS/paper overlaps need semantic review. PR #56 does not touch qualified application implementation. No integration, base update, commit or push occurred.
 
 ## Recommended next task
 

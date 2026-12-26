@@ -777,3 +777,36 @@ classification, calibration, explanation fidelity and prospective
 review performance were not estimated. Independently adjudicated
 evasion outcomes and comparable controls remain unavailable for
 operational evaluation. [Phase 10D disposition](../docs/PHASE10D_FINAL_DISPOSITION.md).
+
+## Phase 10D provenance and alternative-dataset update
+
+A metadata-only review of the checksum-verified [IoT-23 v1 capture READMEs](https://www.stratosphereips.org/datasets-iot23)
+found that scenarios 34 and 60 share publisher origin-device ID RPi02
+(written RPi-02 in capture 60),
+strongly supporting shared-device reuse although ID stability remains
+unconfirmed by the custodian.
+Scenarios 34/35 and 48/49 identify different origin devices, although each
+pair has overlapping flow times on the same date and gateway and remains
+grouped as a shared collection context pending session records. Four other
+candidate READMEs do not identify a stable origin device. The prior audit's
+seven-context upper bound therefore falls to six under a conservative
+34/60 device link; no group meets the full independent device/session gate. The
+30,423,390-flow audit was not repeated, and no partition or model was fit.
+
+TON_IoT is a possible source for a separate dataset-native intrusion
+classification study. Published descriptions of its network train/test
+table report 461,043 flows, including 300,000 benign and 161,043 malicious
+records ([dataset study](https://www.mdpi.com/1424-8220/22/15/5690)). The
+available records do not establish the seven independent capture/session groups or their
+per-class support required by the current protocol. Its labels are
+testbed intrusion/event labels, not independent adjudications of deliberate
+evasion. The exact release, duplicate structure, prior use and differing
+reuse-rights statements also need resolution: [UNSW's page](https://research.unsw.edu.au/projects/toniot-datasets)
+grants academic use with citation, while the [Research Data Australia
+record](https://researchdata.edu.au/new-generations-internet-toniot-datasets/1957406)
+lists GPL-3.0 rights. No TON_IoT flow table was
+downloaded or evaluated. [Phase 10D feasibility and request draft](../docs/phase10d_public_dataset_alternatives_assessment.md).
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](../docs/phase10d_evidence_resolution_2026-12-24.md).

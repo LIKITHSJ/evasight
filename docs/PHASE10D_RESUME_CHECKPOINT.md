@@ -101,3 +101,28 @@ datasets and models are outside this backup.
 
 The prior checkpoint ZIP remains intact. Updated checkpoint ZIP:
 `C:\Users\Sharath\OneDrive\Desktop\EVASIGHT_PAUSE_CHECKPOINT_2026-12-23_181212_DATA_BACKUP.zip`.
+
+## Continuation update — 2026-12-24
+
+The full flow audit and data acquisition were not repeated. The saved
+aggregate assessor was already run for eligibility v2. A metadata-only
+follow-up read the nine candidate publisher READMEs from the durable backup
+and verified all nine hashes against the backup manifest. The same publisher
+origin-device ID RPi02 (written RPi-02 in capture 60) on captures 34 and 60 strongly supports shared-device
+reuse; captures 34/35 and 48/49 name different devices but have overlapping
+flow intervals in shared same-day/gateway contexts. Four other candidate
+READMEs omit stable device IDs. Group eligibility v3 conservatively records
+six preliminary contexts, each with at least 100 benign and 100 malicious
+flows before attrition; zero meet the complete independent device/session
+gate, so the unchanged seven-group requirement still blocks partitions and
+model evaluation. See `docs/audit/phase10d_iot23_provenance_assessment_v1.json`
+and `docs/audit/phase10d_expanded_group_eligibility_v3.json`.
+
+TON_IoT documentation supports academic intrusion-classification research,
+but public material does not establish the required seven flow-level
+capture/session groups or per-group support. No TON_IoT table was downloaded
+or inspected. The exact release, group crosswalk, label mapping, duplicates,
+prior-use exclusion and reuse-rights discrepancy remain to be resolved. An
+unsent custodian request is in `docs/phase10d_custodian_request_draft.md`.
+The application, CIC-IDS2017 model, SHAP/LIME bindings, and historical
+outputs were not changed or rerun.

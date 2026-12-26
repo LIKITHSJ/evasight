@@ -15,8 +15,8 @@ or detector claim.
 | Preserve the approved Phase 10A safeguards and Phase 10B/C CIC-IDS2017 release | Existing application implementation and release evidence preserved. Both qualified bindings and all seven viewer artifacts verified. |
 | Authoritative prospective intake | V2 is authoritative. The legacy CLI refuses prospective intake. Coverage includes unknown root, evidence-binding and prior-use fields, whitespace in prior-use identifiers, and duplicate JSON keys at both root and nested levels. Valid metadata remains provisional. |
 | Traceable public-flow intake and bounded audit | Verified 15 complete v1 flow tables and READMEs, 44 durable backup payloads and three SQLite indexes. The expansion acquired 4,186,567,535 bytes of complete flow tables against the 6,000,000,000-byte authorization. Earlier retries are incompletely accounted for. |
-| Minimum class support and independent groups | Nine captures meet 100 observations per class before attrition. Seven candidate contexts remain, or six under the conditional 34/60 device link. Zero of the required seven groups have verified independence. |
-| Prior-use, leakage, power and sealed cohort freeze | Unmet. Exact-event overlap is zero under the audited key. Feature vectors repeat, device/session linkage is unresolved and no cohort-specific power or acceptance limits were established. No partitions were assigned. |
+| Minimum class support and independent groups | Nine captures meet 100 observations per class before attrition. Hash-verified publisher READMEs indicate the same origin device for 34/60 (RPi02, written RPi-02 in capture 60), reducing the prior seven-context upper bound to six. Captures 34/35 and 48/49 name different devices but have overlapping same-day/gateway flow intervals; retain each pair as one collection context. Four other candidate READMEs lack stable device IDs. Zero of the required seven groups meet the full device/session independence gate. |
+| Prior-use, leakage, power and sealed cohort freeze | Unmet. Exact-event overlap is zero under the audited key. Feature vectors repeat, four candidate device IDs and collection/session linkage remain unresolved, prior use is not fully excluded and no cohort-specific power or acceptance limits were established. No partitions were assigned. |
 | Native classification, calibration and numerical parity | Gated by cohort eligibility. No model fit, thresholds, calibration, held-out metrics or native runtime results. |
 | Separate native SHAP and LIME qualification | Gated by eligibility and model freeze. Native numerical checks, fidelity, rank stability, coverage and performance measures are unavailable. |
 | Prospective review screening | Gated. No held-out comparison with the locked non-explanation comparator, incremental recall interval, abstention or latency estimate. |
@@ -27,15 +27,17 @@ or detector claim.
 
 The audit treats each publisher v1 scenario as an initial capture unit.
 Keep fragments with their original scenario if a later export splits
-files. Combine captures 34/35 and 48/49 pending independent collection
-records because each pair shares a day and reported gateway. Group
-across exact event dependencies if present. The full audit found none.
-Treat the 34/60 shared reported host address as a sensitivity case,
-since the address establishes neither reuse nor independence of a
-physical device. The provider describes the infected scenarios as
-Raspberry Pi captures and documents the benign-only captures on other
-device families. The publisher's scenario list and inspected READMEs
-do not supply a device and session registry. [Publisher methods](https://www.stratosphereips.org/datasets-iot23).
+files. Combine captures 34/35 and 48/49 because each pair shares a day,
+gateway and overlapping flow intervals; the READMEs identify different
+origin devices inside each pair. The same publisher origin ID RPi02 (written RPi-02 in capture 60) for
+34/60 strongly supports reuse of one physical device even though those
+captures are months apart; the ID's stability is not custodian-confirmed.
+Group across exact-event dependencies if present;
+the full audit found none. Four other supported candidate READMEs omit
+stable device IDs. The publisher scenario metadata is not a complete
+device/session registry. The updated metadata-only linkage is in the
+[provenance assessment](audit/phase10d_iot23_provenance_assessment_v1.json).
+[Publisher methods](https://www.stratosphereips.org/datasets-iot23).
 
 The observed population is the selected IoT-23 v1 laboratory flow
 tables under their published label rules. The intended narrower
@@ -95,3 +97,7 @@ changes scientific thresholds or implies scientific acceptance.
 The complete historical research-workflow regression remains a Phase
 10G deliverable. Independent review and all publication actions are
 pending.
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](phase10d_evidence_resolution_2026-12-24.md).

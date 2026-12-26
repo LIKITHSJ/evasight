@@ -109,6 +109,15 @@ The analysis and limitations are in `paper/06_instability.md`; implementation an
 FPR was 4.1% to 5.5%; grouped near-copies, missed-attack controls, and raw-feature comparisons qualify
 interpretation. This retrospective study does not validate prospective or operational evasion detection.
 
+PR #57 (merge `10db62352b18cb1244b588966c22347f5c034153`) corrected one
+rounded recall value and added per-model result JSON, `check_gain.txt`
+outputs, an environment inventory and a SHA-256 manifest under
+`results/instability/`. These make the reported aggregates inspectable.
+They do not include all referenced model and attacked-flow bundles or
+per-flow outputs needed to recompute every interval; checksums therefore
+remain provenance references where their payloads are unavailable. The
+results remain retrospective, testbed-bound and non-operational.
+
 ## Datasets ready for ML (2026-11-23)
 All three: leak-aware split (conflicting-label vectors dropped, feature dedup, no vector in two partitions), calibrated XGBoost baseline, constraint-respecting attack. Files are shared as bundles, not in git; verify with shasum -a 256 -c on the checksum file.
 
@@ -212,8 +221,19 @@ See the [Phase 8 decision register](phase8_completion_report.md).
 
 The Phase 8 closure audit confirmed local acceptance and exact parity on the
 32 registered originals. Full historical regression and archive integrity
-remain open. PR #54 is pending collaborator review. The manuscript remains
-a working draft.
+remain open. PR #54 is merged; Phase 5–9 contributions are present on the
+latest main through PR #55. The manuscript remains a working draft.
+
+## Merged Phase 5–9 contributions
+
+Latest main contains PRs #51–55: retrospective Phase 5 statistical analysis,
+Phase 6 prospective-validation protocol, Phase 7 local viewer, Phase 8
+application release, and Phase 9 bounded production qualification. Their
+merge status does not expand their stated scientific scope. The Phase 9
+acceptance register records 128-row exact prediction parity and local
+software checks, while independent detector validity, complete historical
+regression, and production deployment remain limited or blocked.
+See the [Phase 9 acceptance register](phase9_acceptance.md).
 
 ## Phase 10A closure
 
@@ -272,16 +292,22 @@ Phase 10D tested a dataset-native route at metadata level. IoT-23 v2 remains an 
 The licensed IoT-23 v1 flow audit found four mixed captures meeting the minimum support among the bounded acquisition, short of the seven-group feasibility requirement. Phase 10D remains open and the application release remains unchanged. [Executed results](phase10d_executed_benchmark_results.md).
 
 The subsequent 15-capture expansion yielded nine class-supported
-captures and seven candidate collection contexts, falling to six if
-the reported host reuse reflects a shared physical device. Zero
-independent groups are verified, so partitioning and fitting remain
-blocked. [Expanded results](phase10d_expanded_benchmark_results.md).
+captures and seven candidate collection contexts. Hash-verified publisher
+READMEs give captures 34 and 60 the same origin-device ID RPi02 (written RPi-02 in capture 60), strongly
+supporting a shared-device link and conservatively reducing the upper bound
+to six. Zero groups meet full independent device/session verification, so
+partitioning and fitting remain blocked.
+[Expanded results](phase10d_expanded_benchmark_results.md).
 
 The localhost capability remains the registered CIC-IDS2017 full MLP
 with qualified SHAP and LIME. Phase 10D adds offline intake and
 feasibility evidence. Scope-limited development closure is proposed
 pending independent review and Sharath's approval.
 [Acceptance matrix](PHASE10D_FINAL_DISPOSITION.md).
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](phase10d_evidence_resolution_2026-12-24.md).
 
 
 ## Phase 10F

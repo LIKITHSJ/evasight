@@ -1,7 +1,7 @@
 # Independent review of Likhith's PR #56
 
-**Checkpoint:** 2026-12-24 (Asia/Kolkata) Â· **Repository:** `LIKITHSJ/evasight` Â· **PR:** [#56](https://github.com/LIKITHSJ/evasight/pull/56)
-**Merge:** `ef6501f5f92e0160ecdeec669b16a687f9960433` Â· **Current main:** same SHA.
+**Checkpoint:** 2026-12-24 (Asia/Kolkata) · **Repository:** `LIKITHSJ/evasight` · **PR:** [#56](https://github.com/LIKITHSJ/evasight/pull/56)
+**Merge:** `ef6501f5f92e0160ecdeec669b16a687f9960433` · **Current main:** same SHA.
 
 ## Assessment
 
@@ -15,8 +15,8 @@ The PR improves comparator design, reports a near-copy leakage sensitivity, exte
 - PR #56 merged by merge commit `ef6501f5f92e0160ecdeec669b16a687f9960433`, with `dea853c84cac7c8c57400172609772b2cda9e4c7` as its second parent and PR #50 merge as first parent. Time: `2026-12-23T20:15:47Z` / 2026-12-24 01:45:47 IST.
 - Active local branch remains `sharath-phase10-completion` at `f2dce3f238c213e12b8de0c5d5ae184bb05e1fc5`, with existing Phase 10D work uncommitted and separately backed up. No integration occurred.
 - PR #56 requested review from `SharathDT76`; GitHub returned zero submitted reviews, zero inline comments, and zero issue comments. No review was posted.
-- GitHub returned zero check runs and zero status contexts for the merge commit; status is pending with no contexts. â€œ160 passed, 4 skippedâ€ is from the PR description only.
-- PRs #51â€“#55 remain open, stacked as before, and each currently requests review from `LIKITHSJ`. PR #17 (`main` â†’ `sharath-dataset-decision-register`) is also open, `CHANGES_REQUESTED`, with no outstanding reviewer request.
+- GitHub returned zero check runs and zero status contexts for the merge commit; status is pending with no contexts. “160 passed, 4 skipped” is from the PR description only.
+- PRs #51–#55 remain open, stacked as before, and each currently requests review from `LIKITHSJ`. PR #17 (`main` → `sharath-dataset-decision-register`) is also open, `CHANGES_REQUESTED`, with no outstanding reviewer request.
 
 ## Complete PR description
 
@@ -54,9 +54,9 @@ The 11 changed files are `configs/unsw_controllability.csv`, `docs/STATUS.md`, `
 
 ## Methods and reported findings
 
-The hypothesis is whether instability on the flow available at inference improves ranking beyond model score and score jitter. The one-flow instability statistic uses multiplicative noise on selected numeric columns. Separate clean-to-perturbed â€œdriftâ€ analysis requires paired clean flows and is not an inference-time method. The evaluated outcomes are generated padding/delay feature-space variants crossing benchmark model thresholds, not independently adjudicated operational evasion events.
+The hypothesis is whether instability on the flow available at inference improves ranking beyond model score and score jitter. The one-flow instability statistic uses multiplicative noise on selected numeric columns. Separate clean-to-perturbed “drift” analysis requires paired clean flows and is not an inference-time method. The evaluated outcomes are generated padding/delay feature-space variants crossing benchmark model thresholds, not independently adjudicated operational evasion events.
 
-UNSW-NB15 includes three XGBoost and three MLP seeds. CIC-IDS2017 and CSE-CIC-IDS2018 each have one XGBoost model. Explanations use exact TreeSHAP on XGBoost raw margins and a custom DeepLIFT-rescale/DeepSHAP-like MLP implementation with a fixed 64-row training reference, aggregated back from embeddings to source features. A reported 40-flow check gives median rank correlation 0.94â€“0.96 and relative L1 difference 16â€“19% against sampled Shapley. Unit tests check additivity and compare a toy ReLU model with SHAP DeepExplainer; these do not validate every fitted checkpoint.
+UNSW-NB15 includes three XGBoost and three MLP seeds. CIC-IDS2017 and CSE-CIC-IDS2018 each have one XGBoost model. Explanations use exact TreeSHAP on XGBoost raw margins and a custom DeepLIFT-rescale/DeepSHAP-like MLP implementation with a fixed 64-row training reference, aggregated back from embeddings to source features. A reported 40-flow check gives median rank correlation 0.94–0.96 and relative L1 difference 16–19% against sampled Shapley. Unit tests check additivity and compare a toy ReLU model with SHAP DeepExplainer; these do not validate every fitted checkpoint.
 
 The validation benign split selects the threshold. A second-stage HistGradientBoosting classifier is cross-fitted to compare score, score+jitter, and score+jitter+instability. Later post hoc checks use `StratifiedGroupKFold` on exact near-copy keys, group bootstrap, score matching and raw-feature controls. `paper/06_instability.md` marks the later checks post hoc and says the effects of individual corrections were not separated.
 
@@ -64,19 +64,19 @@ Numbers below come from the merged draft, not independent reruns; raw result art
 
 ### UNSW-NB15 at threshold 0.5
 
-The initial row-wise XGBoost AUC gains were +0.033 (95% interval 0.029â€“0.038), +0.027 (0.023â€“0.031), and +0.049 (0.044â€“0.054), for 1,530, 1,285 and 1,646 evaded flows. Seed 0 had only 243 distinct groups under the declared unchanged-feature key. After grouping, gains fell to +0.011 (âˆ’0.012 to 0.032), +0.008 (âˆ’0.014 to 0.028), and +0.029 (0.004 to 0.058); two intervals include zero.
+The initial row-wise XGBoost AUC gains were +0.033 (95% interval 0.029–0.038), +0.027 (0.023–0.031), and +0.049 (0.044–0.054), for 1,530, 1,285 and 1,646 evaded flows. Seed 0 had only 243 distinct groups under the declared unchanged-feature key. After grouping, gains fell to +0.011 (−0.012 to 0.032), +0.008 (−0.014 to 0.028), and +0.029 (0.004 to 0.058); two intervals include zero.
 
-Missed unmodified attacks versus benign gained +0.012 (âˆ’0.002 to 0.027), +0.017 (0.005 to 0.029), and +0.026 (0.010 to 0.042), weakening evasion specificity. Evaded versus missed gains were âˆ’0.006 (âˆ’0.053 to 0.024), +0.019 (âˆ’0.043 to 0.088), and +0.089 (0.015 to 0.158); only one interval excludes zero and attack class differed. Raw 40-feature classifiers found 78â€“81% of evaded flows at 1% FPR, versus 6â€“11% for score and 8â€“10% for score+instability in that check. The authors explicitly do not treat those within-testbed results as field estimates.
+Missed unmodified attacks versus benign gained +0.012 (−0.002 to 0.027), +0.017 (0.005 to 0.029), and +0.026 (0.010 to 0.042), weakening evasion specificity. Evaded versus missed gains were −0.006 (−0.053 to 0.024), +0.019 (−0.043 to 0.088), and +0.089 (0.015 to 0.158); only one interval excludes zero and attack class differed. Raw 40-feature classifiers found 78–81% of evaded flows at 1% FPR, versus 6–11% for score and 8–10% for score+instability in that check. The authors explicitly do not treat those within-testbed results as field estimates.
 
 ### CIC datasets and model dependence
 
-At epsilon 1.0 the draft reports 93 and 197 evaded flows. Instability gains against benign were +0.001 and 0.000 while score AUC was 0.999 and 1.000. Same-score relative-instability AUC was 0.89 (21 pairs) and 0.86 (192 pairs), similar to score-jitter AUC 0.87 and 0.88. CIC-IDS2017 class-and-score matching leaves 34 pairs: relative-instability AUC 0.52 (0.42â€“0.63), rank-instability AUC 0.64 (0.55â€“0.74), and score-jitter AUC 0.72 (0.62â€“0.83). CIC-IDS2018 has only eight matched pairs. These do not establish a consistent direction.
+At epsilon 1.0 the draft reports 93 and 197 evaded flows. Instability gains against benign were +0.001 and 0.000 while score AUC was 0.999 and 1.000. Same-score relative-instability AUC was 0.89 (21 pairs) and 0.86 (192 pairs), similar to score-jitter AUC 0.87 and 0.88. CIC-IDS2017 class-and-score matching leaves 34 pairs: relative-instability AUC 0.52 (0.42–0.63), rank-instability AUC 0.64 (0.55–0.74), and score-jitter AUC 0.72 (0.62–0.83). CIC-IDS2018 has only eight matched pairs. These do not establish a consistent direction.
 
 ### UNSW-NB15 at validation-selected 1% FPR
 
-Observed test FPR was 4.1â€“5.5%, not 1%, because the official test distribution differed from training/validation. XGBoost recalls were 81.7%, 81.2%, 80.6%, with 3,256 (21.0%), 2,940 (19.1%), and 3,514 (23.0%) evaded. Gains against benign were +0.013 (âˆ’0.024 to 0.053), âˆ’0.001 (âˆ’0.040 to 0.031), and +0.014 (âˆ’0.034 to 0.057); against missed attacks +0.039 (âˆ’0.101 to 0.136), +0.037 (âˆ’0.090 to 0.112), and +0.054 (âˆ’0.088 to 0.164).
+Observed test FPR was 4.1–5.5%, not 1%, because the official test distribution differed from training/validation. XGBoost recalls were 81.7%, 81.2%, 80.6%, with 3,256 (21.0%), 2,940 (19.1%), and 3,514 (23.0%) evaded. Gains against benign were +0.013 (−0.024 to 0.053), −0.001 (−0.040 to 0.031), and +0.014 (−0.034 to 0.057); against missed attacks +0.039 (−0.101 to 0.136), +0.037 (−0.090 to 0.112), and +0.054 (−0.088 to 0.164).
 
-MLP recalls were 73.6%, 71.3%, 73.3%, with 1,073 (7.7%), 1,237 (9.1%), and 890 (6.4%) evaded. Gains against benign were 0.000 (âˆ’0.001 to 0.000), 0.000 (âˆ’0.001 to 0.002), and 0.000 (âˆ’0.001 to 0.001); against missed attacks âˆ’0.001 (âˆ’0.004 to 0.002), 0.000 (âˆ’0.004 to 0.003), and âˆ’0.001 (âˆ’0.004 to 0.001). MLP score+jitter AUC was already 0.987â€“0.989. Raw-feature models report 62â€“71% XGBoost and 81â€“83% MLP evasion-case recall at 1% FPR, again within the same testbed.
+MLP recalls were 73.6%, 71.3%, 73.3%, with 1,073 (7.7%), 1,237 (9.1%), and 890 (6.4%) evaded. Gains against benign were 0.000 (−0.001 to 0.000), 0.000 (−0.001 to 0.002), and 0.000 (−0.001 to 0.001); against missed attacks −0.001 (−0.004 to 0.002), 0.000 (−0.004 to 0.003), and −0.001 (−0.004 to 0.001). MLP score+jitter AUC was already 0.987–0.989. Raw-feature models report 62–71% XGBoost and 81–83% MLP evasion-case recall at 1% FPR, again within the same testbed.
 
 ## Scientific strengths and limitations
 
@@ -89,10 +89,10 @@ MLP recalls were 73.6%, 71.3%, 73.3%, with 1,073 (7.7%), 1,237 (9.1%), and 890 (
 3. **Raw/calibrated mismatch.** Thresholding uses calibrated probabilities, but SHAP, `margin`, and `margin_sd` are raw margin/logit quantities. Matching and comparator terminology do not exactly represent instability beyond the calibrated operating score. Clarify or design a separately frozen analysis.
 4. **Multiplicity and post hoc selection.** Multiple comparisons, metrics, models and seeds are shown without reported family-wise/FDR correction. Intervals do not correct selection multiplicity.
 5. **Uncertainty units.** Group CV/bootstrap addresses the declared near-copy groups, not verified capture/device units. All seeds share one test set; some matched intervals are explicitly too narrow.
-6. **Operating point drift.** The held-out test FPR is 4.1â€“5.5% after a 1% validation target; do not call this a realized 1% operating point.
+6. **Operating point drift.** The held-out test FPR is 4.1–5.5% after a 1% validation target; do not call this a realized 1% operating point.
 7. **Flow realism.** 5% multiplicative jitter, integer rounding and padding/delay transformations affect aggregate features, not packet-level traffic; only one jitter scale is tested.
 8. **Reproducibility gap.** Per-run `summary.json`, `instability.parquet`, exact commands/configs and checksummed model/split bundles are absent. Current local artifacts do not match the MLP loader's per-seed `artifacts/mlp_unsw/<seed>/...` paths, and exact per-seed bundles were unavailable. Results cannot be reproduced from this packet.
-9. **DeepSHAP scope.** Toy-network tests support implementation sanity; the reported 40-flow check has 16â€“19% median relative L1 disagreement and no committed per-flow evidence.
+9. **DeepSHAP scope.** Toy-network tests support implementation sanity; the reported 40-flow check has 16–19% median relative L1 disagreement and no committed per-flow evidence.
 10. **Small/model-dependent support.** One MLP dataset and one XGBoost model per CIC dataset; CIC matching has only 34/eight pairs.
 
 ## Comparison and Phase 10D impact
@@ -103,7 +103,7 @@ PR #56 is relevant to the deferred incremental-value question as retrospective b
 
 Keep four claims separate: (1) historical paired explanation change (Phase 4/5, descriptive); (2) incremental statistical value beyond score (PR #56, mostly null/inconclusive after grouping, not externally validated); (3) prospective review screening (not performed under a frozen independent protocol); and (4) independently adjudicated operational evasion detection (not performed; benchmark score-crossing labels are not adjudications).
 
-PR #56 does not affect the qualified localhost boundary. Phase 10B SHAP and 10C LIME remain scoped to registered original CIC-IDS2017 records; no other models are qualified. Phases 10Eâ€“10J remain planned and 10E is not started.
+PR #56 does not affect the qualified localhost boundary. Phase 10B SHAP and 10C LIME remain scoped to registered original CIC-IDS2017 records; no other models are qualified. Phases 10E–10J remain planned and 10E is not started.
 
 ## Manuscript recommendation
 
@@ -129,8 +129,28 @@ PR #56 does not affect the qualified localhost boundary. Phase 10B SHAP and 10C 
 3. Can score matching and the comparator use the calibrated operating score, or should the paper clearly define raw-margin behavior?
 4. What group counts/keys were used, and can capture/day/session groups support the uncertainty analysis?
 5. Which one primary estimate and multiplicity policy should be retained after the post hoc checks?
-6. How should the 4.1â€“5.5% test FPR after a 1% validation target be described?
+6. How should the 4.1–5.5% test FPR after a 1% validation target be described?
 7. Can the 40-flow DeepSHAP check include row IDs, reference hash and per-flow outputs?
 8. Can all new related-work sources be checked in full before manuscript submission?
 
 **Disposition:** retain PR #56 as useful exploratory research, preserve Likhith's attribution, request its reproducibility evidence, and leave Phase 10D scientific acceptance open.
+
+## Addendum: PR #57 evidence update (2026-12-24)
+
+PR #57 subsequently added per-model aggregate JSON files, `check_gain.txt`
+outputs for the two thresholds, `environment.json`, and `checksums.txt`, and
+corrected one rounded recall value. The earlier statement that PR #56 had no
+machine-readable results describes the PR #56 packet at review time; it is
+not a description of current main. The aggregate files and checksum manifest
+are now inspectable, but they do not provide per-flow instability outputs or
+all referenced model and attacked-flow payloads. In this continuation, all
+nine checksummed CIC/UNSW processed split files matched; six available older
+XGBoost/calibrator files did not match PR #57's listed hashes, and the
+per-seed UNSW MLP and attacked-flow files were absent. This does not establish
+why the older artifacts differ and no replacements were generated. Full
+independent recomputation of every table and interval therefore remains
+blocked. The PR #57 results retain the retrospective, same-testbed and
+non-operational limits described in `paper/06_instability.md`.
+
+**Update, 26 December 2026:** Phase 10F later recovered all 33 referenced files and reran both
+scripts, so the recomputation is no longer blocked. See [Phase 10F](PHASE10F.md).

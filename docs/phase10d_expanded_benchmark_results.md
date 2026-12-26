@@ -47,17 +47,25 @@ the flow audit. [Full audit](audit/phase10d_expanded_flow_audit.json).
 Nine of 13 mixed captures meet the preliminary threshold of 100
 observations per class. The two same-day gateway pairs reduce the nine
 captures to seven candidate contexts. Exact-event matching produced
-no further links. If capture 34 shares a physical device with capture
-60, the seven contexts reduce to six. Zero groups currently have
-verified device or session independence. The benchmark is ineligible
-for partitioning and training on the current evidence.
-[Versioned eligibility output](audit/phase10d_expanded_group_eligibility_v1.json).
+no further links. Hash-verified publisher READMEs identify the same
+origin-device ID, RPi02 (written RPi-02 in capture 60), in captures 34 and 60, strongly supporting shared
+device reuse and conservatively reducing the upper bound to six. ID
+stability has not been custodian-confirmed.
+Captures 34/35 and 48/49 identify different devices but retain shared
+collection contexts because their flow intervals overlap on the same day
+and gateway. Four other candidate READMEs have no stable origin-device ID.
+Zero groups meet the full device/session independence gate. The benchmark
+is ineligible for partitioning and training on current evidence.
+[Prior eligibility output](audit/phase10d_expanded_group_eligibility_v1.json);
+[updated provenance assessment](audit/phase10d_iot23_provenance_assessment_v1.json).
 
 The minimum route to seven requires independently reviewable collection
-records that identify devices and session boundaries across all seven
-candidate contexts, including the 34/60 linkage and both same-day
-pairs. If the 34/60 linkage is confirmed, at least one additional
-independent group with 100 observations per class is required. Further
+records that identify devices and session boundaries across the six
+remaining upper-bound contexts, especially the four captures without
+stable device IDs and both overlapping same-day pairs. Since matching
+publisher origin IDs support 34/60 device reuse, conservatively grouping
+them leaves a shortfall of at least one class-supported independent
+context even if all six remaining contexts prove independent. Further
 verified linkages could increase the shortfall. Before freezing the
 two development, two validation and three evaluation groups, verify
 label provenance and class support, document prior exposure and

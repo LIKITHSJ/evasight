@@ -1,0 +1,103 @@
+{
+  "assessment": "metadata-only provenance review; no flow files read or reacquired",
+  "durable_backup": "C:\\Evasight_Research_Backup\\phase10d-iot23-v1",
+  "required_independent_groups": 7,
+  "minimum_per_class_per_group": 100,
+  "prior_flow_audit": {
+    "path": "docs/audit/phase10d_expanded_flow_audit.json",
+    "rows": 30423390,
+    "benign": 8785649,
+    "malicious": 21637741,
+    "unknown_or_ambiguous": 0,
+    "rerun": false
+  },
+  "candidate_capture_readmes": {
+    "CTU-IoT-Malware-Capture-1-1": {
+      "sha256": "27b932e5777c5b457eafc2f9cd8db3792527e509b31b123dfdf70d6e0c86fcfa",
+      "origin_device_id": null,
+      "device_independence": "unverified"
+    },
+    "CTU-IoT-Malware-Capture-3-1": {
+      "sha256": "426f8ce8680c2593815f6d8bdc4f1f9cf183210a26d9459f135d4d100e91558f",
+      "origin_device_id": null,
+      "device_independence": "unverified"
+    },
+    "CTU-IoT-Malware-Capture-8-1": {
+      "sha256": "1788755a075f580c3628e4698ba4dad699f91c058dede73bae3f480bb5cba840",
+      "origin_device_id": null,
+      "device_independence": "unverified"
+    },
+    "CTU-IoT-Malware-Capture-9-1": {
+      "sha256": "4faafd766fb8f0637df8b704ab9fd69ca4bb041d41158c83aee123b088b25fb4",
+      "origin_device_id": null,
+      "device_independence": "unverified"
+    },
+    "CTU-IoT-Malware-Capture-34-1": {
+      "sha256": "940e8778cba292b4c9d2f8b7e10d77976c8eccfc8b6b8bfa79faa53230203f7f",
+      "origin_device_id": "RPi02",
+      "infected_address": "192.168.1.195",
+      "gateway": "192.168.1.1",
+      "capture_date": "2018-12-21"
+    },
+    "CTU-IoT-Malware-Capture-35-1": {
+      "sha256": "62e48b0391f2ea036c3cf197a6d88fcf81f0f2e07d9c38533ee931c4a0579cd8",
+      "origin_device_id": "RPi03",
+      "infected_address": "192.168.1.195",
+      "gateway": "192.168.1.1",
+      "capture_date": "2018-12-21"
+    },
+    "CTU-IoT-Malware-Capture-48-1": {
+      "sha256": "fd8035f10bc57f4fe6114ade18eaae7de26b9385f1b9ed67ccedd1b3a51e7f83",
+      "origin_device_id": "RPi-07",
+      "infected_address": "192.168.1.200",
+      "gateway": "192.168.1.1",
+      "capture_date": "2019-02-28"
+    },
+    "CTU-IoT-Malware-Capture-49-1": {
+      "sha256": "7554343f0f2e2eceaf06f000e911a1c0bc5b4b07ccf14529a9c1f67d3b8eafdd",
+      "origin_device_id": "RPi-00",
+      "infected_address": "192.168.1.193",
+      "gateway": "192.168.1.1",
+      "capture_date": "2019-02-28"
+    },
+    "CTU-IoT-Malware-Capture-60-1": {
+      "sha256": "6ab25ea8b2cc2d95b19c5b9f477d81c4a8e9ae0e04c3cf489d1e8461e3ce2fba",
+      "origin_device_id": "RPi-02",
+      "infected_address": "192.168.1.195",
+      "gateway": "192.168.1.1",
+      "capture_date": "2019-09-20"
+    }
+  },
+  "linkage_findings": [
+    {
+      "captures": ["CTU-IoT-Malware-Capture-34-1", "CTU-IoT-Malware-Capture-60-1"],
+      "finding": "publisher origin-device IDs RPi02 (34) and RPi-02 (60), read as one ID with different spelling, and same infected address; different dates",
+      "status": "shared physical-device identity supported by origin-device IDs that match apart from a hyphen; ID stability and spelling are not custodian-confirmed",
+      "grouping": "must remain linked across partitions"
+    },
+    {
+      "captures": ["CTU-IoT-Malware-Capture-34-1", "CTU-IoT-Malware-Capture-35-1"],
+      "finding": "different publisher origin-device IDs RPi02 and RPi03, same address, gateway and date; saved flow intervals overlap",
+      "status": "same address does not identify the same physical device; shared collection context is supported",
+      "grouping": "keep in one conservative collection/session group pending custodian session records"
+    },
+    {
+      "captures": ["CTU-IoT-Malware-Capture-48-1", "CTU-IoT-Malware-Capture-49-1"],
+      "finding": "different publisher origin-device IDs RPi-07 and RPi-00, same gateway and date; saved flow intervals overlap",
+      "status": "different named devices; shared collection context is supported",
+      "grouping": "keep in one conservative collection/session group pending custodian session records"
+    }
+  ],
+  "group_count": {
+    "prior_context_upper_bound": 7,
+    "after_conservative_34_60_origin_id_link": 6,
+    "fully_verified_independent_groups": 0,
+    "reason": "four other candidate READMEs omit stable origin-device IDs, and the shared session/collection and cross-partition dependencies are not authoritatively resolved"
+  },
+  "eligibility": "ineligible; no partitions or model evaluation",
+  "limitations": [
+    "Publisher scenario READMEs are provenance clues, not a custodian-signed device/session crosswalk.",
+    "The 100-per-class support is preliminary and precedes duplicate/dependence attrition.",
+    "The exact-event audit found no cross-capture exact-event overlap; this does not establish device or session independence."
+  ]
+}
