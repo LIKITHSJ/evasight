@@ -12,7 +12,7 @@ The [application readiness report](phase6_application_readiness.md) scopes Phase
 to verified artifact viewing and gated offline classification integration.
 The [Phase 7 local research viewer](phase7_completion_report.md) is implemented
 and browser-tested. Classification and explainer execution remain gated.
-Last updated: 2026-12-05 (Phase 4 corrected pilot and paired-SHAP audit).
+Last updated: 2026-12-26 (Phases 10E to 10J, see the end of this file).
 Update this file at the end of every work session.
 
 ## Project
@@ -287,3 +287,22 @@ pending independent review and Sharath's approval.
 ## Phase 10F
 
 Engineering checkpoint complete. Historical replay and independent acceptance remain open. See [recovery evidence](PHASE10F.md).
+
+## Phases 10E to 10J — 26 December 2026
+
+Prepared by Sharath for Likhith's review. Accepted by Sharath means accepted with the limits in each record,
+not independently reviewed.
+
+| Phase | Outcome | State |
+|---|---|---|
+| [10E models](PHASE10E.md) | 4 of 8 study models passed the frozen prediction gates. Three XGBoost models, one per dataset, are in the application with SHAP. LIME stays locked for them | Accepted by Sharath |
+| [10F recovery](PHASE10F.md) | All original files recovered. The instability study was rerun with the same conclusion | Accepted by Sharath with two limits |
+| 10G tests | Prediction startup, restart and missing-document errors fixed, regression tests added | Accepted by Sharath |
+| [10H security](PHASE10H.md) | Local use only. Other computers are refused. No logins, so no shared or public service | Accepted by Sharath |
+| [10I installation](PHASE10I.md) | `run_evasight.py` installs, starts, checks and shares on Windows and Apple Silicon Macs. **No real Mac tried yet** | Accepted by Sharath |
+| [10J paper](PHASE10J.md) | Complete paper draft in `paper/evasight_paper.md`, checked against the evidence by `scripts/build_paper.py` | Waiting for both authors |
+
+Phase 10D stays scientifically open. Nothing here shows that evasion is detected in operation.
+
+**Next, Likhith:** review the paper, above all sections 5 and 6, and Phases 10E, 10H and 10I. Try the installation on a Mac.
+**Next, both:** agree author names and order, check the citations and dataset licences, and choose a code licence.

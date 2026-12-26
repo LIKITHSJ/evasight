@@ -297,3 +297,28 @@ remained after exact-event and collection-context grouping, or six
 if the conditional host link holds. Device or session independence
 remains unverified. No cohort was frozen and no model was fitted.
 [Expanded benchmark results](../docs/phase10d_expanded_benchmark_results.md).
+
+## 2026-12-26 — Phase 10F rerun of the instability study
+
+- **Scope:** unmodified `run_stability.py` and `check_gain.py`, all 14 archived configurations, inputs verified
+  by SHA-256, on Windows x86-64 instead of macOS on ARM.
+- **Outcome:** counts match in 12 of 14. On the main measure four of six models match to four decimals, and
+  the other two move by at most 0.003. No model shows a clear gain, as before.
+- **Limit:** the 1% threshold depends on last-digit rounding of tied calibrated scores.
+- **Outputs:** `results/instability_replay/`. See [Phase 10F](../docs/PHASE10F.md).
+
+## 2026-12-26 — Phase 10E prediction and SHAP qualification
+
+- **Scope:** eight archived study detectors, with gates frozen before the runs. No training.
+- **Prediction:** four pass. `xgb_unsw40_s2` and the three UNSW-NB15 MLPs fail the calibration-refit gate, probably
+  through rounding, which is not proven. The gate was not loosened.
+- **SHAP:** the three released XGBoost detectors pass on 232 test rows each. UNSW-NB15 passes fidelity
+  narrowly, 211 of 232 with 209 needed.
+- **Records:** [prediction](../docs/phase10e_prediction_results.md), [SHAP](../docs/phase10e_shap_results.md).
+
+## 2026-12-26 — Phase 10J detector scores for the paper
+
+- **Scope:** test AUC, false-positive rate and recall of the same eight detectors, recomputed from verified files.
+- **Outcome:** false-positive rate and recall equal the archived values. XGBoost AUC is 0.9988, 1.0000 and 0.9642 to
+  0.9652 for CIC-IDS2017, CSE-CIC-IDS2018 and UNSW-NB15.
+- **Record:** `docs/audit/phase10j_detectors.json`.
