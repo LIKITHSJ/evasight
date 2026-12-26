@@ -1,6 +1,7 @@
 """Check or copy the data and model files the application needs, always by SHA-256.
 
     python -m application.app_data check
+    python -m application.app_data list
     python -m application.app_data copy FOLDER   from another Evasight folder or a backup
     python -m application.app_data backup FOLDER to a new or existing backup folder
 """
@@ -55,6 +56,9 @@ def transfer(source, target):
 
 
 def main(arguments):
+    if arguments == ["list"]:
+        print("\n".join(required()))
+        return
     if arguments == ["check"]:
         problems = [f"{name}: {found}" for name, expected in required().items()
                     if (found := state(ROOT / name, expected)) != "ok"]

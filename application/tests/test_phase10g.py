@@ -1,7 +1,6 @@
 """Phase 10G regression: real inference, unavailable capabilities, damaged evidence, limits and recovery."""
 
 import json
-import os
 import signal
 import socket
 import subprocess
@@ -25,7 +24,6 @@ from application.server import DOCS, create_app
 
 URL = "/api/local/jobs"
 HEADERS = {"X-Evasight-Local": "1"}
-windows = pytest.mark.skipif(os.name != "nt", reason="Windows guard required")
 RELEASE = json.loads((ROOT / "application/phase8_qualification.json").read_text(encoding="utf-8"))
 POSITIONS = [item["position"] for item in RELEASE["observations"]]
 
@@ -56,7 +54,6 @@ def bundle():
 
 # Real inference -----------------------------------------------------------------------------
 
-@windows
 def test_real_prediction_through_the_api(local_source):
     with TestClient(create_app()) as client:
         capabilities = client.get("/api/local/capabilities").json()
@@ -149,7 +146,6 @@ def test_missing_files_disable_every_operation(tmp_path):
     execution.close()
 
 
-@windows
 @pytest.mark.parametrize(("package", "affected"), [
     ("torch", {"predict", "shap", "lime"}), ("shap", {"shap"}), ("lime", {"lime"}),
 ])
@@ -171,7 +167,6 @@ def test_package_problems_disable_only_what_needs_them(monkeypatch, package, aff
     assert found == {op: state if op in affected else "qualified" for op in found}
 
 
-@windows
 @pytest.mark.parametrize("method", ["shap", "lime"])
 @pytest.mark.parametrize(("error", "state"), [
     (FileNotFoundError, "missing evidence"), (ValueError, "disabled"), (PermissionError, "disabled"),
@@ -275,13 +270,11 @@ def test_shutdown_cancels_the_running_job(service):
     assert finish(service.client, job)["status"] == "cancelled"
 
 
-@windows
 def test_real_worker_stops_at_the_memory_limit(local_source):
     with pytest.raises((MemoryError, RuntimeError)):
         run_worker(request(position=POSITIONS[0]), memory=96 * 1024**2)
 
 
-@windows
 def test_real_worker_cancelled_while_running(local_source, monkeypatch):
     started = []
     real = subprocess.Popen
@@ -367,7 +360,7 @@ def server(port):
     return subprocess.Popen(
         [sys.executable, "-B", "-m", "uvicorn", "application.server:app", "--host", "127.0.0.1", "--port", str(port)],
         cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
     )
 
 
@@ -377,7 +370,6 @@ def free_port():
         return probe.getsockname()[1]
 
 
-@windows
 def test_server_starts_stops_cleanly_and_releases_the_port(local_source):
     port = free_port()
     process = server(port)
@@ -392,7 +384,7 @@ def test_server_starts_stops_cleanly_and_releases_the_port(local_source):
                 time.sleep(0.1)
         else:
             pytest.fail("Server did not start")
-        process.send_signal(signal.CTRL_BREAK_EVENT)
+        process.send_signal(getattr(signal, "CTRL_BREAK_EVENT", signal.SIGINT))
         output, _ = process.communicate(timeout=20)
         assert "Application shutdown complete" in output
         with socket.socket() as probe:
@@ -402,7 +394,6 @@ def test_server_starts_stops_cleanly_and_releases_the_port(local_source):
             process.kill()
 
 
-@windows
 def test_occupied_port_stops_startup(local_source):
     with socket.socket() as holder:
         holder.bind(("127.0.0.1", 0))

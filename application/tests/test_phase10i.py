@@ -1,15 +1,21 @@
-"""Phase 10I: the installer uses exact packages and moves only verified files."""
+"""Phase 10I: exact packages, verified files, and a self-check before other computers may predict."""
 
 import json
 import re
+import subprocess
+import sys
+import time
+from types import SimpleNamespace
 
 import pytest
 
-from application import app_data
-from application.phase8_model import ROOT
+import run_evasight
+from application import app_data, phase8_guard, platform_check
+from application.phase8_api import Execution
+from application.phase8_model import MODEL_ID, ROOT
 from application.phase10e_models import load_release
 
-LOCK = dict(re.findall(r"^([\w.-]+)==(\S+) --hash=sha256:[0-9a-f]{64}$",
+LOCK = dict(re.findall(r"^([\w.-]+)==(\S+) (?:--hash=sha256:[0-9a-f]{64} ?){1,2}$",
                        (ROOT / "application/requirements-lock.txt").read_text(encoding="utf-8"), re.MULTILINE))
 
 
@@ -56,3 +62,74 @@ def test_damaged_missing_or_different_files_are_reported(folders):
     (source / "data/a.bin").write_bytes(b"good")
     assert "not overwritten" in app_data.transfer(source, target)[0]
     assert (target / "data/a.bin").read_bytes() == b"mine"
+
+
+# Other computers ----------------------------------------------------------------------------
+
+def write_record(root, **changes):
+    results = {f"{MODEL_ID}/predict": True, f"{MODEL_ID}/shap": False}
+    record = {"signature": platform_check.signature(), "results": results, **changes}
+    (root / "artifacts").mkdir(exist_ok=True)
+    (root / platform_check.RECORD).write_text(json.dumps(record), encoding="utf-8")
+
+
+@pytest.mark.parametrize("system", ["nt", "posix"])
+def test_self_check_controls_what_a_computer_may_run(monkeypatch, tmp_path, system):
+    monkeypatch.setattr(platform_check, "os", SimpleNamespace(name=system))
+    unchecked = platform_check.blocked(tmp_path, MODEL_ID, "predict")
+    assert (unchecked is None) == (system == "nt")
+    write_record(tmp_path)
+    assert platform_check.blocked(tmp_path, MODEL_ID, "predict") is None
+    assert "did not reproduce" in platform_check.blocked(tmp_path, MODEL_ID, "shap")
+    assert "did not reproduce" in platform_check.blocked(tmp_path, "unsw-xgb-study", "predict")
+    write_record(tmp_path, signature={"system": "another computer"})
+    assert (platform_check.blocked(tmp_path, MODEL_ID, "shap") is None) == (system == "nt")
+    (tmp_path / platform_check.RECORD).write_text("[", encoding="utf-8")
+    assert "damaged" in platform_check.blocked(tmp_path, MODEL_ID, "predict")
+
+
+def test_failed_self_check_locks_only_that_feature(monkeypatch):
+    def blocked(root, model_id, operation):
+        return "reason" if (model_id, operation) in {(MODEL_ID, "lime"), ("unsw-xgb-study", "shap")} else None
+
+    monkeypatch.setattr("application.phase8_api.blocked", blocked)
+    monkeypatch.setattr(platform_check, "blocked", blocked)
+    execution = Execution(ROOT)
+    states = {item.id: item.methods for item in execution.capabilities().models}
+    execution.close()
+    assert states[MODEL_ID] == {"predict": "qualified", "shap": "qualified", "lime": "disabled"}
+    assert states["unsw-xgb-study"] == {"predict": "qualified", "shap": "disabled", "lime": "disabled"}
+    assert states["cic2018-xgb-study"]["shap"] == "qualified"
+
+
+def test_self_check_detects_a_different_score(monkeypatch):
+    release = load_release(ROOT)
+    release["models"][2]["observations"][5]["calibrated"] += 1e-5
+    monkeypatch.setattr(platform_check, "load_release", lambda root: release)
+    assert platform_check.check_study("unsw-xgb-study", "predict")["passed"] is False
+
+
+@pytest.mark.parametrize(("system", "machine", "version", "message"), [
+    ("Windows", "AMD64", (3, 13), None), ("Darwin", "arm64", (3, 13), None),
+    ("Darwin", "x86_64", (3, 13), "Intel"), ("Linux", "x86_64", (3, 13), "Only"),
+    ("Darwin", "arm64", (3, 12), "3.13"),
+])
+def test_installer_names_unsupported_computers(monkeypatch, system, machine, version, message):
+    monkeypatch.setattr(run_evasight.platform, "system", lambda: system)
+    monkeypatch.setattr(run_evasight.platform, "machine", lambda: machine)
+    monkeypatch.setattr(run_evasight.sys, "version_info", (*version, 5))
+    found = run_evasight.supported()
+    assert found is None if message is None else message in found
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Process groups replace Windows job objects elsewhere")
+def test_worker_ends_when_the_application_dies(monkeypatch):
+    code = ("import subprocess, sys, time\n"
+            "worker = subprocess.Popen([sys.executable, '-m', 'application.phase8_worker'], stdin=subprocess.PIPE)\n"
+            "print(worker.pid, flush=True)\ntime.sleep(1.5)\n")
+    keep = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
+    worker = SimpleNamespace(pid=int(keep.stdout), poll=lambda: 0)
+    deadline = time.monotonic() + 10
+    while phase8_guard.resident_bytes(worker) and time.monotonic() < deadline:
+        time.sleep(0.2)
+    assert not phase8_guard.resident_bytes(worker)

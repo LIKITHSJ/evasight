@@ -3,7 +3,6 @@
 import importlib.metadata
 import json
 import logging
-import os
 import secrets
 import threading
 import time
@@ -28,6 +27,7 @@ from .phase10b_release import qualified_shap
 from .phase10c_release import qualified_lime
 from .phase10e_models import load_release, shap_state
 from .phase10e_models import model_state as released_state
+from .platform_check import blocked
 
 logger = logging.getLogger("evasight.execution")
 Operation = Literal["predict", "shap", "lime"]
@@ -112,8 +112,8 @@ class Execution:
             needed.append("train")
         if any(not (self.root / INPUTS[key][0]).is_file() for key in needed):
             return "missing evidence", "Required local model, split or preprocessor is missing"
-        if self.root != ROOT or os.name != "nt":
-            return "disabled", "Windows worker guard and canonical repository are required"
+        if self.root != ROOT:
+            return "disabled", "The canonical repository is required"
         names = ("torch", "numpy", "pandas", "pyarrow", "scikit-learn")
         names += (operation,) if operation != "predict" else ()
         try:
@@ -121,6 +121,8 @@ class Execution:
                 return "incompatible", "Installed ML packages differ from the qualification environment"
         except importlib.metadata.PackageNotFoundError:
             return "missing evidence", "Required ML package is missing"
+        if reason := blocked(self.root, MODEL_ID, operation):
+            return "disabled", reason
         if operation == "shap":
             try:
                 qualified_shap(self.root)

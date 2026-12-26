@@ -4,7 +4,6 @@ import copy
 import hashlib
 import json
 import math
-import os
 import shutil
 import time
 
@@ -36,7 +35,6 @@ URL = "/api/local/jobs"
 HEADERS = {"X-Evasight-Local": "1"}
 RELEASE = load_release(ROOT)
 MODELS = {item["id"]: item for item in RELEASE["models"]}
-windows = pytest.mark.skipif(os.name != "nt", reason="Windows guard required")
 each_model = pytest.mark.parametrize("model_id", MODELS)
 
 
@@ -59,7 +57,6 @@ def test_release_holds_only_the_three_approved_models():
     assert "1 in 5" in MODELS["unsw-xgb-study"]["warning"]
 
 
-@windows
 @each_model
 def test_real_prediction_and_shap_with_lime_locked(model_id):
     item = MODELS[model_id]
@@ -97,7 +94,6 @@ def test_real_prediction_and_shap_with_lime_locked(model_id):
     assert result["peak_working_set_bytes"] < 2 * 1024**3
 
 
-@windows
 def test_worker_refuses_lime_for_a_study_model():
     position = MODELS["unsw-xgb-study"]["observations"][0]["position"]
     with pytest.raises(RuntimeError, match="Worker failed"):
@@ -167,13 +163,12 @@ def test_every_registered_original_uses_the_qualified_shap_calculation(model_id)
 def test_shap_locks_alone_when_its_evidence_is_altered_or_missing(monkeypatch):
     item = MODELS["unsw-xgb-study"]
     altered = {**RELEASE, "shap": {**RELEASE["shap"], "evidence_sha256": "0" * 64}}
-    if os.name == "nt":
-        assert shap_state(ROOT, RELEASE, item)[0] == "qualified"
-        assert shap_state(ROOT, altered, item)[0] == "disabled"
-        assert shap_state(ROOT, {key: RELEASE[key] for key in RELEASE if key != "shap"}, item)[0] == "disabled"
-        assert model_state(ROOT, altered, item)[0] == "qualified"
-        monkeypatch.setattr(phase10e_models, "SHAP_EVIDENCE", "docs/audit/absent.json")
-        assert shap_state(ROOT, RELEASE, item)[0] == "missing evidence"
+    assert shap_state(ROOT, RELEASE, item)[0] == "qualified"
+    assert shap_state(ROOT, altered, item)[0] == "disabled"
+    assert shap_state(ROOT, {key: RELEASE[key] for key in RELEASE if key != "shap"}, item)[0] == "disabled"
+    assert model_state(ROOT, altered, item)[0] == "qualified"
+    monkeypatch.setattr(phase10e_models, "SHAP_EVIDENCE", "docs/audit/absent.json")
+    assert shap_state(ROOT, RELEASE, item)[0] == "missing evidence"
 
 
 @pytest.mark.parametrize("change", ["passed", "gate"])
@@ -219,11 +214,10 @@ def test_unsafe_states_lock_the_model(monkeypatch, tmp_path):
     item = MODELS["unsw-xgb-study"]
     assert model_state(tmp_path, RELEASE, item)[0] == "missing evidence"
     changed = {**RELEASE, "packages": {**RELEASE["packages"], "xgboost": "0"}}
-    if os.name == "nt":
-        assert model_state(ROOT, changed, item)[0] == "incompatible"
-        assert model_state(ROOT, {**RELEASE, "evidence_sha256": "0"}, item)[0] == "disabled"
-        monkeypatch.setattr(phase10e_models, "EVIDENCE", "docs/audit/absent.json")
-        assert model_state(ROOT, RELEASE, item)[0] == "missing evidence"
+    assert model_state(ROOT, changed, item)[0] == "incompatible"
+    assert model_state(ROOT, {**RELEASE, "evidence_sha256": "0"}, item)[0] == "disabled"
+    monkeypatch.setattr(phase10e_models, "EVIDENCE", "docs/audit/absent.json")
+    assert model_state(ROOT, RELEASE, item)[0] == "missing evidence"
 
 
 def test_missing_release_record_keeps_the_service_running(tmp_path):

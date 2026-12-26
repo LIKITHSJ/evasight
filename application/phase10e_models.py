@@ -4,7 +4,6 @@ import hashlib
 import importlib.metadata
 import io
 import json
-import os
 from time import perf_counter
 
 from .phase8_model import PARITY_ATOL, ROOT, THRESHOLD
@@ -55,14 +54,18 @@ def shap_state(root, release, model):
         return "missing evidence", "Phase 10E SHAP evidence is missing"
     except (KeyError, OSError, ValueError):
         return "disabled", "Phase 10E SHAP evidence failed verification"
+    from .platform_check import blocked
+
+    if reason := blocked(root, model["id"], "shap"):
+        return "disabled", reason
     return "qualified", "Exact TreeSHAP on log-odds passed all frozen gates"
 
 
 def model_state(root, release, model):
     if any(not (root / path).is_file() for path, _ in model["files"].values()):
         return "missing evidence", "Required local model, calibrator or test split is missing"
-    if root != ROOT or os.name != "nt":
-        return "disabled", "Windows worker guard and canonical repository are required"
+    if root != ROOT:
+        return "disabled", "The canonical repository is required"
     try:
         verify_evidence(root, release)
         if any(importlib.metadata.version(name) != release["packages"][name] for name in PACKAGES):
@@ -71,6 +74,10 @@ def model_state(root, release, model):
         return "missing evidence", "Phase 10E evidence or a required ML package is missing"
     except (KeyError, OSError, ValueError):
         return "disabled", "Phase 10E evidence failed verification"
+    from .platform_check import blocked
+
+    if reason := blocked(root, model["id"], "predict"):
+        return "disabled", reason
     return "qualified", "Reproduced every archived attack score of the instability study"
 
 

@@ -6,6 +6,8 @@ import json
 import math
 import os
 import sys
+import threading
+import time
 from numbers import Real
 from time import perf_counter
 
@@ -351,19 +353,53 @@ def interactive(operation, position, bundle):
     return result
 
 
+def peak_bytes():
+    if os.name != "nt":
+        import resource
+
+        used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return used if sys.platform == "darwin" else used * 1024
+    from ctypes import wintypes
+
+    from scripts.run_phase6_guarded_diagnostics import ProcessMemory
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    counters = ProcessMemory()
+    counters.size = ctypes.sizeof(counters)
+    if not ctypes.WinDLL("psapi").GetProcessMemoryInfo(
+        wintypes.HANDLE(kernel.GetCurrentProcess()), ctypes.byref(counters), counters.size,
+    ):
+        raise OSError("Could not read worker memory")
+    return counters.peak_working_set
+
+
+def stop_with_parent(parent):
+    """Windows closes the worker with the application. Elsewhere the worker has to notice."""
+    while os.getppid() == parent:
+        time.sleep(1)
+    os._exit(1)
+
+
 def main():
+    if os.name != "nt":
+        threading.Thread(target=stop_with_parent, args=(os.getppid(),), daemon=True).start()
     for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[key] = "2"
     request = json.loads(sys.stdin.readline(4096))
     operation = request["operation"]
     if operation not in {
         "qualification", "phase9-replay", "phase9-screen", "phase10b-development",
-        "phase10b-qualification", "phase10b-profile", "predict", "shap", "lime",
+        "phase10b-qualification", "phase10b-profile", "predict", "shap", "lime", "platform-check",
     }:
         raise ValueError("Unexpected operation")
     released = request.get("model", MODEL_ID) != MODEL_ID
     bundle = None if released else Bundle()
-    if released:
+    if operation == "platform-check":
+        from .platform_check import check_mlp, check_study
+
+        result = check_study(request["model"], request["method"]) if released else check_mlp(request["method"], bundle)
+    elif released:
         from .phase10e_models import run
 
         result = run(request["model"], request["position"], operation)
@@ -388,19 +424,7 @@ def main():
         result = profile(bundle, request["candidate"])
     else:
         result = interactive(operation, request["position"], bundle)
-    from ctypes import wintypes
-
-    from scripts.run_phase6_guarded_diagnostics import ProcessMemory
-
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel.GetCurrentProcess.restype = wintypes.HANDLE
-    counters = ProcessMemory()
-    counters.size = ctypes.sizeof(counters)
-    if not ctypes.WinDLL("psapi").GetProcessMemoryInfo(
-        wintypes.HANDLE(kernel.GetCurrentProcess()), ctypes.byref(counters), counters.size,
-    ):
-        raise OSError("Could not read worker memory")
-    result["worker_peak_bytes"] = counters.peak_working_set
+    result["worker_peak_bytes"] = peak_bytes()
     print(json.dumps(result, allow_nan=False))
 
 
