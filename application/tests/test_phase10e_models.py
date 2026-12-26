@@ -113,6 +113,14 @@ def test_other_models_stay_locked(model_id):
         assert client.post(URL, json=body, headers=HEADERS).status_code == 422
 
 
+def test_each_model_file_is_listed_once():
+    with TestClient(create_app()) as client:
+        digests = [row["sha256"] for row in client.get("/api/catalog").json()["models"]]
+        listed = [row["id"] for row in client.get("/api/local/capabilities").json()["models"]]
+    assert len(digests) == len(set(digests)) == 6
+    assert len(listed) == len(set(listed)) == 9
+
+
 def test_originals_of_one_model_are_not_accepted_for_another():
     own = {row["position"] for row in MODELS["unsw-xgb-study"]["observations"]}
     other = next(row["position"] for row in MODELS["cic2018-xgb-study"]["observations"] if row["position"] not in own)

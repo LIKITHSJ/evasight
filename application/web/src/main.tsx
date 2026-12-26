@@ -507,9 +507,9 @@ function Prediction({ catalog }: { catalog: Catalog }) {
         Expected raw output {number(explanation.base_value, 6)} · completeness residual
         {" "}{number(explanation.residual, 6)} · {explanation.setting}
         {explanation.algorithm === "permutation" ? " antithetic permutation budget" : " integration draws"}</p>
-        : <p>Anchor-weighted empirical LIME ? raw positive-class probability ?
-          held-out weighted R? {number(explanation.heldout_r2)} ? anchor error
-          {" "}{number(explanation.anchor_error, 5)} ? anchor fitting weight {number((explanation.setting ?? 0) * 100, 0)}%</p>}</>}
+        : <p>Anchor-weighted empirical LIME · raw positive-class probability ·
+          held-out weighted R² {number(explanation.heldout_r2)} · anchor error
+          {" "}{number(explanation.anchor_error, 5)} · anchor fitting weight {number((explanation.setting ?? 0) * 100, 0)}%</p>}</>}
       <Bars signed items={items} />
       <Table items={items.map(([feature, weight]) => ({ feature, weight,
         value: explanation.values[explanation.features.indexOf(feature)] }))} columns={[

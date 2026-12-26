@@ -177,7 +177,6 @@ class Execution:
               for key, dataset, label, status, reason in [
                   ("cic2017-xgb", "cic2017", "XGBoost (unverified file)", "missing evidence", "No bound row-level parity record"),
                   ("cic2018-mlp", "cic2018", "MLP", "partially qualified", "Schema checked; prediction lineage unresolved"),
-                  ("cic2018-rerun", "cic2018", "MLP rerun", "partially qualified", "Separate checkpoint; no parity gate"),
                   ("cic2018-xgb", "cic2018", "XGBoost (unverified file)", "missing evidence", "No bound row-level parity record"),
                   ("unsw-mlp", "unsw", "Embedding MLP", "partially qualified", "Requires categorical parity"),
                   ("unsw-xgb", "unsw", "XGBoost (unverified file)", "missing evidence", "No bound row-level parity record"),

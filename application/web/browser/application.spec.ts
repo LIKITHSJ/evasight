@@ -64,7 +64,7 @@ test("guarded prediction, qualified SHAP, qualified empirical LIME and cancellat
   const limeJob = await (await limeAccepted).json();
   await expect(page.getByRole("heading", { name: "LIME explanation" })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText(/Anchor-weighted empirical LIME.*raw positive-class probability/)).toBeVisible();
-  await expect(page.getByText(/held-out weighted R?.*anchor error/)).toBeVisible();
+  await expect(page.getByText(/LIME · raw .* · held-out weighted R² .* · anchor error .* · anchor fitting weight 25%/)).toBeVisible();
   const limeResponse = await request.get("/api/local/jobs/" + limeJob.id + "/report");
   expect(limeResponse.ok()).toBeTruthy();
   const limeReport = await limeResponse.json();
