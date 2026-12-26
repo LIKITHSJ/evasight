@@ -143,6 +143,27 @@ test("values, filters, pagination and CSV export agree with the API", async ({ p
   expect((await downloadPromise).suggestedFilename()).toBe("evasight-datasets.csv");
 });
 
+test("overview separates current qualification from the historical trial", async ({ page, request }) => {
+  const { methods } = await (await request.get("/api/local/capabilities")).json();
+  await page.goto("/");
+  const panel = page.locator(".hero-data");
+  for (const [label, method] of [["SHAP · Phase 10B", "shap"], ["LIME · Phase 10C", "lime"]]) {
+    await expect(panel.locator(".hero-measure", { hasText: label })).toContainText(methods[method]);
+  }
+  await expect(panel.getByText("HISTORICAL · PHASE 6")).toBeVisible();
+  await expect(panel.locator(".hero-measure", { hasText: "LIME joint quality passes" })).toContainText("0 / 24");
+  await expect(page.getByText("Operational evasion detection remains unvalidated.")).toBeVisible();
+});
+
+test("overview shows a method that is not qualified", async ({ page, request }) => {
+  const capabilities = await (await request.get("/api/local/capabilities")).json();
+  capabilities.methods.lime = "disabled";
+  await page.route("**/api/local/capabilities", (route) => route.fulfill({ json: capabilities }));
+  await page.goto("/");
+  const lime = page.locator(".hero-measure", { hasText: "LIME · Phase 10C" });
+  await expect(lime.locator(".badge.warning")).toHaveText("disabled");
+});
+
 test("mobile navigation and missing evidence state", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/results/diagnostics", (route) => route.fulfill({

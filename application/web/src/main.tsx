@@ -32,6 +32,8 @@ const phases = [
   ["Phase 4R", "Corrected paired SHAP", "Retrospective pilot"],
   ["Phase 5", "Exploratory stability analysis", "Revision 2"],
   ["Phase 6", "Original-flow explainability", "Development evidence"],
+  ["Phase 10B", "Permutation SHAP", "Qualified for the CIC-IDS2017 MLP"],
+  ["Phase 10C", "Anchor-weighted empirical LIME", "Qualified for the CIC-IDS2017 MLP"],
 ];
 
 function Card({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
@@ -91,6 +93,8 @@ function Select({ label, value, onChange, children }: {
 function Overview({ catalog }: { catalog: Catalog }) {
   const diagnostic = useEvidence<Document<Diagnostics>>("/api/results/diagnostics");
   const ledger = useEvidence<Document<Ledger>>("/api/results/ledger");
+  const capabilities = useEvidence<Capabilities>("/api/local/capabilities");
+  const methods = capabilities.value?.methods;
   const results = diagnostic.value?.data.methods;
   const residual = results && median(distinct(results.shap.records).map((record) => Math.abs(record.residual ?? NaN)));
   const quality = results && distinct(results.lime.records).filter((record) => passes(record, "lime")).length;
@@ -103,13 +107,19 @@ function Overview({ catalog }: { catalog: Catalog }) {
           <a className="button secondary" href="/reports">Research reports</a></div>
       </div>
       <div className="hero-data">
-        <div className="hero-data-head"><Activity size={18} /><strong>Explanation quality</strong><span>PHASE 6</span></div>
+        <div className="hero-data-head"><Activity size={18} /><strong>Explanation methods now</strong><span>CURRENT</span></div>
+        {methods ? <>
+          <div className="hero-measure"><span>SHAP · Phase 10B</span><Badge warning={methods.shap !== "qualified"}>{methods.shap}</Badge></div>
+          <div className="hero-measure"><span>LIME · Phase 10C</span><Badge warning={methods.lime !== "qualified"}>{methods.lime}</Badge></div>
+        </> : <State error={capabilities.error} />}
+        <small>CIC-IDS2017 MLP · registered original flows only</small>
+        <div className="hero-data-head historical"><FlaskConical size={18} /><strong>Earlier explanation trial</strong><span>HISTORICAL · PHASE 6</span></div>
         {results ? <>
           <div className="hero-measure"><span>SHAP median absolute residual</span><b>{number(residual, 4)}</b></div>
           <div className="hero-measure"><span>LIME joint quality passes</span><b>{quality} / {distinct(results.lime.records).length}</b></div>
           <div className="hero-measure"><span>Development originals</span><b>{results.shap.registry.development_ids.length}</b></div>
         </> : <State error={diagnostic.error} />}
-        <small>Frozen CIC-IDS2017 MLP · original validation flows</small>
+        <small>Earlier SHAP and LIME settings on original validation flows. Kept as recorded.</small>
       </div>
     </section>
     <Stats items={[

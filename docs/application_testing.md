@@ -4,7 +4,15 @@ Run these checks from the repository root after installing the application
 dependencies. Browser tests use the running localhost application and
 Microsoft Edge.
 
+`start_evasight.ps1` sets `PYTHONPATH` to `src` itself, because prediction
+workers import the `evasight` package. Set it by hand, as below, when running
+tests or starting Uvicorn directly. The launcher uses `EVASIGHT_PYTHON` if
+set, then `.venv` in this workspace, then `.venv` in a neighbouring
+`evasight-ml-research` folder. Run it with `-CheckOnly` to test the setup
+without starting the application.
+
 ```powershell
+$env:PYTHONPATH = "$PWD\src"
 .\.venv\Scripts\ruff.exe check --no-cache application
 .\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider application/tests tests
 npm.cmd --prefix application/web run build
@@ -74,3 +82,21 @@ inputs, seven viewer artifacts, and both release evidence bindings.
 Historical attack-workflow and full project regression suites were
 outside this application closure run. The independent review counts
 are recorded separately in the [acceptance register](phase10_acceptance.md).
+
+## Phase 10G regression, 2026-12-26
+
+Baseline at `3e39896`, then a full rerun with the fixes. Independent review is pending.
+
+| Check | Before fixes | After fixes |
+| --- | --- | --- |
+| Python tests | 267 passed | 272 passed, including five launcher tests |
+| Frontend unit tests, ESLint, TypeScript and build | Passed | Passed |
+| Ruff on `application` | Passed | Passed |
+| Edge tests, application started without `PYTHONPATH` set by hand | 3 passed, 1 failed | 6 passed, including two Overview tests |
+
+The failure was a real defect. Prediction, SHAP and LIME workers could not import
+`evasight`, because neither the launcher nor the environment provided `src`.
+
+Ruff reports five style findings outside `application` (four import orders, one
+list comprehension). They were left unchanged. Model artifacts, the qualified SHAP and
+LIME methods and all acceptance thresholds were not modified.

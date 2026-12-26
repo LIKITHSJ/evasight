@@ -50,6 +50,7 @@ h2 { font-size: 16px; letter-spacing: -.015em; }
 .hero-data-head { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px; }
 .hero-data-head svg { color: var(--teal); }
 .hero-data-head span { color: #a3b9ca; font: 10px monospace; margin-left: auto; }
+.hero-data-head.historical { margin-top: 20px; }
 .hero-data > small { display: block; padding-top: 12px; font-size: 11px; }
 .hero-measure { border-top: 1px solid #2b4554; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; font-size: 13px; color: var(--muted); }
 .hero-measure b { color: #e6faf8; font: 600 17px "Cascadia Mono", monospace; white-space: nowrap; }
