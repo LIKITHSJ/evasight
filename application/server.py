@@ -26,6 +26,7 @@ PAGES = frozenset({
     "datasets", "performance", "shap", "lime", "stability", "diagnostics", "reports", "methodology", "predict",
 })
 DOCS = {
+    "paper": "paper/evasight_paper.md",
     "manuscript": "paper/manuscript.md",
     "protocol": "docs/phase6_original_flow_protocol_v1.md",
     "quality": "docs/phase6_explanation_quality_results.md",
