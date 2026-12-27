@@ -35,7 +35,12 @@ export type Performance = {
 };
 export type Ledger = { counts: Record<string, number>; limitations: string[] };
 
-export function useEvidence<T>(url: string) {
+export function reachable(error: unknown) {
+  return error instanceof TypeError ? "Failed to fetch. Check that Evasight is still running in the terminal." : (error as Error).message;
+}
+
+// With keep, the last value stays on screen while the next one loads.
+export function useEvidence<T>(url: string, keep = false) {
   const [request, setRequest] = useState<{ url: string; value?: T; error?: string }>({ url });
   useEffect(() => {
     const controller = new AbortController();
@@ -46,11 +51,11 @@ export function useEvidence<T>(url: string) {
       const value: T = await response.json();
       setRequest({ url, value });
     }).catch((error: Error) => {
-      if (!controller.signal.aborted) setRequest({ url, error: error.message });
+      if (!controller.signal.aborted) setRequest({ url, error: reachable(error) });
     });
     return () => controller.abort();
   }, [url]);
-  return request.url === url ? request : { url };
+  return request.url === url ? request : { url, value: keep ? request.value : undefined, error: undefined };
 }
 
 export function number(value: Scalar | undefined, digits = 3) {

@@ -121,6 +121,22 @@ test("guarded prediction, qualified SHAP, qualified empirical LIME and cancellat
   await expect(page.getByText("Job cancelled.")).toBeVisible({ timeout: 30000 });
 });
 
+test("the record list explains an empty search and keeps earlier results apart", async ({ page }) => {
+  await page.goto("/predict");
+  await expect(page.getByText("Choose a record from the list first.")).toBeVisible();
+  await page.getByRole("searchbox").fill("web");
+  await expect(page.getByText(/No record matches/)).toBeVisible();
+  await page.getByRole("button", { name: /^All/ }).click();
+  const list = page.getByLabel("Original record");
+  const positions = await list.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  expect(positions.length).toBeGreaterThan(8);
+  await list.selectOption(positions[0]);
+  await page.getByRole("button", { name: "Generate prediction" }).click();
+  await expect(page.getByRole("heading", { name: `Prediction for test position ${positions[0]}` })).toBeVisible({ timeout: 30000 });
+  await list.selectOption(positions[9]);
+  await expect(page.getByText(/belongs to an earlier choice/)).toBeVisible();
+});
+
 test("values, filters, pagination and CSV export agree with the API", async ({ page, request }) => {
   await page.goto("/datasets");
   await page.getByLabel("Dataset", { exact: true }).selectOption("unsw");

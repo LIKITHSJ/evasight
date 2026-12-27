@@ -335,3 +335,16 @@ remains unverified. No cohort was frozen and no model was fitted.
   style check also passed. The browser tests were not run.
 - **Open:** running all test files in one process ends in a segmentation fault on the Mac. The cause is not confirmed.
 - **Limit:** no model, data or result file was changed.
+
+## 2026-12-27 — New design and page fixes in the application
+
+- **Reason:** the pages were hard to read, and the prediction page hid its paging and gave no reason for an empty search.
+- **Design:** new layout for all pages. Overview shows the three steps of the instability analysis (Tables 2, 3 and 4 of the
+  paper) and an example flow at the five attack budgets. The stability page plots the 24 pilot flows by three measurements.
+- **Prediction page:** all records are in one list with their types, a result is marked when it belongs to an earlier
+  choice, SHAP and LIME can be compared for one record, and reports can be saved after the service has discarded the job.
+- **Other fixes:** a short connection loss no longer ends a job, saved predictions can be opened at a position, the group
+  filter also applies to the plot, and the About page links to the final paper.
+- **Tests on the Mac:** 377 passed and 7 skipped, with each test file run on its own. Style check and paper tests passed.
+  One browser test was added. The browser tests still have to be run with the real models.
+- **Limit:** no model, data or result file was changed.
