@@ -1,7 +1,8 @@
 # Phase 10I: installation and local operation
 
-**Status, 26 December 2026:** accepted by Sharath with the limits below, including that no Mac has been
-tried yet. Independent review by Likhith is still open.
+**Status, 26 December 2026:** accepted by Sharath with the limits below.
+**Update, 27 December 2026:** the Mac item is closed. Likhith installed a complete copy on an Apple M2 with Python 3.13.7.
+Independent review of this phase by Likhith is still open.
 
 Each person runs Evasight on their own computer (see [Phase 10H](PHASE10H.md)). Public hosting, HTTPS, DNS and online
 monitoring were not built. They are **deferred, not met**. The guide is [INSTALL.md](INSTALL.md).
@@ -36,9 +37,9 @@ The two skipped tests need raw research files that the application does not use.
 
 ## Limits
 
-- Tested on the same computer, using its existing Python and Node.js. A second computer has not
-  been tried.
-- **No Mac has been tried yet.** See below.
+- The Windows installation was tested on the same computer, using its existing Python and Node.js.
+- One Mac has been tried, see below. Running all Python tests in one process crashes there with a segmentation
+  fault. Each test file passes on its own. The cause is not known.
 - Intel Macs are not supported, because PyTorch 2.15 has no version for them.
 - The data files are not in Git. A complete copy includes them, subject to the dataset licences.
 
@@ -63,4 +64,9 @@ with two package labels adjusted, because Ubuntu is not a supported system.
 - 377 Python tests passed and 7 were skipped, in three runs.
 - One bug was found and fixed: a worker could inherit the memory reading of its parent and be stopped wrongly.
 
-**Still open:** a colleague installs a complete copy on a Mac and sends back the nine self-check lines.
+## First run on a real Mac, 27 December 2026
+
+Likhith installed a complete copy on an Apple M2. All 21 files were verified and all nine self-checks passed, with a
+largest difference of 1.03e-5. 377 Python tests passed and 7 were skipped, with each file run on its own. The browser
+tests were not run on the Mac. They passed on Windows, 15 of 15 in Edge. Details are in the
+[experiment log](../paper/experiment_log.md).

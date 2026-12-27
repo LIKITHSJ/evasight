@@ -86,18 +86,18 @@ Likhith (threat model, data, attacks) and Sharath (models, explanations, evaluat
 
 ## Status
 
-As of 26 December 2026. Independent review by Likhith is still open for Phases 10E to 10J.
+As of 27 December 2026. Independent review by Likhith is still open for Phases 10E to 10J.
 
 | Phase | What it covers | State |
 |---|---|---|
 | 1 to 9 | Data, models, attacks, pilot study, first application | Done, using past data only |
 | 10A to 10C | SHAP and LIME checks for the CIC-IDS2017 MLP | Done |
-| 10D | Validation on independent operational data | **Open.** [No suitable data was found](docs/phase10d_operational_validation_report.md) |
+| 10D | Validation on independent operational data | **Search finished, goal not met.** [No public data met the requirements](docs/PHASE10D_FINAL_DISPOSITION.md#closing-decision-27-december-2026) |
 | [10E](docs/PHASE10E.md) | Three XGBoost models added to the application | Accepted by Sharath |
 | [10F](docs/PHASE10F.md) | Rerun of the instability study on a second computer | Accepted by Sharath, with limits |
 | [10G](docs/application_testing.md) | Regression and browser tests | Accepted by Sharath |
 | [10H](docs/PHASE10H.md) | Security for local use | Accepted by Sharath, with limits |
-| [10I](docs/PHASE10I.md) | Installation on Windows and Mac | Accepted by Sharath. Not yet tried on a real Mac |
+| [10I](docs/PHASE10I.md) | Installation on Windows and Mac | Accepted by Sharath. Runs on Windows and on a real Mac (M2) |
 | [10J](docs/PHASE10J.md) | Final paper and release | Prepared, waiting for both authors |
 
 The full log is in [docs/STATUS.md](docs/STATUS.md).

@@ -335,3 +335,14 @@ remains unverified. No cohort was frozen and no model was fitted.
   style check also passed. The browser tests were not run.
 - **Open:** running all test files in one process ends in a segmentation fault on the Mac. The cause is not confirmed.
 - **Limit:** no model, data or result file was changed.
+
+## 2026-12-27 — MLP training corrected in the paper, Phase 10D closed
+
+- **MLP training:** the paper said that validation data was used to stop training. The saved UNSW-NB15 checkpoints give
+  best epochs 50, 49 and 50 (seeds 0, 1 and 2) with a limit of 50 and a patience of 5, so early stopping never
+  triggered. Validation data selected the best epoch and set the calibration. The text is corrected and a limitation added.
+- **Phase 10D:** closed as search finished, goal not met. ASNM and DReLAB contain deliberate evasion but do not meet the
+  requirements. Both are now cited. They were assessed from their papers, and no data was downloaded.
+- **Windows check of the application change:** 15 of 15 Edge tests and 383 Python tests passed, 4 skipped. The Python
+  tests ran in three groups, so the Mac crash with all files in one process was not tested on Windows.
+- **Limit:** no model, data or result file was changed.

@@ -35,6 +35,8 @@ The answer is largely negative. We report it with the checks that produced it, b
 
 **Dataset quality.** Liu et al. [4] document errors in CIC-IDS2017 and CSE-CIC-IDS2018 and provide improved versions, which we use. Sarhan et al. [11] report that a single time-to-live feature nearly matches the full feature set on UNSW-NB15. Such shortcuts limit what any result on these datasets says about real networks.
 
+**Public data with deliberate evasion.** Two public datasets contain attacks that were modified on purpose. ASNM [13] has real exploits run in a virtual laboratory network, with tunnelling or altered packet behaviour (87 and 478 obfuscated attack connections in two sets). They target a small number of vulnerable services, are described by the authors' own connection features, and are labelled by the obfuscation applied, not by whether each connection evaded a detector. DReLAB [14] has botnet flows that were confirmed to evade the authors' detectors, and includes the original flows. The changes were made to flow features, as in our own attack, and not to packets. Neither gives us confirmed evasion in real traffic from several independent devices or sessions, so we did not use them for validation.
+
 ## 3. Threat model
 
 The attacker sends malicious traffic at test time and wants it to be labelled benign. The attacker can query the detector's score but does not read its parameters or gradients. The training data is not poisoned.
@@ -67,7 +69,7 @@ Having access to scores is a strong assumption in favour of the attacker. We do 
 
 We use the improved releases of CIC-IDS2017 and CSE-CIC-IDS2018 [4] and the official UNSW-NB15 training and test sets [5]. The two CIC datasets are divided into training, validation and test blocks by time within each class. UNSW-NB15 keeps its official test set, and validation rows come from its training set. Feature vectors with conflicting labels are removed, and no identical vector appears in two partitions.
 
-The main detector is XGBoost [6], with scores calibrated by isotonic regression on the validation partition. UNSW-NB15 is the main test bed because it is the only dataset with enough evasions, and we train three XGBoost models with different seeds on it. We also train a neural network (multilayer perceptron, MLP) on UNSW-NB15 with three seeds. The MLP uses the validation partition both to stop training and to calibrate.
+The main detector is XGBoost [6], with scores calibrated by isotonic regression on the validation partition. UNSW-NB15 is the main test bed because it is the only dataset with enough evasions, and we train three XGBoost models with different seeds on it. We also train a neural network (multilayer perceptron, MLP) on UNSW-NB15 with three seeds. For the MLP, the validation partition was used to select the best epoch and to calibrate. Early stopping never triggered: all three models ran for the full limit of 50 epochs, and the best epochs were 50, 49 and 50.
 
 Very high scores on the CIC datasets should be read with care. For example, the initial TCP window size carries about 40% of the XGBoost gain on CSE-CIC-IDS2018, which suggests that the model partly recognises the attacker's machine. At a threshold of 0.5 the UNSW-NB15 detectors flag 21% to 31% of benign flows, which no operator would accept. This is why we repeat the analysis at a stricter threshold.
 
@@ -220,9 +222,10 @@ These checks show that the calculations are right. They do not show that the det
 - **Testbed data.** The datasets contain known shortcuts, and all seeds share one test set. The results are not an estimate of performance on real networks.
 - **Simulated attack.** Changes were applied to flow features. No modified packets were sent, and no attacker adapted to an instability-based defence.
 - **Limited power for XGBoost.** Small gains of up to about 0.05 cannot be excluded.
+- **MLP training.** All three MLPs reached the 50-epoch limit, and their best epoch was the last or the one before it, so they may not be fully trained. Longer training could change their scores and the results that depend on them.
 - **Limited scope.** One noise level, one attack family and SHAP only. The CIC results rest on one XGBoost model per dataset.
 - **Sensitive threshold.** Tied calibrated scores make the 1% threshold depend on rounding (Section 6.5).
-- **No operational validation.** We looked for independent data with confirmed evasion and several separate devices or sessions, and found none that met our requirements. This question remains open.
+- **No operational validation.** We looked for independent data with confirmed evasion and several separate devices or sessions, and found none that met our requirements. The closest public datasets were ASNM [13] and DReLAB [14]. The search is finished, but the question remains open.
 
 ## 11. Conclusion
 
@@ -257,3 +260,7 @@ The datasets are available from their publishers. The repository contains the co
 [11] M. Sarhan, S. Layeghy and M. Portmann, "Feature Analysis for Machine Learning-based IoT Intrusion Detection," arXiv:2108.12732, 2021.
 
 [12] S. M. Lundberg et al., "From local explanations to global understanding with explainable AI for trees," *Nature Machine Intelligence*, 2, pp. 56–67, 2020. doi:10.1038/s42256-019-0138-9
+
+[13] I. Homoliak, K. Malinka and P. Hanacek, "ASNM Datasets: A Collection of Network Attacks for Testing of Adversarial Classifiers and Intrusion Detectors," *IEEE Access*, vol. 8, pp. 112427–112453, 2020. doi:10.1109/ACCESS.2020.3001768
+
+[14] A. Venturi, G. Apruzzese, M. Andreolini, M. Colajanni and M. Marchetti, "DReLAB - Deep REinforcement Learning Adversarial Botnet: A benchmark dataset for adversarial attacks against botnet Intrusion Detection Systems," *Data in Brief*, vol. 34, article 106631, 2021. doi:10.1016/j.dib.2020.106631

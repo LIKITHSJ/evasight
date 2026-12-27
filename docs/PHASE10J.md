@@ -26,6 +26,8 @@ Started with Sharath's approval on the same day.
 - The Phase 10F rerun and its rounding problem are reported.
 - One result was added from the existing files. At the 1% threshold, the *size* of the SHAP values adds
   to the score for the XGBoost models. It is reported as an unplanned observation, not as a finding.
+- On 27 December 2026 the MLP training description was corrected. Early stopping never triggered for the three
+  UNSW-NB15 MLPs: they ran all 50 epochs. This is now listed as a limitation.
 - Phase and pull-request history was left out. The application appears only where its checks support the paper.
 - Older numbers with unresolved sources were not used: the 42-feature UNSW-NB15 results, the
   duplicate counts and the CIC-IDS2018 sampling fraction.
@@ -37,7 +39,7 @@ Started with Sharath's approval on the same day.
 | Claims checked against the correct data | Met for all four tables and the 21 statements the script checks. Other statements were checked by reading |
 | Tables and figures rebuilt from evidence | Met. Figure 2 needs the pilot observations, which are not in Git |
 | Installation, restart, restore and rollback | Met for local use in [Phase 10I](PHASE10I.md). There is no public site |
-| Citations final | All 12 checked online on 26 December 2026. Two points remain, see below |
+| Citations final | All 14 checked online on 26 and 27 December 2026. Two points remain, see below |
 | Author names, order and approval | **Open**, needs both authors in writing ([authorship.md](authorship.md)) |
 | Independent scientific and operational review | **Open**, Likhith |
 | Permission to publish | **Open**. Nothing was pushed, merged or published |
@@ -73,4 +75,7 @@ works exist. Crossref lists no correction or retraction for the eight it covers.
 | [10] | Correct. The abstract supports what we say |
 | [11] | Year corrected to 2021. The text supports the claim about the time-to-live features |
 
-Phase 10D stays scientifically open. This phase makes no claim about detecting evasion in operation.
+**Added 27 December 2026:** [13] ASNM and [14] DReLAB, two public datasets with deliberate evasion. Authors, titles,
+volumes, pages and DOIs match Crossref. The paper says why neither fits.
+
+Phase 10D is closed as search finished, goal not met. This phase makes no claim about detecting evasion in operation.
