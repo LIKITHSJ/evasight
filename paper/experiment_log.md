@@ -348,3 +348,15 @@ remains unverified. No cohort was frozen and no model was fitted.
 - **Tests on the Mac:** 377 passed and 7 skipped, with each test file run on its own. Style check and paper tests passed.
   One browser test was added. The browser tests still have to be run with the real models.
 - **Limit:** no model, data or result file was changed.
+
+## 2026-12-27 — MLP training corrected in the paper, Phase 10D closed
+
+- **MLP training:** the paper said that validation data was used to stop training. The saved UNSW-NB15 checkpoints give
+  best epochs 50, 49 and 50 (seeds 0, 1 and 2) with a limit of 50 and a patience of 5, so early stopping never
+  triggered. Validation data selected the best epoch and set the calibration. The text is corrected and a limitation added.
+- **Phase 10D:** closed as search finished, goal not met. ASNM and DReLAB contain deliberate evasion but do not meet the
+  requirements. Both are now cited. They were assessed from their papers, and no data was downloaded.
+- **Windows check of the application change:** 15 of 15 Edge tests and 383 Python tests passed, 4 skipped. The Python
+  tests ran in three groups, so the Mac crash with all files in one process was not tested on Windows.
+- **Windows check of the new design:** 16 of 16 Edge tests and 383 Python tests passed, 4 skipped, run in the same way.
+- **Limit:** no model, data or result file was changed.

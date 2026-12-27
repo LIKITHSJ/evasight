@@ -40,6 +40,8 @@ REFERENCES = {
     10: "C. Amisi Fataki and P. Kasengedia Motumbe, “How reliable are SHAP and LIME explanations for network intrusion detection? Stability, faithfulness and manipulability,” 2026, *arXiv:2612.24426*.",
     11: "M. Sarhan, S. Layeghy, and M. Portmann, “Feature analysis for machine learning-based IoT intrusion detection,” 2021, *arXiv:2108.12732*.",
     12: "S. M. Lundberg *et al.*, “From local explanations to global understanding with explainable AI for trees,” *Nature Mach. Intell.*, vol. 2, pp. 56–67, 2020, doi: 10.1038/s42256-019-0138-9.",
+    13: "I. Homoliak, K. Malinka, and P. Hanacek, “ASNM datasets: A collection of network attacks for testing of adversarial classifiers and intrusion detectors,” *IEEE Access*, vol. 8, pp. 112427–112453, 2020, doi: 10.1109/ACCESS.2020.3001768.",
+    14: "A. Venturi, G. Apruzzese, M. Andreolini, M. Colajanni, and M. Marchetti, “DReLAB - Deep REinforcement Learning Adversarial Botnet: A benchmark dataset for adversarial attacks against botnet intrusion detection systems,” *Data Brief*, vol. 34, 2021, Art. no. 106631, doi: 10.1016/j.dib.2020.106631.",
 }
 IDENTIFIER = r"10\.\d{4,}/[\w.()-]*\w|arXiv:\d+\.\d+|https://\S*\w"
 

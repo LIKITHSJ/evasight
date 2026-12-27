@@ -325,10 +325,12 @@ not independently reviewed.
 | [10F recovery](PHASE10F.md) | All original files recovered. The instability study was rerun with the same conclusion | Accepted by Sharath with two limits |
 | 10G tests | Prediction startup, restart and missing-document errors fixed, regression tests added | Accepted by Sharath |
 | [10H security](PHASE10H.md) | Local use only. Other computers are refused. No logins, so no shared or public service | Accepted by Sharath |
-| [10I installation](PHASE10I.md) | `run_evasight.py` installs, starts, checks and shares on Windows and Apple Silicon Macs. **No real Mac tried yet** | Accepted by Sharath |
+| [10I installation](PHASE10I.md) | `run_evasight.py` installs, starts, checks and shares on Windows and Apple Silicon Macs. Tried by Likhith on an M2 Mac on 27 December 2026: 21 files verified, 9 of 9 self-checks passed | Accepted by Sharath |
 | [10J paper](PHASE10J.md) | Complete paper draft in `paper/evasight_paper.md`, checked against the evidence by `scripts/build_paper.py` | Waiting for both authors |
 
-Phase 10D stays scientifically open. Nothing here shows that evasion is detected in operation.
+Phase 10D is closed as **search finished, goal not met** (27 December 2026). No public data met the requirements.
+Nothing here shows that evasion is detected in operation. See the [closing decision](PHASE10D_FINAL_DISPOSITION.md#closing-decision-27-december-2026).
+Earlier entries in this file that call Phase 10D open are kept as they were written.
 
-**Next, Likhith:** review the paper, above all sections 5 and 6, and Phases 10E, 10H and 10I. Try the installation on a Mac.
+**Next, Likhith:** review the paper, above all sections 5 and 6, and Phases 10E, 10H and 10I.
 **Next, both:** agree author names and order, check the citations and dataset licences, and choose a code licence.

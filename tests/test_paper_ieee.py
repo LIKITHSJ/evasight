@@ -21,6 +21,6 @@ def test_ieee_layout_keeps_the_numbers_and_references():
     numbers = set(re.findall(r"\d[\d.,]*\d|\d", main))
     assert len(numbers) > 150
     assert not {n for n in numbers if n not in shown}
-    assert xml.count('w:val="Reference"') == 12
+    assert xml.count('w:val="Reference"') == 14
     assert xml.count("<w:tbl>") == 5 and xml.count("<w:drawing>") == 2
     assert "**" not in shown

@@ -1,5 +1,23 @@
 # Phase 10D final disposition and proposed scope-limited closure
 
+## Closing decision, 27 December 2026
+
+**Search finished, goal not met.** Likhith proposed this closure and Sharath agreed. The goal was validation on
+independent operational data with confirmed evasion. No public data that we found meets the requirements, which were
+not lowered. The scientific question stays open and could be taken up again if suitable data appears.
+
+Two public datasets do contain deliberate evasion. They were not in the earlier search and were assessed from their
+papers only. No files were downloaded.
+
+| Dataset | What it has | Why it does not fit |
+| --- | --- | --- |
+| ASNM: Homoliak, Malinka and Hanacek, *IEEE Access* 8, 2020, [doi:10.1109/ACCESS.2020.3001768](https://doi.org/10.1109/ACCESS.2020.3001768) | Real exploits run in a virtual laboratory network. 87 (ASNM-TUN) and 478 (ASNM-NPBO) obfuscated attack connections | Few vulnerable services and machines. No documented device or session groups. Its own feature set, which our models cannot read. Labels give the obfuscation applied, not whether each connection evaded a detector |
+| DReLAB: Venturi et al., *Data in Brief* 34, 2021, [doi:10.1016/j.dib.2020.106631](https://doi.org/10.1016/j.dib.2020.106631) | Botnet flows confirmed to evade the authors' own detectors, with the original flows | Duration, bytes and packet counts were changed in flow records, not in packets, as in our own simulated attack. Built from three existing public datasets, so it is not new operational traffic |
+
+The text below is the earlier record, kept unchanged.
+
+## Earlier disposition
+
 Phase 10D scientific acceptance remains open. The proposal is to close
 the Phase 10D investigation and documentation milestone with the
 audited feasibility results and temporary collaboration checkpoint,
