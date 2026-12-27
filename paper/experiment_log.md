@@ -322,3 +322,16 @@ remains unverified. No cohort was frozen and no model was fitted.
 - **Outcome:** false-positive rate and recall equal the archived values. XGBoost AUC is 0.9988, 1.0000 and 0.9642 to
   0.9652 for CIC-IDS2017, CSE-CIC-IDS2018 and UNSW-NB15.
 - **Record:** `docs/audit/phase10j_detectors.json`.
+
+## 2026-12-27 — Main result in the application, first run on a Mac
+
+- **Reason:** the application had the instability study models but not the result. The stability page showed only
+  the 24-flow pilot, which could be read as support for instability as a sign of evasion.
+- **Changes:** Overview shows the gain for the six UNSW-NB15 models (Table 4 of the paper) and lists Phases 10E and 10F.
+  The stability page is marked as pilot only. A note explains that the quality label does not compare SHAP with LIME.
+- **Mac run:** complete copy on an Apple M2 with Python 3.13.7. All 21 files verified and all nine self-checks passed,
+  with a largest difference of 1.03e-5. Test position 12104 gives the same probabilities as on Windows.
+- **Tests on the Mac:** 377 passed and 7 skipped, with each test file run on its own. The two paper tests and the
+  style check also passed. The browser tests were not run.
+- **Open:** running all test files in one process ends in a segmentation fault on the Mac. The cause is not confirmed.
+- **Limit:** no model, data or result file was changed.

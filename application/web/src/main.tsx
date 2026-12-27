@@ -34,6 +34,16 @@ const phases = [
   ["Phase 6", "Original-flow explainability", "Development evidence"],
   ["Phase 10B", "Permutation SHAP", "Qualified for the CIC-IDS2017 MLP"],
   ["Phase 10C", "Anchor-weighted empirical LIME", "Qualified for the CIC-IDS2017 MLP"],
+  ["Phase 10E", "TreeSHAP for the study models", "Qualified for one XGBoost model per dataset"],
+  ["Phase 10F", "Instability study repeated on Windows", "Same conclusions"],
+];
+const study = [
+  { model: "XGBoost, seed 0", evaded: 3256, gain: "+0.013 (-0.024 to +0.053)" },
+  { model: "XGBoost, seed 1", evaded: 2940, gain: "-0.001 (-0.040 to +0.031)" },
+  { model: "XGBoost, seed 2", evaded: 3514, gain: "+0.014 (-0.034 to +0.057)" },
+  { model: "MLP, seed 0", evaded: 1073, gain: "0.000 (-0.001 to 0.000)" },
+  { model: "MLP, seed 1", evaded: 1237, gain: "0.000 (-0.001 to +0.002)" },
+  { model: "MLP, seed 2", evaded: 890, gain: "0.000 (-0.001 to +0.001)" },
 ];
 
 function Card({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
@@ -90,6 +100,17 @@ function Select({ label, value, onChange, children }: {
     <ChevronDown size={14} aria-hidden="true" /></span></div>;
 }
 
+function MainResult() {
+  return <Card title="Main result" aside={<Badge>UNSW-NB15</Badge>}>
+    <p><strong>Explanation instability gave no clear gain over the model score in any of the six models.</strong></p>
+    <Table items={study} columns={[
+      ["model", "Model"], ["evaded", "Evaded flows"], ["gain", "Gain in AUC (95% interval)"]]} />
+    <p className="muted">Evaded against benign flows, with the threshold set for a 1% false-positive rate on validation
+      data and near-identical flows kept together. For XGBoost, a gain of up to about 0.05 cannot be ruled out.
+      Source: results/instability and Table 4 of the paper.</p>
+  </Card>;
+}
+
 function Overview({ catalog }: { catalog: Catalog }) {
   const diagnostic = useEvidence<Document<Diagnostics>>("/api/results/diagnostics");
   const ledger = useEvidence<Document<Ledger>>("/api/results/ledger");
@@ -122,6 +143,7 @@ function Overview({ catalog }: { catalog: Catalog }) {
         <small>Earlier SHAP and LIME settings on original validation flows. Kept as recorded.</small>
       </div>
     </section>
+    <MainResult />
     <Stats items={[
       ["Dataset snapshots", catalog.datasets.length, "Processed research splits"],
       ["Checkpoint records", catalog.models.length, "MLP and XGBoost families"],
@@ -281,6 +303,8 @@ function Stability() {
   const delta = pairCount ? crossing.flatMap((a) => retained.map((b) => Math.sign(a - b)))
     .reduce((total, value) => total + value, 0) / pairCount : null;
   return <>
+    <Notice>Pilot only: 24 flows from CIC-IDS2017. The larger study found no clear gain from explanation instability.
+      See the main result on the <a className="text-link" href="/">Overview page</a>.</Notice>
     <Notice>Retrospective Phase 4R and Phase 5 evidence. Group differences are confounded by capture, category and original score margin.</Notice>
     <div className="filters"><Select label="Archived sensitivity condition" value={budget} onChange={(value) => { setBudget(value); setGroup("all"); }}>
       {["0.1", "0.25", "0.5", "1"].map((value) => <option key={value}>{value}</option>)}</Select>
@@ -510,6 +534,7 @@ function Prediction({ catalog }: { catalog: Catalog }) {
         : <p>Anchor-weighted empirical LIME · raw positive-class probability ·
           held-out weighted R² {number(explanation.heldout_r2)} · anchor error
           {" "}{number(explanation.anchor_error, 5)} · anchor fitting weight {number((explanation.setting ?? 0) * 100, 0)}%</p>}</>}
+      <p className="muted">The quality label checks this explanation on its own. It does not mean that SHAP and LIME agree.</p>
       <Bars signed items={items} />
       <Table items={items.map(([feature, weight]) => ({ feature, weight,
         value: explanation.values[explanation.features.indexOf(feature)] }))} columns={[
