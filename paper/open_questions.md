@@ -55,7 +55,10 @@
     model-response changes?
 14. How sensitive are explanations to training-background selection? The corrected 128,
     256 and 512-row audit is limited to 59 observations.
-15. Can LIME's local fidelity be improved for correlated network-flow features?
+15. Anchor-weighted empirical-neighborhood LIME passed Phase 10C for the
+    fixed CIC-IDS2017 model and reference. How well does it generalize to
+    capture-held-out flows, other reference distributions and other
+    checkpoints, given the lower effective fitting sample size?
 16. Do the completed CIC-IDS2017 findings generalize across CIC-IDS2018 and UNSW-NB15?
 17. Does the initial capture-related feature shortcut, especially
     `fwd_init_win_bytes`, affect explanation rankings and evasion behaviour?
@@ -101,3 +104,8 @@ questions remain open.
 
 The [application readiness assessment](../docs/phase6_application_readiness.md)
 supports a read-only evidence viewer with inference and live explanations gated.
+
+
+## Phase 10D operational validation
+
+Which authorized incident collection can provide model-independent evasion adjudication, suitable controls, and incident and capture linkage for an independently powered test? [Acquisition specification](../docs/phase10d_operational_validation_report.md).

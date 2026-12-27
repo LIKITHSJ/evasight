@@ -690,3 +690,123 @@ peaked at 1,326,161,920 bytes. No independent detector result or shared
 deployment qualification was obtained. The acceptance criteria, numerical
 records and dependency handoff are documented in the
 [Phase 9 acceptance register](../docs/phase9_acceptance.md).
+
+## Phase 10B SHAP remediation
+
+The original-flow full MLP's raw probability wrapper reproduced its saved
+scores. A controlled development comparison separated reference draws and
+path integration contributions to the expected-gradients residual. The
+finite-sampling effects were substantially larger than the float32 versus
+float64 predictive difference. DeepExplainer required an explicit sigmoid
+module to pass its built-in additivity check, and its fixed-reference output
+was deterministic.
+
+A frozen SHAP permutation configuration used 32 training originals sampled
+from the full eligible training partition. Six separate test originals
+passed all twelve distinct completeness evaluations, all six same-seed
+replay comparisons and all six rank comparisons. Median between-seed
+absolute-attribution Spearman was 0.933 and maximum absolute completeness
+residual was 1.28e-12. The qualified application explains raw probability.
+The isotonic calibrated score is displayed separately. The result is
+conditional on an empirical reference and is restricted to numerical
+qualification. It does not establish causal attributions, capture
+independence or operational detection performance. LIME remains experimental.
+
+See the [protocol and candidate results](../docs/phase10b_shap_qualification.md).
+
+### Phase 10C empirical LIME follow-up
+
+A locality-weighted LIME linear surrogate fitted on original training
+flows achieved median held-out weighted R² of 0.801 on six previously
+unexamined test originals. It passed 10 of 12 distinct attempts. Both
+failures concerned anchor accuracy on one original, despite held-out R²
+above 0.89 in both attempts. Median between-seed attribution Spearman was
+0.966, and all six replays were exact. This result leaves empirical LIME
+unqualified under the frozen thresholds. See the
+[Phase 10C results](../docs/phase10c_lime_results.md).
+
+### Phase 10C anchor-weighted empirical LIME
+
+The follow-up increased the anchor's fitted weight to 25% of the total
+while leaving the intercept free and holding the independent evaluation
+kernel fixed. The selected variant passed 12/12 development checks,
+12/12 checks on untouched validation originals, and 12/12 checks on a
+fresh test cohort. Median test held-out weighted R² was 0.857, median
+anchor error was 0.00726, and median rank correlation was 0.949.
+The anchor error is in-sample, while held-out fidelity describes
+predictive agreement within the empirical neighborhood.
+[Follow-up results](../docs/phase10c_followup_v1_results.md).
+
+
+Final independent review approved the anchor-weighted empirical variant
+for the fixed model and guarded localhost workflow. Increasing anchor
+weight reduced median effective fitting sample size from 2,146 to 15.93
+in the development comparison. Held-out effective sample size was
+unchanged because evaluation retained the same weights. Capture-held-out
+generalization and operational detector effectiveness remain open.
+[Independent review record](../docs/phase10_acceptance.md).
+
+
+## Phase 10D operational validation
+
+In a separate descriptive diagnostic of 274,132 historical CIC-IDS2017 predictions, raw score margin recovered 515 of 878 benchmark disagreements at a 1% review budget, versus 232 for calibrated margin and 12 for fixed random ranking. The prior exposure and capture dependence limit inference. Independently adjudicated evasion labels were unavailable. [Protocol and results](../docs/phase10d_operational_validation_report.md).
+
+
+## Phase 10D adaptive follow-up
+
+The adaptive follow-up specifies a capture-held-out prediction-review study with independent intrusion labels and fixed review budgets. It adds a separate intake for independently confirmed evasion. Neither task has an eligible independent cohort. [Follow-up evidence](../docs/phase10d_followup_results.md).
+
+
+## Phase 10D dataset-native alternative
+
+A dataset-native feasibility audit found 28 published IoT-23 v2 capture files. The 20 malware-scenario files used one device family and the eight benign-scenario files represented three disjoint device families, one split into six files. These scenario metadata do not determine flow-level error rates. No model was fitted or evaluated. [Dataset-native evidence](../docs/phase10d_native_model_results.md).
+
+
+## Phase 10D executed dataset eligibility
+
+An executed IoT-23 v1 flow audit counted 1,211,383 records across ten complete published tables. Eight infected-device scenarios contained both labels, four met the prespecified support minimum, and seven independent groups were required. The native benchmark stopped before fitting. Published flow labels and evasion incident adjudication remain separate. [Executed benchmark evidence](../docs/phase10d_executed_benchmark_results.md).
+## Phase 10D benchmark feasibility addendum
+
+The licensed IoT-23 v1 expansion audited 30,423,390 original flows
+across 15 selected publisher tables. Nine captures satisfied initial
+class support. Collection context and a conditional host linkage
+yielded upper bounds of seven and six groups respectively, with zero
+verified independent groups. The data support an audit of class
+support and provenance in the selected laboratory captures. Held-out
+classification, calibration, explanation fidelity and prospective
+review performance were not estimated. Independently adjudicated
+evasion outcomes and comparable controls remain unavailable for
+operational evaluation. [Phase 10D disposition](../docs/PHASE10D_FINAL_DISPOSITION.md).
+
+## Phase 10D provenance and alternative-dataset update
+
+A metadata-only review of the checksum-verified [IoT-23 v1 capture READMEs](https://www.stratosphereips.org/datasets-iot23)
+found that scenarios 34 and 60 share publisher origin-device ID RPi02
+(written RPi-02 in capture 60),
+strongly supporting shared-device reuse although ID stability remains
+unconfirmed by the custodian.
+Scenarios 34/35 and 48/49 identify different origin devices, although each
+pair has overlapping flow times on the same date and gateway and remains
+grouped as a shared collection context pending session records. Four other
+candidate READMEs do not identify a stable origin device. The prior audit's
+seven-context upper bound therefore falls to six under a conservative
+34/60 device link; no group meets the full independent device/session gate. The
+30,423,390-flow audit was not repeated, and no partition or model was fit.
+
+TON_IoT is a possible source for a separate dataset-native intrusion
+classification study. Published descriptions of its network train/test
+table report 461,043 flows, including 300,000 benign and 161,043 malicious
+records ([dataset study](https://www.mdpi.com/1424-8220/22/15/5690)). The
+available records do not establish the seven independent capture/session groups or their
+per-class support required by the current protocol. Its labels are
+testbed intrusion/event labels, not independent adjudications of deliberate
+evasion. The exact release, duplicate structure, prior use and differing
+reuse-rights statements also need resolution: [UNSW's page](https://research.unsw.edu.au/projects/toniot-datasets)
+grants academic use with citation, while the [Research Data Australia
+record](https://researchdata.edu.au/new-generations-internet-toniot-datasets/1957406)
+lists GPL-3.0 rights. No TON_IoT flow table was
+downloaded or evaluated. [Phase 10D feasibility and request draft](../docs/phase10d_public_dataset_alternatives_assessment.md).
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](../docs/phase10d_evidence_resolution_2026-12-24.md).

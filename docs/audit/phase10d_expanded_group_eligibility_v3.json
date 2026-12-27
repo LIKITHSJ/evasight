@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "source_flow_audit": "docs/audit/phase10d_expanded_flow_audit.json",
+  "source_readme_assessment": "docs/audit/phase10d_iot23_provenance_assessment_v1.json",
+  "flow_audit_repeated": false,
+  "minimum_per_class_per_group": 100,
+  "required_independent_groups": 7,
+  "preliminary_contexts_after_conservative_origin_id_link": [
+    {
+      "members": ["CTU-IoT-Malware-Capture-1-1"],
+      "benign": 469275,
+      "malicious": 539473,
+      "device_session_independence": "unverified"
+    },
+    {
+      "members": ["CTU-IoT-Malware-Capture-3-1"],
+      "benign": 4536,
+      "malicious": 151567,
+      "device_session_independence": "unverified"
+    },
+    {
+      "members": ["CTU-IoT-Malware-Capture-8-1"],
+      "benign": 2181,
+      "malicious": 8222,
+      "device_session_independence": "unverified"
+    },
+    {
+      "members": ["CTU-IoT-Malware-Capture-9-1"],
+      "benign": 22548,
+      "malicious": 6355745,
+      "device_session_independence": "unverified"
+    },
+    {
+      "members": [
+        "CTU-IoT-Malware-Capture-34-1",
+        "CTU-IoT-Malware-Capture-35-1",
+        "CTU-IoT-Malware-Capture-60-1"
+      ],
+      "benign": 8266788,
+      "malicious": 5785172,
+      "device_session_independence": "unverified shared collection context; 34/60 name RPi02 and RPi-02, treated as one device, and 34/35 name distinct devices"
+    },
+    {
+      "members": [
+        "CTU-IoT-Malware-Capture-48-1",
+        "CTU-IoT-Malware-Capture-49-1"
+      ],
+      "benign": 7399,
+      "malicious": 8797500,
+      "device_session_independence": "unverified shared collection context; distinct origin IDs and overlapping flow intervals"
+    }
+  ],
+  "preliminary_supporting_context_count": 6,
+  "fully_verified_independent_group_count": 0,
+  "state": "ineligible_pending_verified_independence",
+  "partition_decision": null,
+  "model_evaluation": null,
+  "limitations": [
+    "Counts are direct sums from the completed per-capture audit and precede duplicate/dependence attrition.",
+    "Capture-level label support does not establish independent devices or sessions.",
+    "Four candidates lack stable origin-device IDs in their public README records; collection/session crosswalks are still required.",
+    "The six contexts cannot satisfy the unchanged seven-group requirement even if every context were independent."
+  ]
+}

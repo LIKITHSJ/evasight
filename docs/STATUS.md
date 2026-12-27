@@ -3,12 +3,16 @@
 Phase 6 cohort qualification and guarded SHAP/LIME development diagnostics are documented in the
 [decision register](phase6_research_decision_register.md). The verified archive supplied
 zero eligible paired observations, and neither tested LIME setting met the development
-quality gate. Any held-out evaluation is pending independent review and explicit approval.
+quality gate. These are historical Phase 6 development diagnostics. They remain distinct
+from the later Phase 10B permutation-SHAP and Phase 10C anchor-weighted empirical-LIME
+qualifications for bounded localhost explanations; those qualifications do not establish
+operational evasion-detection effectiveness. Any held-out evaluation is pending independent
+review and explicit approval.
 The [application readiness report](phase6_application_readiness.md) scopes Phase 7
 to verified artifact viewing and gated offline classification integration.
 The [Phase 7 local research viewer](phase7_completion_report.md) is implemented
 and browser-tested. Classification and explainer execution remain gated.
-Last updated: 2026-12-05 (Phase 4 corrected pilot and paired-SHAP audit).
+Last updated: 2026-12-26 (Phases 10E to 10J, see the end of this file).
 Update this file at the end of every work session.
 
 ## Project
@@ -83,6 +87,37 @@ XGBoost baseline). Both are in your area. Please review them, then change or rep
 - Almost all evasions that need pad and delay combined are DDoS; evasion runs mainly via fwd_iat_min and average_packet_size.
 - SHAP instability did not separate evaded from non-evaded flows (AUC about 0.52). Inconclusive, because the dev model was overconfident.
 
+## Explanation stability test at scale (2026-12-24)
+`scripts/run_stability.py` asks whether SHAP instability reveals evasion once the model score is known.
+It reads the output of `run_attack.py`, uses exact TreeSHAP on the XGBoost models and needs no clean
+reference flow. UNSW-NB15 is the main test because it is the only dataset with enough evasions. Primary
+measure, fixed before any real run: the gain in cross-fitted AUC over the score and its own jitter,
+evaded against benign flows at eps 1.0. UNSW-NB15 result (3 seeds): the planned gain is +0.03 to +0.05,
+but with near-copies kept in one fold it falls to +0.01 to +0.03, unmodified missed attacks show the same
+gain, and a classifier on the input features does far better. Written up in `paper/06_instability.md`; checks
+in `scripts/check_gain.py`. CIC datasets (93 and 197 evasions): no gain against benign flows, because the
+score alone already separates them (AUC 0.999 and 1.000). At the same score, evaded flows differ from
+missed attacks there, but in 2017 the difference disappears once the attack class is matched (34 pairs);
+2018 has too few matched pairs (8) to tell. UNSW-NB15 with the threshold at 1% validation FPR, XGBoost and
+MLP, 3 seeds each: no clear gain from instability in any of the six models. LIME was not evaluated by PR #56.
+
+Provenance: this retrospective contribution was authored by Likhith in PR #56 (head
+`dea853c84cac7c8c57400172609772b2cda9e4c7`, merged as `ef6501f5f92e0160ecdeec669b16a687f9960433`).
+The analysis and limitations are in `paper/06_instability.md`; implementation and checks are in
+`scripts/run_stability.py`, `scripts/check_gain.py`, `src/evasight/eval/stability.py`, and
+`src/evasight/models/load.py`. At the validation-selected 1% false-positive target, measured test
+FPR was 4.1% to 5.5%; grouped near-copies, missed-attack controls, and raw-feature comparisons qualify
+interpretation. This retrospective study does not validate prospective or operational evasion detection.
+
+PR #57 (merge `10db62352b18cb1244b588966c22347f5c034153`) corrected one
+rounded recall value and added per-model result JSON, `check_gain.txt`
+outputs, an environment inventory and a SHA-256 manifest under
+`results/instability/`. These make the reported aggregates inspectable.
+They do not include all referenced model and attacked-flow bundles or
+per-flow outputs needed to recompute every interval; checksums therefore
+remain provenance references where their payloads are unavailable. The
+results remain retrospective, testbed-bound and non-operational.
+
 ## Datasets ready for ML (2026-11-23)
 All three: leak-aware split (conflicting-label vectors dropped, feature dedup, no vector in two partitions), calibrated XGBoost baseline, constraint-respecting attack. Files are shared as bundles, not in git; verify with shasum -a 256 -c on the checksum file.
 
@@ -90,11 +125,12 @@ All three: leak-aware split (conflicting-label vectors dropped, feature dedup, n
 |---|---|---|---|---|
 | CIC-IDS2017 Improved | per-class time blocks 70/15/15 | 79 feats, AUC 0.9988, benign FPR 0.002% | 39 / 93 of 60,083 (0.06% / 0.15%) | cic2017 v2 bundle, docs/checksums_cic2017_v2.txt; v3 attack in the 2018+UNSW bundle |
 | CSE-CIC-IDS2018 Improved | per-class time blocks 70/15/15 | 79 feats, AUC 1.0000, benign FPR 0.0077% | 23 / 197 of 524,539 (0.00% / 0.04%) | new bundle to come |
-| UNSW-NB15 | official train/test; val = hashed 15% of train | 40 feats (no stcpb/dtcpb), mean of 3 seeds: AUC 0.9647, benign FPR 21.4 to 23.4% | 3.11% / 8.21% (range at 1.0: 7.06 to 9.10%) | the 42-feature model in the 2018+UNSW bundle is superseded |
+| UNSW-NB15 | official train/test; val = hashed 15% of train | 40 feats (no stcpb/dtcpb), mean of 3 seeds: AUC 0.9647, benign FPR 21.4 to 23.4% | 3.11% / 8.21% (range at 1.0: 7.06 to 9.10%) | updated 40-feature baseline; see provenance below |
 
 Commands: split `python -m evasight.data.split [cic2018|unsw]`, train `python -m evasight.models.gbdt [cic2018|unsw]`, attack `python -u scripts/run_attack.py --data <test.parquet> --tag <xgb_tag> --out <dir>`.
 
 Notes for the ML side:
+- Historical/superseded UNSW-NB15 42-feature baseline (2026-11-23): AUC 0.9661, benign FPR 25.4%, and 2.08% / 5.46% evasion at eps 0.1 / 1.0. The updated 40-feature baseline excludes `stcpb` and `dtcpb`; do not combine the older metrics with the updated three-seed result. The updated 40-feature figures and their analysis are recorded in `paper/06_instability.md` and PR #56, merged as `ef6501f5f92e0160ecdeec669b16a687f9960433` (PR head `dea853c84cac7c8c57400172609772b2cda9e4c7`).
 - 2026-11-23: padding now updates fwd_packet_length_std, packet_length_variance and packet_length_std exactly (PR #43). v4 kept stale std values, and 16 of its 55 eps 0.1 evasions depended on them. 2017 results move to artifacts/v5 (39 / 93).
 - Attack results to use: artifacts/v5 (2017), artifacts/cic2018_improved, artifacts/unsw_v2. Budgets are cumulative: an attacker with eps may use any perturbation found at a smaller eps, so evasion never falls as eps grows. In 2017, flows with forward bulk activity are not perturbed (v2 overstated slow DoS evasion).
 - 2018 now uses the improved release (Liu et al. 2022; zip SHA-256 in data/raw/CSECICIDS2018_improved.sha256). Timestamps are UTC (4 h ahead of the published schedule). 306,237 attempted dropped, 0 conflicting, 1,400,893 duplicates. fwd_init_win_bytes carries 40% of the model gain (single-feature AUC 0.937): the model partly fingerprints the attacker OS. SHAP should show the same. Dropbox Download recall 0 of 13. The original-release results (artifacts/cic2018_v2) are superseded. Validated 2026-11-24: check_ready PASS; validity rules (calibrated on 2017) break for at most 0.034% of clean 2018 attack flows and 0.55% of benign flows (min_seg_size_valid), so they carry over.
@@ -115,20 +151,6 @@ Notes for the ML side:
 - Both: agree authorship order in docs/authorship.md.
 - Phase 4: complete.
 - Phase 5: retrospective exploratory analysis complete. Prospective validation is pending.
-
-## Explanation stability test at scale (2026-12-24)
-scripts/run_stability.py asks whether SHAP instability reveals evasion once the model score is known.
-It reads the output of run_attack.py, uses exact TreeSHAP on the XGBoost models and needs no clean
-reference flow. UNSW-NB15 is the main test because it is the only dataset with enough evasions. Primary
-measure, fixed before any real run: the gain in cross-fitted AUC over the score and its own jitter,
-evaded against benign flows at eps 1.0. UNSW-NB15 result (3 seeds): the planned gain is +0.03 to +0.05,
-but with near-copies kept in one fold it falls to +0.01 to +0.03, unmodified missed attacks show the same
-gain, and a classifier on the input features does far better. Written up in paper/06_instability.md; checks
-in scripts/check_gain.py. CIC datasets (93 and 197 evasions): no gain against benign flows, because the
-score alone already separates them (AUC 0.999 and 1.000). At the same score, evaded flows differ from
-missed attacks there, but in 2017 the difference disappears once the attack class is matched (34 pairs);
-2018 has too few matched pairs (8) to tell. UNSW-NB15 with the threshold at 1% validation FPR, XGBoost and
-MLP, 3 seeds each: no clear gain from instability in any of the six models. LIME not done.
 
 ## Proposed data contract (Sharath to review via PR)
 data/processed/<dataset>/{train,val,test}.parquet with float32 feature columns plus
@@ -193,11 +215,120 @@ See the [analysis protocol](phase5_exploratory_protocol_v1.md) and
 ## Phase 8
 
 The local release candidate adds parity-qualified classification for the 32
-registered CIC-IDS2017 original records. SHAP and LIME are experimental.
+registered CIC-IDS2017 original records. Both explainers were experimental at Phase 8 closure.
 Independent operational stability detection remains unvalidated.
 See the [Phase 8 decision register](phase8_completion_report.md).
 
 The Phase 8 closure audit confirmed local acceptance and exact parity on the
 32 registered originals. Full historical regression and archive integrity
-remain open. PR #54 is pending collaborator review. The manuscript remains
-a working draft.
+remain open. PR #54 is merged; Phase 5–9 contributions are present on the
+latest main through PR #55. The manuscript remains a working draft.
+
+## Merged Phase 5–9 contributions
+
+Latest main contains PRs #51–55: retrospective Phase 5 statistical analysis,
+Phase 6 prospective-validation protocol, Phase 7 local viewer, Phase 8
+application release, and Phase 9 bounded production qualification. Their
+merge status does not expand their stated scientific scope. The Phase 9
+acceptance register records 128-row exact prediction parity and local
+software checks, while independent detector validity, complete historical
+regression, and production deployment remain limited or blocked.
+See the [Phase 9 acceptance register](phase9_acceptance.md).
+
+## Phase 10A closure
+
+Step 10A received final independent approval. Local verification passed
+41 application tests and four Edge tests. The independent reviewer passed
+31 synthetic checks and verified all 17 review payload hashes and all six
+changed files against the Phase 9 patch. Both explainers were experimental
+at Phase 10A closure.
+See the [Phase 10 acceptance register](phase10_acceptance.md).
+
+## Phase 10B SHAP
+
+Permutation SHAP passed the frozen numerical qualification gate on six fresh
+originals and the Windows localhost integration tests. The historical
+expected-gradients records remain as originally reported. Phase 10B received final independent approval. See the [qualification report](phase10b_shap_qualification.md).
+
+Phase 10B closure records 46 local application tests, four local Edge
+integration tests, three local frontend unit tests, and 16 independent
+qualification-gate and release-verification checks. The qualified
+32-row PermutationExplainer configuration explains raw positive-class
+probability with a nominal budget of 16. Its approval covers the fixed
+model, empirical reference and tested originals in the localhost
+application.
+See the [Phase 10 acceptance register](phase10_acceptance.md).
+
+
+## Phase 10C closure
+
+Final independent approval covers anchor-weighted empirical-neighborhood
+LIME with a 25% anchor fitting weight. The configuration passed 12/12
+development, 12/12 untouched validation and 12/12 fresh qualification
+checks. The earlier LIME configurations retain their recorded failures.
+Permutation SHAP and the selected LIME variant are qualified for the
+guarded localhost application. Capture-held-out validation and
+operational detector effectiveness remain open. Phase 10D awaits
+explicit authorization. [Acceptance register](phase10_acceptance.md).
+
+
+## Phase 10D operational validation
+
+Phase 10D remains open at cohort eligibility. The fixed historical diagnostic compared three score-only review rankings. Independent evasion evaluation and integration await an adjudicated capture-held-out cohort. [Audit and acquisition requirements](phase10d_operational_validation_report.md).
+
+
+## Phase 10D adaptive follow-up
+
+Adaptive Phase 10D remediation added a prospective prediction-review protocol and a custodian intake; Phase 10D remains open. [Follow-up report](phase10d_followup_results.md).
+
+
+## Phase 10D dataset-native alternative
+
+Phase 10D tested a dataset-native route at metadata level. IoT-23 v2 remains an intake lead pending linked group, label, permission and control evidence. [Dataset-native report](phase10d_native_model_results.md).
+
+
+## Phase 10D executed dataset eligibility
+
+The licensed IoT-23 v1 flow audit found four mixed captures meeting the minimum support among the bounded acquisition, short of the seven-group feasibility requirement. Phase 10D remains open and the application release remains unchanged. [Executed results](phase10d_executed_benchmark_results.md).
+
+The subsequent 15-capture expansion yielded nine class-supported
+captures and seven candidate collection contexts. Hash-verified publisher
+READMEs give captures 34 and 60 the same origin-device ID RPi02 (written RPi-02 in capture 60), strongly
+supporting a shared-device link and conservatively reducing the upper bound
+to six. Zero groups meet full independent device/session verification, so
+partitioning and fitting remain blocked.
+[Expanded results](phase10d_expanded_benchmark_results.md).
+
+The localhost capability remains the registered CIC-IDS2017 full MLP
+with qualified SHAP and LIME. Phase 10D adds offline intake and
+feasibility evidence. Scope-limited development closure is proposed
+pending independent review and Sharath's approval.
+[Acceptance matrix](PHASE10D_FINAL_DISPOSITION.md).
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](phase10d_evidence_resolution_2026-12-24.md).
+
+
+## Phase 10F
+
+Engineering checkpoint complete. Historical replay and independent acceptance remain open. See [recovery evidence](PHASE10F.md).
+
+## Phases 10E to 10J — 26 December 2026
+
+Prepared by Sharath for Likhith's review. Accepted by Sharath means accepted with the limits in each record,
+not independently reviewed.
+
+| Phase | Outcome | State |
+|---|---|---|
+| [10E models](PHASE10E.md) | 4 of 8 study models passed the frozen prediction gates. Three XGBoost models, one per dataset, are in the application with SHAP. LIME stays locked for them | Accepted by Sharath |
+| [10F recovery](PHASE10F.md) | All original files recovered. The instability study was rerun with the same conclusion | Accepted by Sharath with two limits |
+| 10G tests | Prediction startup, restart and missing-document errors fixed, regression tests added | Accepted by Sharath |
+| [10H security](PHASE10H.md) | Local use only. Other computers are refused. No logins, so no shared or public service | Accepted by Sharath |
+| [10I installation](PHASE10I.md) | `run_evasight.py` installs, starts, checks and shares on Windows and Apple Silicon Macs. **No real Mac tried yet** | Accepted by Sharath |
+| [10J paper](PHASE10J.md) | Complete paper draft in `paper/evasight_paper.md`, checked against the evidence by `scripts/build_paper.py` | Waiting for both authors |
+
+Phase 10D stays scientifically open. Nothing here shows that evasion is detected in operation.
+
+**Next, Likhith:** review the paper, above all sections 5 and 6, and Phases 10E, 10H and 10I. Try the installation on a Mac.
+**Next, both:** agree author names and order, check the citations and dataset licences, and choose a code licence.

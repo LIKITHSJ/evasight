@@ -40,10 +40,13 @@ render without the large datasets and models.
 Open **Prediction and explainability**, select CIC-IDS2017 and its qualified
 Improved MLP, and search or page through the registered original records.
 Generate a prediction to see the raw and calibrated scores, threshold, predicted
-class and separate dataset label. Request SHAP or LIME to inspect signed
-contributions and quality measurements. You can cancel an active job or export
-a completed result as JSON. Both explanation methods are experimental. A failed
-quality gate marks the explanation unreliable.
+class and separate dataset label. Request qualified Permutation SHAP or
+qualified anchor-weighted empirical-neighborhood LIME to inspect signed
+attributions for raw positive-class probability. LIME shows held-out
+weighted R? and anchor error. A failed per-result quality gate marks the
+explanation unreliable even when the method is qualified. Cancel an active
+job or export a completed result as JSON. The SHAP and LIME explorer pages
+retain the earlier research results.
 
 When the execution bundle is unavailable, consult the capability message and use
 the archived research pages. The retrospective stability page retains Phase 5

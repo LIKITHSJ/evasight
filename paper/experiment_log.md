@@ -269,3 +269,82 @@ validation originals. Same-seed replay reproduced the numerical weights.
 The local review archive and the diagnostic manifests bind the recorded inputs
 and outputs. The user authorized publication for collaborator review.
 See the [decision register](../docs/phase6_research_decision_register.md).
+
+
+## Phase 10C closure
+
+Local execution evaluated the anchor-weighting grid, confirmed the
+selected 25% weight on untouched validation originals, and qualified it
+on a fresh test cohort. Each selected configuration run passed all 12
+distinct checks. Final independent approval followed the arithmetic,
+qualification, archive and patch verification recorded in the
+[acceptance register](../docs/phase10_acceptance.md). The original
+10/12 qualification and development evidence were preserved.
+
+
+## Phase 10D operational validation
+
+Phase 10D inventoried nine processed partitions, audited the historical cache and ran the frozen score-only diagnostic. No primary evaluation was performed. [Audit](../docs/phase10d_operational_validation_report.md).
+
+
+## Phase 10D adaptive follow-up
+
+The adaptive follow-up examined new source and compatibility routes, tested outcome-free cohort intake, and drafted a data request. The independent comparison is awaiting custodian evidence. [Follow-up](../docs/phase10d_followup_results.md).
+
+The expanded IoT-23 v1 grouping assessor used the saved 30,423,390-row
+audit and publisher context aggregate. Seven candidate contexts
+remained after exact-event and collection-context grouping, or six
+if the conditional host link holds. Device or session independence
+remains unverified. No cohort was frozen and no model was fitted.
+[Expanded benchmark results](../docs/phase10d_expanded_benchmark_results.md).
+
+## 2026-12-26 — Phase 10F rerun of the instability study
+
+- **Scope:** unmodified `run_stability.py` and `check_gain.py`, all 14 archived configurations, inputs verified
+  by SHA-256, on Windows x86-64 instead of macOS on ARM.
+- **Outcome:** counts match in 12 of 14. On the main measure four of six models match to four decimals, and
+  the other two move by at most 0.003. No model shows a clear gain, as before.
+- **Limit:** the 1% threshold depends on last-digit rounding of tied calibrated scores.
+- **Outputs:** `results/instability_replay/`. See [Phase 10F](../docs/PHASE10F.md).
+
+## 2026-12-26 — Phase 10E prediction and SHAP qualification
+
+- **Scope:** eight archived study detectors, with gates frozen before the runs. No training.
+- **Prediction:** four pass. `xgb_unsw40_s2` and the three UNSW-NB15 MLPs fail the calibration-refit gate, probably
+  through rounding, which is not proven. The gate was not loosened.
+- **SHAP:** the three released XGBoost detectors pass on 232 test rows each. UNSW-NB15 passes fidelity
+  narrowly, 211 of 232 with 209 needed.
+- **Records:** [prediction](../docs/phase10e_prediction_results.md), [SHAP](../docs/phase10e_shap_results.md).
+
+## 2026-12-26 — Phase 10J detector scores for the paper
+
+- **Scope:** test AUC, false-positive rate and recall of the same eight detectors, recomputed from verified files.
+- **Outcome:** false-positive rate and recall equal the archived values. XGBoost AUC is 0.9988, 1.0000 and 0.9642 to
+  0.9652 for CIC-IDS2017, CSE-CIC-IDS2018 and UNSW-NB15.
+- **Record:** `docs/audit/phase10j_detectors.json`.
+
+## 2026-12-27 — Main result in the application, first run on a Mac
+
+- **Reason:** the application had the instability study models but not the result. The stability page showed only
+  the 24-flow pilot, which could be read as support for instability as a sign of evasion.
+- **Changes:** Overview shows the gain for the six UNSW-NB15 models (Table 4 of the paper) and lists Phases 10E and 10F.
+  The stability page is marked as pilot only. A note explains that the quality label does not compare SHAP with LIME.
+- **Mac run:** complete copy on an Apple M2 with Python 3.13.7. All 21 files verified and all nine self-checks passed,
+  with a largest difference of 1.03e-5. Test position 12104 gives the same probabilities as on Windows.
+- **Tests on the Mac:** 377 passed and 7 skipped, with each test file run on its own. The two paper tests and the
+  style check also passed. The browser tests were not run.
+- **Open:** running all test files in one process ends in a segmentation fault on the Mac. The cause is not confirmed.
+- **Limit:** no model, data or result file was changed.
+
+## 2026-12-27 — New design and page fixes in the application
+
+- **Reason:** the pages were hard to read, and the prediction page hid its paging and gave no reason for an empty search.
+- **Design:** new layout for all pages. Overview shows the three steps of the instability analysis (Tables 2, 3 and 4 of the
+  paper) and an example flow at the five attack budgets. The stability page plots the 24 pilot flows by three measurements.
+- **Prediction page:** all records are in one list with their types, a result is marked when it belongs to an earlier
+  choice, SHAP and LIME can be compared for one record, and reports can be saved after the service has discarded the job.
+- **Other fixes:** a short connection loss no longer ends a job, saved predictions can be opened at a position, the group
+  filter also applies to the plot, and the About page links to the final paper.
+- **Tests on the Mac:** 377 passed and 7 skipped, with each test file run on its own. Style check and paper tests passed.
+  One browser test was added. The browser tests still have to be run with the real models.
+- **Limit:** no model, data or result file was changed.

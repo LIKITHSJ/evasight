@@ -726,3 +726,64 @@ Six model-development originals support exploratory quality diagnostics and
 resource measurements at the tested workload. See the
 [quality results](../docs/phase6_explanation_quality_results.md) and
 [guarded benchmark](../docs/phase6_shap_lime_benchmark.md).
+
+## Phase 10C empirical-neighborhood LIME
+
+Six development configurations were measured. The selected expanded
+empirical candidate with stronger locality passed 10/12 development and
+10/12 independent test checks. Held-out test fidelity and reproducibility
+improved over the historical tabular result, but two anchor errors on one
+test original exceeded 0.05. The historical results and qualification
+thresholds are retained. [Per-case evidence and comparison](../docs/phase10c_lime_results.md).
+
+## Phase 10C anchor-weighting follow-up
+
+Increasing fitted anchor weight from a median of 0.138% to 25% reduced
+the maximum development anchor error from 0.25545 to 0.01566. The
+selected variant passed every independent qualification check, with
+minimum held-out R² of 0.55250 and maximum anchor error of 0.02556.
+The original failed qualification remains in the ledger.
+[Evidence](../docs/phase10c_followup_v1_results.md).
+
+
+The locally executed fresh cohort had median held-out weighted R²
+0.8567417496366396, maximum anchor error 0.025564505801692117, median
+attribution-rank correlation 0.9492818889970789, six exact replays, six
+defined rank comparisons and zero numerical failures. Final independent
+review checked arithmetic for 126 recorded calls across development,
+confirmation and qualification. [Review record](../docs/phase10_acceptance.md).
+
+
+## Phase 10D operational validation
+
+Phase 10D historical failure-screening results are reported at 1%, 5% and 10% review budgets. Raw margin recovered 515, 691 and 831 benchmark disagreements respectively. The table includes comparator counts and precision and recall. [Results](../docs/phase10d_operational_validation_report.md).
+
+
+## Phase 10D adaptive follow-up
+
+The original 1% diagnostic remains 515 raw-margin, 232 calibrated-margin, and 12 fixed-random disagreements. No historical scores were reused for prospective qualification. No independent explanation benefit was estimated. [Follow-up disposition](../docs/phase10d_followup_results.md).
+
+
+## Phase 10D dataset-native alternative
+
+The dataset-native investigation measured capture and device-family support from publisher metadata. It produced no classification, calibration, explanation, review screening or evasion estimates. [Audit](../docs/phase10d_native_model_results.md).
+
+
+## Phase 10D executed dataset eligibility
+
+The bounded IoT-23 v1 audit measured 490,837 benign and 720,546 malicious labeled flows. There were zero exact repeated event tuples under the declared identity key, with substantial cross-capture overlap in candidate feature vectors. No predictive results were generated. [Measured audit](../docs/audit/phase10d_executed_iot23_v1.json).
+## Phase 10D expanded eligibility addendum
+
+The expanded full flow audit recorded 8,785,649 benign and 21,637,741
+malicious rows, zero unknown or ambiguous labels and zero exact
+cross-capture event overlap under the audit key. The run took
+1,124.78 seconds, peaked at 266,051,584 bytes working set and produced
+a 1,473,830,912-byte final index. Nine of 13 mixed captures met initial
+class support. Seven candidate contexts remain, or six under the
+reported host-reuse assumption. Zero independent groups were verified.
+No native performance or review ranking was measured.
+[Expanded results](../docs/phase10d_expanded_benchmark_results.md).
+
+## Phase 10D evidence search update — 24 December 2026
+
+The evidence search found no newly eligible benchmark or operational evasion cohort. Fully verified independent evaluation groups remain 0; the IoT-23 candidate upper bound remains six against the unchanged seven-group requirement. CTU-13 reuses host identities across scenarios; CTU-IDSEVAL-6 has only six captures; CICIoT2023 and TON_IoT do not publicly establish the required row-to-group keys. CIC IoT-DIAD 2024 is a promising metadata lead because it publishes device-labeled packet data and a separate flow table, but its flow-to-device/session crosswalk and per-group class support are not established; no registered download was attempted. Public DARPA E5 labels a lab engagement, LANL publishes linked host/network telemetry without the required adjudicated concealment endpoint, and other incident/IDS labels do not satisfy the operational evasion definition. No datasets were acquired and no model outcomes were opened. Details and verified source links: [Phase 10D evidence resolution](../docs/phase10d_evidence_resolution_2026-12-24.md).

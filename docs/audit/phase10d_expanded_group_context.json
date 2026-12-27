@@ -1,0 +1,69 @@
+{
+  "provider_readme_sha256": "cae20a1d17c5b80fb604251dbd03b00a5561c76371791002b909a17c19ae6faa",
+  "candidate_context": {
+    "CTU-IoT-Malware-Capture-1-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2018-05-09"
+    },
+    "CTU-IoT-Malware-Capture-3-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2018-05-19"
+    },
+    "CTU-IoT-Malware-Capture-8-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2018-07-31"
+    },
+    "CTU-IoT-Malware-Capture-9-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2018-07-25"
+    },
+    "CTU-IoT-Malware-Capture-34-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2018-12-21"
+    },
+    "CTU-IoT-Malware-Capture-35-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2018-12-21"
+    },
+    "CTU-IoT-Malware-Capture-48-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2019-02-28"
+    },
+    "CTU-IoT-Malware-Capture-49-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2019-02-28"
+    },
+    "CTU-IoT-Malware-Capture-60-1": {
+      "scenario_type": "Malware",
+      "device_family": "Raspberry Pi",
+      "capture_start_date": "2019-09-20"
+    }
+  },
+  "same_day_and_reported_gateway": [
+    [
+      "CTU-IoT-Malware-Capture-34-1",
+      "CTU-IoT-Malware-Capture-35-1"
+    ],
+    [
+      "CTU-IoT-Malware-Capture-48-1",
+      "CTU-IoT-Malware-Capture-49-1"
+    ]
+  ],
+  "same_reported_host_address": [
+    [
+      "CTU-IoT-Malware-Capture-34-1",
+      "CTU-IoT-Malware-Capture-60-1"
+    ]
+  ],
+  "day_and_gateway_context_count": 7,
+  "independent_device_or_session_count": null,
+  "interpretation": "Shared contexts warrant linkage review; addresses do not attest device identity."
+}

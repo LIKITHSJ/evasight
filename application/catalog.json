@@ -435,14 +435,6 @@
       "evidence": "reported snapshot"
     },
     {
-      "dataset": "cic2018",
-      "family": "MLP rerun",
-      "checkpoint": "mlp_cic2018_improved.pt",
-      "sha256": "b83fe5b80b2f20258c21a627a7b67b05d3fcb096618f09b2b89f2ef440425d4c",
-      "calibration": "Isotonic artifact recorded",
-      "evidence": "reported snapshot"
-    },
-    {
       "dataset": "unsw",
       "family": "MLP",
       "checkpoint": "mlp_unsw.pt",

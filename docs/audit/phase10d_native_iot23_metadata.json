@@ -1,0 +1,19 @@
+{
+  "source": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/README.md",
+  "source_sha256": "cae20a1d17c5b80fb604251dbd03b00a5561c76371791002b909a17c19ae6faa",
+  "capture_files": 28,
+  "capture_counts_by_scenario_and_device_family": {
+    "Malware": {
+      "Raspberry Pi": 20
+    },
+    "Benign": {
+      "Philips hue Bridge": 1,
+      "Amazon Echo Dot": 1,
+      "Somfy Smart Door Lock And Gateway": 6
+    }
+  },
+  "shared_device_families": [],
+  "benign_only_scenario_device_families": 3,
+  "evaluation_membership_frozen": false,
+  "scope": "provider_metadata_only"
+}

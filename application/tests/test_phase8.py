@@ -1,5 +1,4 @@
 import json
-import os
 import threading
 import time
 
@@ -93,7 +92,6 @@ def test_release_parity_and_quality_states():
         assert report["methods"][method]["qualification"]["passes"] < 12
 
 
-@pytest.mark.skipif(os.name != "nt", reason="Windows guard required")
 def test_real_worker_deadline_and_precancel():
     with pytest.raises(TimeoutError):
         run_worker({"operation": "predict", "position": 10}, seconds=0.001)

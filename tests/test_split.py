@@ -32,6 +32,8 @@ def test_labels_consistent_with_attack_cat(parts):
 
 def test_test_strictly_later_than_train_per_class():
     from evasight.data.split import META, PARQ
+    if not (Path(META).exists() and Path(PARQ).exists()):
+        pytest.skip("interim source data not installed")
     meta = pd.read_parquet(META)
     df = pd.read_parquet(PARQ, columns=["label", "attack_cat", "source"])
     grp = np.where(df["label"] == 1, df["attack_cat"].astype(str), "BENIGN|" + df["source"].astype(str))

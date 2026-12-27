@@ -55,7 +55,6 @@ def main():
     for dataset, family, path in [
         ("cic2017", "MLP", "mlp_full_models/mlp_cic2017_improved.pt"),
         ("cic2018", "MLP", "mlp_cic2018_models/mlp_cic2018_improved.pt"),
-        ("cic2018", "MLP rerun", "mlp_cic2018_rerun_20261128_models/mlp_cic2018_improved.pt"),
         ("unsw", "MLP", "mlp_unsw_models/mlp_unsw.pt"),
         ("cic2017", "XGBoost", "xgb_improved.json"),
         ("cic2018", "XGBoost", "xgb_cic2018_improved.json"),
